@@ -1,6 +1,6 @@
 +++
 title = "Code generation"
-description = "How the datex2 Rust types, readers and writers are generated from the official DATEX II 3.7 XSD schemas, how the schemas are fetched and pinned, and how to regenerate."
+description = "How the Rust types, readers and writers of datex2 are generated from the official DATEX II 3.7 XSD schemas, and how to regenerate them."
 weight = 120
 
 [extra]
@@ -50,10 +50,3 @@ or a pattern facet it has no rule for. A schema update cannot silently produce a
 The generated code contains the names and the structure of the model. It does not contain the
 definition texts of the standard; the API reference links each item to its XML name, and the
 official data dictionary explains what it means.
-
-## Why not an existing XSD tool
-
-The schemas are large (about 1,150 complex types), and polymorphism by `xsi:type` across
-19 namespaces is exactly where general-purpose XML data binding in Rust is weakest. A generator
-written for this one schema dialect is about 1,500 lines, and its output builds in seconds
-because it is plain code without generics or derive-heavy types.

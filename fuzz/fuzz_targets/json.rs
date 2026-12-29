@@ -12,7 +12,9 @@ use datex2::v3::{Root, json};
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
-    let doc = match json::read(data) {
+    let doc = match datex2::v3::read(data) {
+        // The other targets cover XML.
+        Ok(doc) if doc.encoding == datex2::v3::Encoding::Xml => return,
         Ok(doc) => doc,
         Err(error) => {
             assert!(!error.to_string().chars().any(char::is_control));
@@ -31,7 +33,7 @@ fuzz_target!(|data: &[u8]| {
             match write(publication.into()) {
                 Err(error) => assert!(!error.to_string().chars().any(char::is_control)),
                 Ok(text) => {
-                    let again = json::read(text.as_bytes()).expect("what was written must read");
+                    let again = datex2::v3::read(text.as_bytes()).expect("what was written must read");
                     assert_eq!(again.publications.len(), 1);
                     assert!(again.warnings.is_empty(), "{:?}", again.warnings);
                     // Not-a-number values are never equal to themselves; compare what is written.
@@ -52,12 +54,8 @@ fuzz_target!(|data: &[u8]| {
             match write((&container).into()) {
                 Err(error) => assert!(!error.to_string().chars().any(char::is_control)),
                 Ok(text) => {
-                    let again = if text.starts_with('<') {
-                        datex2::v3::read(text.as_bytes())
-                    } else {
-                        json::read(text.as_bytes())
-                    }
-                    .expect("what was written must read");
+                    let again =
+                        datex2::v3::read(text.as_bytes()).expect("what was written must read");
                     assert!(again.warnings.is_empty(), "{:?}", again.warnings);
                     let rewritten = MessageContainer {
                         payload: again.publications,

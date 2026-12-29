@@ -62,6 +62,12 @@ Each row was observed in a national feed and has a test of its own.
 | An `xsi:type` where the type has no alternatives | — | Ignored | `UnexpectedType` |
 | An unknown element or attribute | NL, ES, DE | Skipped | `UnknownElement`, `UnknownAttribute` |
 | An element repeated where one is allowed | — | The first is kept | `Repeated` |
+| JSON: coordinates in a point and the address in an area beside it, where one location is allowed | FI, DE | The first location is kept and takes over the address if it has none | `Joined` |
+| A time of day without seconds, `07:00` | DE | Read as `07:00:00` | `Repaired` |
+| JSON: a member without its prefix, `pointLocation` for `locPointLocation` | DE | Read when only one kind can be meant | `Repaired` |
+| Root element `PayloadPublication` | DE | Read as `payload` | `Repaired` |
+| A time zone on a bare date or a time of day | ES, FR, SI, NL | The date or time is kept, the zone is in the warning | `TimeZoneDropped` |
+| A date or time that does not exist | — | The field is `None` | `InvalidValue` |
 
 ## What needs no tolerance
 
@@ -76,7 +82,8 @@ extension content from foreign namespaces (it is kept).
 
 - **No default values.** A missing speed is not `0.0`.
 - **No guessed time zones.**
-- **No renaming.** An element the model does not know is reported, not mapped to a similar one.
+- **No similar names.** An element the model does not know is reported, not mapped to one that
+  looks like it. The two repairs of names above need an exact match that only one kind fulfils.
 - **No foreign content as standard content.** An element in a namespace that is not DATEX II is
   never read into a standard field, whatever its name.
 

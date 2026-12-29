@@ -5,8 +5,8 @@ travel information, as typed Rust data, in XML and JSON.
 
 **Documentation: <https://hupe1980.github.io/datex2/>** · [API reference](https://docs.rs/datex2)
 
-**Status: early.** DATEX II **version 3**, XML and JSON, including the German AFIR Recharging
-profile for the Mobilithek. Not yet: DATEX II version 1 and 2.
+DATEX II **version 3**, including the German AFIR Recharging profile for the
+Mobilithek. [What is proven and what is not](#status).
 
 ```rust,no_run
 use datex2::v3::{self, Publication};
@@ -26,7 +26,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-No version, namespace, schema or envelope has to be stated. A byte slice works as well as a file.
+The same call reads XML and JSON, from a file or a byte slice, without a version, namespace or
+schema to state.
 
 ## Why this crate
 
@@ -34,21 +35,21 @@ No version, namespace, schema or envelope has to be stated. A byte slice works a
   situations, traffic data, VMS, parking, energy infrastructure (including the AFIR namespaces),
   facilities, traffic regulations, controlled zones and more.
 - **A reader that survives real feeds, and tells you.** National feeds deviate from the standard:
-  Level C namespaces, a payload without `xsi:type`, required elements left out, a decimal comma
-  in a number. The reader accepts these and reports each as a warning with its kind, the element
-  path and the byte offset. Nothing is dropped silently and no value is made up.
+  Level C namespaces, a payload without `xsi:type`, required elements left out, an address beside
+  the location it belongs to. The reader accepts these and reports each as a warning with its kind,
+  the element path and the byte offset. Nothing is dropped silently and no value is made up.
 - **A strict writer.** `write` takes a publication or a message container. When it succeeds,
   the official schema accepts the document; when it cannot, the error names the element, the
   rule and the schema type. Nothing is rounded to fit.
 - **JSON, including the Mobilithek.** The official 3.7 JSON mapping and the AFIR Recharging
   profile the Mobilithek requires, read and written from the same model. Money keeps its exact
   digits; no JSON library is involved.
-- **Bounded memory for large feeds.** `stream` delivers one record at a time: 8 MB for a 189 MB
-  file.
-- **Safe on untrusted input.** Depth, attributes and token length are bounded, document type
-  declarations are refused, messages are safe to log, the reader is fuzzed, and there is no
-  `unsafe` code. One dependency; no I/O of its own. The [threat model](THREAT_MODEL.md) lists every
-  threat with its control and its tests.
+- **A check no schema makes.** `check_status` finds the charging points a status refers to that its
+  table does not contain, and the ones without a status.
+- **Bounded memory for large feeds.** `stream` delivers one record at a time, from XML and JSON:
+  6 MB for a 189 MB file.
+- **Safe on untrusted input.** Bounded nesting and token length, no document type declarations, fuzzed,
+  no `unsafe`, one dependency, no I/O of its own. See the [threat model](THREAT_MODEL.md).
 
 ## Large files: one record at a time
 
@@ -109,12 +110,12 @@ does not cover.
 ## JSON and the Mobilithek
 
 ```rust,no_run
-use datex2::v3::json;
+use datex2::v3::{self, json};
 use std::{fs::File, io::BufReader};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Either spelling: the official 3.7 mapping or the Mobilithek's AFIR profile.
-    let doc = json::read(BufReader::new(File::open("charging-points.json")?))?;
+    let doc = v3::read(BufReader::new(File::open("charging-points.json")?))?;
     // For the Mobilithek; what the profile's schemas would reject is an error.
     json::mobilithek::write(std::io::stdout().lock(), &doc.publications[0])?;
     Ok(())
@@ -122,46 +123,44 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 Static data is a table publication; dynamic data a status publication in a message container,
-which `json::mobilithek::snapshot(status, generated)` or `delta(…)` builds in one call.
-[`examples/mobilithek.rs`](examples/mobilithek.rs) publishes a site with an AC and a DC charging
-point. When a write succeeds, the profile's schemas accept the output. Prices follow
-`AmountOfMoney` (at most 8 digits, 2 after the point), which the profile's schemas do not show:
-`0.589` is refused, not rounded.
+which `json::mobilithek::snapshot(status, generated)` or `delta(…)` builds. When a write succeeds,
+the profile's schemas accept the output.
 [More on JSON](https://hupe1980.github.io/datex2/docs/json/).
 
-## Tested on
+## Status
 
-All 33 version 3 samples fetched on 2026-11-19 from open feeds of the Netherlands (NDW), Finland
-(Digitraffic), Spain (DGT), France (DiaLog) and Belgium (Vlaams Verkeerscentrum) read without
-error. Twelve AFIR recharging feeds from the Mobilithek read without error; nine are written back
-for the profile, and three are refused with the rule they break (a time zone name where the
-profile wants an offset, a price with ten decimal places). Everything written is validated with
-`xmllint` and Python `jsonschema`, against schemas this project did not write.
-[Tested feeds and known limits](https://hupe1980.github.io/datex2/docs/feeds/).
+Early: one other project builds on it. While the version is 0.x, a minor release may break
+the API; the [changelog](CHANGELOG.md) names each break with its migration.
 
-## Measured
+| | Proven by | Not proven |
+|---|---|---|
+| Reading XML | 33 samples from open feeds of the Netherlands, Finland, Spain, France and Belgium; streamed records equal the whole read | Feeds behind a login; older drafts of parking and controlled zones, which lose elements |
+| Reading JSON | Twelve Mobilithek feeds and Finland's national charging feed | The JSON of releases before 3.7, read only as far as it agrees with 3.7 |
+| Writing | `xmllint` and Python `jsonschema` accept every document the tests write, against the official schemas | Uniqueness of identifiers, which the writer does not check |
+| Writing for the Mobilithek | The profile's own schemas accept every document the tests write | Acceptance by the platform itself |
+| Untrusted input | Limits with tests at each bound, four fuzz targets, no `unsafe` | An independent security review |
 
-Apple M4 Pro, Rust 1.100, release build, one core:
+Not supported: DATEX II versions 1 and 2, transport (Exchange, SOAP services), schema validation of
+what is read. [Tested feeds and known limits](https://hupe1980.github.io/datex2/docs/feeds/).
 
-| What | Result |
+## Speed
+
+On one core of an Apple M4 Pro, a 189 MB feed is read at 225 MB/s, or streamed in 6 MB of memory; the same
+data as JSON is read at 150 MB/s. A clean debug build takes 15 s.
+[All measurements](https://hupe1980.github.io/datex2/docs/performance/).
+
+## Examples
+
+| Example | What it does |
 |---|---|
-| Reading a 189 MB situation publication | 1.2 s, about 158 MB/s, 320 MB peak memory |
-| Streaming it, situation by situation | 0.9 to 1.2 s, 8 MB peak memory |
-| Writing it back | 1.0 s, about 189 MB/s |
-| Reading the same situations as JSON (124 MB) | 1.4 s, about 90 MB/s |
-| Writing them as JSON | 0.4 to 0.5 s, about 270 MB/s |
-| Clean debug build of the crate | 18 to 21 s |
-
-Minimum supported Rust version: 1.86.
-
-## Look at a file
+| [`inspect`](examples/inspect.rs) | Prints the encoding, the envelope, the publications and the warnings of a file |
+| [`mobilithek`](examples/mobilithek.rs) | Publishes a charging site: table, prices and status |
+| [`parking`](examples/parking.rs) | Publishes a car park: spaces, tariff and free spaces |
+| [`rewrite`](examples/rewrite.rs) | Reads a document and writes it back, as XML or JSON |
 
 ```text
 cargo run --release --example inspect -- incidents.xml
-gzip -dc incidents.xml.gz | cargo run --release --example inspect
 ```
-
-prints the envelope, each publication with its record count, and the warnings grouped by kind.
 
 ## Developing
 
@@ -171,12 +170,8 @@ cargo xtask codegen --check  # the committed model is what the schemas produce
 cargo test                   # validates every written document when the validators are there
 ```
 
-Validation needs `xmllint` and Python `jsonschema` (or `uv`). Without them the tests pass and
-print `note: validation skipped: …`; CI makes that a failure:
-
-```text
-DATEX2_REQUIRE_VALIDATORS=1 cargo test
-```
+Validation needs `xmllint` and Python `jsonschema` (or `uv`). Without them it is skipped with a
+note; `DATEX2_REQUIRE_VALIDATORS=1` makes that a failure.
 
 The typed model is generated from the schemas published at <https://docs.datex2.eu/>; the schemas
 themselves are not part of this repository.

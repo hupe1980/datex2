@@ -1,6 +1,6 @@
 +++
 title = "The typed model"
-description = "How DATEX II v3 maps to Rust in the datex2 crate: one module per namespace, structs with optional fields, enums chosen by xsi:type, extended enumeration values and extension content."
+description = "How DATEX II v3 maps to Rust: one module per namespace, structs with optional fields, enums chosen by xsi:type, extended values and extensions."
 weight = 60
 
 [extra]
@@ -68,7 +68,8 @@ the field's Rust type is an enum:
 - a **concrete** class with subtypes keeps its struct, and fields use an enum named `Any…`:
   `location_referencing::PointLocation` and `AnyPointLocation::{PointLocation, PointLocationForParking}`.
 
-Each enum has one accessor per shared field:
+Each enum has one accessor per shared field, and `type_name()`. A kind converts into its enum with
+`.into()`, so no `Box` is needed: `let record: SituationRecord = accident.into();`
 
 ```rust
 use datex2::v3::situation::SituationRecord;
@@ -95,6 +96,7 @@ A reference to another object is a `VersionedReference { id, version }` or a
 `Reference { id }`. The standard defines a separate reference class per target class
 (63 of them) that differ only in a fixed `targetClass` attribute; the crate reads them all as
 these two types, and the writer puts the right `targetClass` back.
+`VersionedReference::new("SITE-1", "3")` builds one.
 
 ## Extension content
 
@@ -115,5 +117,6 @@ To interpret an extension, parse `xml` with an XML parser, declaring the listed 
 ## Simple types
 
 Measure types are aliases, which keeps the unit visible without wrapping the number:
-`KilometresPerHour = f32`, `MetresAsFloat = f32`, `Percentage = f32`. The reader does not
-enforce the schema's ranges or lengths on what it reads; the writer does.
+`KilometresPerHour = f64`, `MetresAsFloat = f64`, `Percentage = f64`. The schema calls them
+single precision; the crate uses `f64`, because `f32` would move a coordinate by up to 20 centimetres.
+The reader does not enforce the schema's ranges or lengths on what it reads; the writer does.

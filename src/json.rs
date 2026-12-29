@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use std::io::{BufRead, Write};
 
 use crate::error::{Error, ErrorKind, Warning, WarningKind, parser_message, quote};
-use crate::out::Rules;
+use crate::out::{Rules, Sink};
 use crate::types::{
     Date, DateTime, Decimal, Extension, FromText, LangString, MultilingualString, Time, base64,
 };
@@ -77,7 +77,7 @@ pub(crate) struct List {
 }
 
 /// The reader that generated code drives.
-pub(crate) struct JsonReader<'a> {
+pub struct JsonReader<'a> {
     src: Box<dyn BufRead + 'a>,
     offset: u64,
     tables: &'static JsonTables,
@@ -93,6 +93,20 @@ pub(crate) struct JsonReader<'a> {
     recording: Option<Vec<u8>>,
 }
 
+impl List {
+    /// A single value where the schema has a single value.
+    pub(crate) fn one() -> Self {
+        Self {
+            array: false,
+            done: false,
+        }
+    }
+
+    pub(crate) fn is_array(&self) -> bool {
+        self.array
+    }
+}
+
 fn is_ws(b: u8) -> bool {
     matches!(b, b' ' | b'\t' | b'\n' | b'\r')
 }
@@ -103,6 +117,7 @@ impl<'a> JsonReader<'a> {
         tables: &'static JsonTables,
         limits: &Limits,
     ) -> Self {
+        // `keep` stops at the limit, so no buffer here grows past it.
         Self {
             src: input,
             offset: 0,
@@ -167,12 +182,16 @@ impl<'a> JsonReader<'a> {
     fn peek(&mut self) -> Result<Option<u8>, Error> {
         match self.src.fill_buf() {
             Ok(buf) => Ok(buf.first().copied()),
-            Err(e) => Err(self.error(
-                ErrorKind::Io,
-                "readable input",
-                parser_message(&e.to_string()),
-            )),
+            Err(e) => Err(self.io_error(&e)),
         }
+    }
+
+    fn io_error(&self, e: &std::io::Error) -> Error {
+        self.error(
+            ErrorKind::Io,
+            "readable input",
+            parser_message(&e.to_string()),
+        )
     }
 
     fn bump(&mut self) -> Result<Option<u8>, Error> {
@@ -182,20 +201,78 @@ impl<'a> JsonReader<'a> {
             self.offset += 1;
             if let Some(r) = &mut self.recording {
                 r.push(b);
+                if r.len() > self.limits.max_text_len {
+                    return Err(self.too_long("extension content"));
+                }
             }
         }
         Ok(b)
     }
 
-    fn ws(&mut self) -> Result<Option<u8>, Error> {
+    /// Consumes bytes for as long as `wanted` holds, a buffer at a time, and appends them to `out`
+    /// if there is one. Returns the byte it stopped at, or `None` at the end of the input.
+    fn run(
+        &mut self,
+        wanted: impl Fn(u8) -> bool,
+        mut out: Option<(&mut Vec<u8>, &str)>,
+    ) -> Result<Option<u8>, Error> {
         loop {
-            match self.peek()? {
-                Some(b) if is_ws(b) => {
-                    self.bump()?;
+            let buf = match self.src.fill_buf() {
+                Ok(buf) => buf,
+                Err(e) => return Err(self.io_error(&e)),
+            };
+            let n = buf.iter().position(|b| !wanted(*b)).unwrap_or(buf.len());
+            let (taken, next) = (&buf[..n], buf.get(n).copied());
+            let ended = buf.is_empty();
+            let max = self.limits.max_text_len;
+            if let Some(r) = &mut self.recording {
+                r.extend_from_slice(taken);
+                if r.len() > max {
+                    return Err(self.too_long("extension content"));
                 }
-                other => return Ok(other),
+            }
+            if let Some((out, what)) = &mut out {
+                if out.len() + n > max {
+                    return Err(self.too_long(what));
+                }
+                out.extend_from_slice(taken);
+            }
+            self.src.consume(n);
+            self.offset += n as u64;
+            if next.is_some() || ended {
+                return Ok(next);
             }
         }
+    }
+
+    fn ws(&mut self) -> Result<Option<u8>, Error> {
+        match self.peek()? {
+            Some(b) if is_ws(b) => self.run(is_ws, None),
+            other => Ok(other),
+        }
+    }
+
+    /// Passes over a byte order mark at the start of the document, which some exporters write.
+    pub(crate) fn skip_byte_order_mark(&mut self) -> Result<(), Error> {
+        for (at, want) in [0xEF, 0xBB, 0xBF].into_iter().enumerate() {
+            if self.peek()? != Some(want) {
+                if at == 0 {
+                    return Ok(());
+                }
+                return Err(self.error(
+                    ErrorKind::UnsupportedEncoding,
+                    "UTF-8 text",
+                    "bytes that are not valid UTF-8",
+                ));
+            }
+            self.bump()?;
+        }
+        Ok(())
+    }
+
+    /// The first byte of the document that is not white space.
+    pub(crate) fn first_byte(&mut self) -> Result<Option<u8>, Error> {
+        self.ws()
     }
 
     fn expect(&mut self, want: u8, what: &str) -> Result<(), Error> {
@@ -224,6 +301,11 @@ impl<'a> JsonReader<'a> {
     fn string_body(&mut self) -> Result<String, Error> {
         let mut out: Vec<u8> = Vec::new();
         loop {
+            // Most strings are one plain run; only escapes need a look at single bytes.
+            self.run(
+                |b| b != b'"' && b != b'\\' && b >= 0x20,
+                Some((&mut out, "strings")),
+            )?;
             let Some(b) = self.bump()? else {
                 return Err(self.error(
                     ErrorKind::Syntax,
@@ -291,14 +373,13 @@ impl<'a> JsonReader<'a> {
                     let mut tmp = [0u8; 4];
                     out.extend_from_slice(c.encode_utf8(&mut tmp).as_bytes());
                 }
-                b if b < 0x20 => {
+                b => {
                     return Err(self.error(
                         ErrorKind::Syntax,
                         "a control character written as an escape",
                         format!("\\u{{{b:x}}}"),
                     ));
                 }
-                b => out.push(b),
             }
             if out.len() > self.limits.max_text_len {
                 return Err(self.too_long("strings"));
@@ -486,6 +567,24 @@ impl<'a> JsonReader<'a> {
         Ok(false)
     }
 
+    /// The one of `members` that the open member names without its prefix, such as
+    /// `pointLocation` for `locPointLocation`. Used after the exact match failed.
+    pub(crate) fn unprefixed(&mut self, members: &[u32]) -> Option<u32> {
+        let mut chars = self.key.chars();
+        let first = chars.next()?.to_ascii_uppercase();
+        let bare = format!("{first}{}", chars.as_str());
+        let mut hits = members.iter().copied().filter(|id| {
+            self.tables.name(*id).strip_suffix(&bare).is_some_and(|p| {
+                p.bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+            })
+        });
+        let hit = hits.next().filter(|_| hits.next().is_none())?;
+        let detail = format!("{} read as {}", quote(&self.key), self.tables.name(hit));
+        self.warn(WarningKind::Repaired, detail);
+        Some(hit)
+    }
+
     pub(crate) fn list(&mut self) -> Result<List, Error> {
         match self.ws()? {
             Some(b'[') => {
@@ -526,10 +625,7 @@ impl<'a> JsonReader<'a> {
         if self.ws()? == Some(b'[') {
             return self.list();
         }
-        Ok(List {
-            array: false,
-            done: false,
-        })
+        Ok(List::one())
     }
 
     /// Positions the reader at the next item of a list; `false` at its end.
@@ -723,12 +819,26 @@ impl<'a> JsonReader<'a> {
         let Some(text) = self.string()? else {
             return Ok(None);
         };
-        let value = T::from_text(text.trim());
+        let mut value = T::from_text(text.trim());
+        if value.is_none() {
+            if let Some((repaired, form)) = T::repaired(text.trim()) {
+                value = Some(repaired);
+                self.warn(
+                    WarningKind::Repaired,
+                    format!("{} read as {form}", quote(&text)),
+                );
+            }
+        }
         if value.is_none() {
             self.warn(
                 WarningKind::InvalidValue,
                 format!("expected {}, found {}", T::EXPECTED, quote(&text)),
             );
+        } else if let Some(zone) =
+            T::dropped_zone(text.trim()).filter(|z| !(T::Z_IS_LOCAL && *z == "Z"))
+        {
+            let detail = format!("{} of {}", quote(zone), quote(&text));
+            self.warn(WarningKind::TimeZoneDropped, detail);
         }
         Ok(value)
     }
@@ -970,9 +1080,6 @@ impl<'a> JsonReader<'a> {
             outer.extend_from_slice(&bytes);
         }
         let value = result?;
-        if bytes.len() > self.limits.max_text_len {
-            return Err(self.too_long("extension content"));
-        }
         let text = String::from_utf8(bytes).map_err(|_| {
             self.error(
                 ErrorKind::UnsupportedEncoding,
@@ -1039,7 +1146,6 @@ impl<'a> JsonReader<'a> {
     }
 }
 
-/// The JSON number grammar: `-? (0 | [1-9][0-9]*) (. [0-9]+)? ([eE] [+-]? [0-9]+)?`.
 /// A JSON number with an exponent in plain decimal digits, exactly: `1.5E+2` is `150`, `25e-3`
 /// is `0.025`. `None` without an exponent, or with one beyond 64 either way, which no DATEX II
 /// value needs and which would otherwise let a few bytes ask for a very long text.
@@ -1078,6 +1184,7 @@ fn without_exponent(text: &str) -> Option<String> {
     Some(format!("{sign}{plain}"))
 }
 
+/// The JSON number grammar: `-? (0 | [1-9][0-9]*) (. [0-9]+)? ([eE] [+-]? [0-9]+)?`.
 fn is_json_number(s: &str) -> bool {
     let b = s.as_bytes();
     let mut i = usize::from(b.first() == Some(&b'-'));
@@ -1162,8 +1269,7 @@ struct WFrame {
 
 /// The writer that generated code drives.
 pub(crate) struct JsonWriter<'a> {
-    sink: &'a mut dyn Write,
-    written: u64,
+    sink: Sink<'a>,
     tables: &'static JsonTables,
     defs: DefNames,
     profile: Option<&'static Profile>,
@@ -1178,7 +1284,7 @@ impl Rules for JsonWriter<'_> {
         Error {
             kind,
             path: self.path.clone(),
-            offset: self.written,
+            offset: self.sink.written,
             expected,
             found,
         }
@@ -1222,8 +1328,7 @@ impl<'a> JsonWriter<'a> {
         profile: Option<&'static Profile>,
     ) -> Self {
         Self {
-            sink,
-            written: 0,
+            sink: Sink::new(sink),
             tables,
             defs,
             profile,
@@ -1235,17 +1340,20 @@ impl<'a> JsonWriter<'a> {
     }
 
     fn put(&mut self, text: &str) -> Result<(), Error> {
-        match self.sink.write_all(text.as_bytes()) {
-            Ok(()) => {
-                self.written += text.len() as u64;
-                Ok(())
-            }
-            Err(e) => Err(self.fail(
-                ErrorKind::Io,
-                "a sink that accepts the output".to_owned(),
-                parser_message(&e.to_string()),
-            )),
-        }
+        self.sink.put(text).map_err(|e| self.io_error(&e))
+    }
+
+    fn io_error(&self, e: &std::io::Error) -> Error {
+        self.fail(
+            ErrorKind::Io,
+            "a sink that accepts the output".to_owned(),
+            parser_message(&e.to_string()),
+        )
+    }
+
+    /// Everything reaches the sink, or this is an error.
+    pub(crate) fn finish(mut self) -> Result<(), Error> {
+        self.sink.finish().map_err(|e| self.io_error(&e))
     }
 
     fn put_buf(&mut self) -> Result<(), Error> {
@@ -1522,7 +1630,7 @@ impl<'a> JsonWriter<'a> {
         self.put(&text)
     }
 
-    pub(crate) fn float32(&mut self, value: f32) -> Result<(), Error> {
+    pub(crate) fn float64(&mut self, value: f64) -> Result<(), Error> {
         if !value.is_finite() {
             return Err(self.fail(
                 ErrorKind::InvalidValue,
@@ -1530,7 +1638,7 @@ impl<'a> JsonWriter<'a> {
                 value.to_string(),
             ));
         }
-        // Rust writes the shortest text that reads back to the same f32, never with an exponent.
+        // Rust writes the shortest text that reads back to the same f64, never with an exponent.
         self.put(&value.to_string())
     }
 
@@ -1544,6 +1652,7 @@ impl<'a> JsonWriter<'a> {
 
     /// JSON date-times carry a time zone; one read without it cannot be written.
     pub(crate) fn date_time(&mut self, value: &DateTime) -> Result<(), Error> {
+        self.in_range(value)?;
         if value.offset_minutes.is_none() {
             return Err(self.fail(
                 ErrorKind::InvalidValue,
@@ -1555,11 +1664,13 @@ impl<'a> JsonWriter<'a> {
     }
 
     pub(crate) fn date(&mut self, value: &Date) -> Result<(), Error> {
+        self.in_range(value)?;
         self.string(&value.to_string())
     }
 
     /// The profile requires a `Z` on times of day, which it says not to read as UTC.
     pub(crate) fn time(&mut self, value: &Time) -> Result<(), Error> {
+        self.in_range(value)?;
         let mut text = value.to_string();
         if self.profile.is_some() {
             text.push('Z');
@@ -1829,14 +1940,15 @@ mod tests {
     #[test]
     fn floats_are_shortest_round_trip() {
         for (value, text) in [
-            (22000.0f32, "22000"),
+            (22000.0f64, "22000"),
             (52.520008, "52.520008"),
+            (52.5200081234, "52.5200081234"),
             (0.1, "0.1"),
             (230.0, "230"),
             (-13.404954, "-13.404954"),
         ] {
             assert_eq!(value.to_string(), text);
-            assert_eq!(text.parse::<f32>().unwrap(), value);
+            assert_eq!(text.parse::<f64>().unwrap(), value);
         }
     }
 

@@ -81,6 +81,13 @@ fn what_was_read_is_written_valid_or_refused() {
                             "{name}: read-write-read changed the publication"
                         );
                         assert_eq!(again.warnings, [], "{name}");
+                        if doc.publications.len() == 1 {
+                            assert_eq!(
+                                common::coordinates(&xml),
+                                common::coordinates(&String::from_utf8_lossy(&bytes)),
+                                "{name}: coordinates changed"
+                            );
+                        }
                         if xml.len() <= VALIDATE_UP_TO {
                             match xmllint(&xml) {
                                 Some(Ok(())) => validated += 1,

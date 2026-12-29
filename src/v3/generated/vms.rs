@@ -2066,10 +2066,10 @@ impl DisplayGeometry {
                 match key {
                     0x170a85 => { let v = r.value::<u64>()?; r.set(&mut e0, v, 2693); }
                     0x170a86 => { let v = r.value::<u64>()?; r.set(&mut e1, v, 2694); }
-                    0x1707c9 => { let v = r.value::<f32>()?; r.set(&mut e2, v, 1993); }
-                    0x1707ca => { let v = r.value::<f32>()?; r.set(&mut e3, v, 1994); }
-                    0x170a97 => { let v = r.value::<f32>()?; r.set(&mut e4, v, 2711); }
-                    0x170a9a => { let v = r.value::<f32>()?; r.set(&mut e5, v, 2714); }
+                    0x1707c9 => { let v = r.value::<f64>()?; r.set(&mut e2, v, 1993); }
+                    0x1707ca => { let v = r.value::<f64>()?; r.set(&mut e3, v, 1994); }
+                    0x170a97 => { let v = r.value::<f64>()?; r.set(&mut e4, v, 2711); }
+                    0x170a9a => { let v = r.value::<f64>()?; r.set(&mut e5, v, 2714); }
                     0x17048a => { let v = r.raw()?; r.set(&mut e6, v.map(Box::new), 1162); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -2139,10 +2139,10 @@ impl DisplayGeometry {
             match key {
                 1591 => if r.first(&mut seen[0])? { f0 = r.number::<u64>()?; },
                 1592 => if r.first(&mut seen[1])? { f1 = r.number::<u64>()?; },
-                578 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
-                579 => if r.first(&mut seen[3])? { f3 = r.number::<f32>()?; },
-                1609 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                1612 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
+                578 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
+                579 => if r.first(&mut seen[3])? { f3 = r.number::<f64>()?; },
+                1609 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                1612 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
                 2600 => if r.first(&mut seen[6])? { f6 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -2173,19 +2173,19 @@ impl DisplayGeometry {
         }
         if let Some(v) = &self.display_height {
             w.key(578)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.display_width {
             w.key(579)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.position_x {
             w.key(1609)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.position_y {
             w.key(1612)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.display_geometry_extension {
             w.key(2600)?;
@@ -5273,9 +5273,9 @@ impl Vms {
                     0x170cc6 => { let v = r.enumeration::<VmsTypeEnum>()?; r.set(&mut e4, v, 3270); }
                     0x170cc7 => { let v = r.string()?; r.set(&mut e5, v, 3271); }
                     0x1707e3 => { let v = r.value::<bool>()?; r.set(&mut e6, v, 2019); }
-                    0x1707c9 => { let v = r.value::<f32>()?; r.set(&mut e7, v, 1993); }
-                    0x1707ca => { let v = r.value::<f32>()?; r.set(&mut e8, v, 1994); }
-                    0x170898 => { let v = r.value::<f32>()?; r.set(&mut e9, v, 2200); }
+                    0x1707c9 => { let v = r.value::<f64>()?; r.set(&mut e7, v, 1993); }
+                    0x1707ca => { let v = r.value::<f64>()?; r.set(&mut e8, v, 1994); }
+                    0x170898 => { let v = r.value::<f64>()?; r.set(&mut e9, v, 2200); }
                     0x170795 => { let v = r.enumeration::<DedicatedUsageEnum>()?; r.set(&mut e10, v, 1941); }
                     0x170cb6 => { let v = Some(VmsConfiguration::read(r)?); r.set(&mut e11, v.map(Box::new), 3254); }
                     0x170cc1 => { let v = loc::Location::read(r)?; r.set(&mut e12, v, 3265); }
@@ -5386,9 +5386,9 @@ impl Vms {
                 2636 => if r.first(&mut seen[4])? { f4 = r.enumeration::<VmsTypeEnum>()?; },
                 2637 => if r.first(&mut seen[5])? { f5 = r.string()?; },
                 604 => if r.first(&mut seen[6])? { f6 = r.boolean()?; },
-                578 => if r.first(&mut seen[7])? { f7 = r.number::<f32>()?; },
-                579 => if r.first(&mut seen[8])? { f8 = r.number::<f32>()?; },
-                945 => if r.first(&mut seen[9])? { f9 = r.number::<f32>()?; },
+                578 => if r.first(&mut seen[7])? { f7 = r.number::<f64>()?; },
+                579 => if r.first(&mut seen[8])? { f8 = r.number::<f64>()?; },
+                945 => if r.first(&mut seen[9])? { f9 = r.number::<f64>()?; },
                 526 => if r.first(&mut seen[10])? { f10 = r.enumeration::<DedicatedUsageEnum>()?; },
                 2589 => if r.first(&mut seen[11])? { f11 = VmsConfiguration::read_json(r)?.map(Box::new); },
                 2609 => if r.first(&mut seen[12])? { f12 = loc::Location::read_json(r)?; },
@@ -5454,15 +5454,15 @@ impl Vms {
         }
         if let Some(v) = &self.display_height {
             w.key(578)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.display_width {
             w.key(579)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.height_above_carriageway {
             w.key(945)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.dedicated_usage {
             w.key(526)?;
@@ -6693,8 +6693,8 @@ impl VmsMessage {
                     0x170b29 => { let v = r.multilingual()?; r.set(&mut e9, v, 2857); }
                     0x170b1c => { let v = Some(com::VersionedReference::read(r)?); e10.extend(v); }
                     0x170b1d => { let v = Some(com::VersionedReference::read(r)?); e11.extend(v); }
-                    0x1707cf => { let v = r.value::<f32>()?; r.set(&mut e12, v, 1999); }
-                    0x170b7b => { let v = r.value::<f32>()?; r.set(&mut e13, v, 2939); }
+                    0x1707cf => { let v = r.value::<f64>()?; r.set(&mut e12, v, 1999); }
+                    0x170b7b => { let v = r.value::<f64>()?; r.set(&mut e13, v, 2939); }
                     0x1707c7 => { let v = Some(VmsMessageDisplayAreaIndexDisplayAreaSettings::read(r)?); e14.extend(v); }
                     0x1708b0 => { let v = Some(Image::read(r)?); r.set(&mut e15, v.map(Box::new), 2224); }
                     0x170678 => { let v = r.raw()?; r.set(&mut e16, v.map(Box::new), 1656); }
@@ -6810,8 +6810,8 @@ impl VmsMessage {
                 1857 => if r.first(&mut seen[9])? { f9 = r.multilingual()?; },
                 1844 => if r.first(&mut seen[10])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = com::VersionedReference::read_json(r)? { f10.push(v); } } },
                 1845 => if r.first(&mut seen[11])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = com::VersionedReference::read_json(r)? { f11.push(v); } } },
-                584 => if r.first(&mut seen[12])? { f12 = r.number::<f32>()?; },
-                2026 => if r.first(&mut seen[13])? { f13 = r.number::<f32>()?; },
+                584 => if r.first(&mut seen[12])? { f12 = r.number::<f64>()?; },
+                2026 => if r.first(&mut seen[13])? { f13 = r.number::<f64>()?; },
                 576 => if r.first(&mut seen[14])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = VmsMessageDisplayAreaIndexDisplayAreaSettings::read_json(r)? { f14.push(v); } } },
                 969 => if r.first(&mut seen[15])? { f15 = Image::read_json(r)?.map(Box::new); },
                 2650 => if r.first(&mut seen[16])? { f16 = r.raw_object()?.map(Box::new); },
@@ -6913,11 +6913,11 @@ impl VmsMessage {
         }
         if let Some(v) = &self.distance_from_closest_situation_record {
             w.key(584)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.sequencing_interval {
             w.key(2026)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if !self.display_area_settings.is_empty() {
             w.key(576)?;
@@ -7247,9 +7247,9 @@ impl VmsStatus {
             loop {
                 match key {
                     0x170860 => { let v = r.value::<bool>()?; r.set(&mut e0, v, 2144); }
-                    0x170b23 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 2851); }
+                    0x170b23 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 2851); }
                     0x170bd7 => { let v = r.date_time()?; r.set(&mut e2, v, 3031); }
-                    0x170b7b => { let v = r.value::<f32>()?; r.set(&mut e3, v, 2939); }
+                    0x170b7b => { let v = r.value::<f64>()?; r.set(&mut e3, v, 2939); }
                     0x170ce1 => { let v = r.enumeration::<WorkingStatusEnum>()?; r.set(&mut e4, v, 3297); }
                     0x170cbe => { let v = Some(VmsConfiguration::read(r)?); r.set(&mut e5, v.map(Box::new), 3262); }
                     0x170cc3 => { let v = Some(VmsStatusMessageIndexVmsMessage::read(r)?); e6.extend(v); }
@@ -7336,9 +7336,9 @@ impl VmsStatus {
             };
             match key {
                 854 => if r.first(&mut seen[0])? { f0 = r.boolean()?; },
-                1851 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                1851 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 2196 => if r.first(&mut seen[2])? { f2 = r.date_time()?; },
-                2026 => if r.first(&mut seen[3])? { f3 = r.number::<f32>()?; },
+                2026 => if r.first(&mut seen[3])? { f3 = r.number::<f64>()?; },
                 2678 => if r.first(&mut seen[4])? { f4 = r.enumeration::<WorkingStatusEnum>()?; },
                 2602 => if r.first(&mut seen[5])? { f5 = VmsConfiguration::read_json(r)?.map(Box::new); },
                 2612 => if r.first(&mut seen[6])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = VmsStatusMessageIndexVmsMessage::read_json(r)? { f6.push(v); } } },
@@ -7375,7 +7375,7 @@ impl VmsStatus {
         }
         if let Some(v) = &self.remaining_power_capacity {
             w.key(1851)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.status_update_time {
             w.key(2196)?;
@@ -7383,7 +7383,7 @@ impl VmsStatus {
         }
         if let Some(v) = &self.sequencing_interval {
             w.key(2026)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.working_status {
             w.key(2678)?;
@@ -8504,6 +8504,30 @@ pub enum AnyDisplayArea {
     TextDisplayArea(Box<TextDisplayArea>),
 }
 
+impl From<DisplayArea> for AnyDisplayArea {
+    fn from(v: DisplayArea) -> Self {
+        Self::DisplayArea(Box::new(v))
+    }
+}
+
+impl From<PictogramDisplayArea> for AnyDisplayArea {
+    fn from(v: PictogramDisplayArea) -> Self {
+        Self::PictogramDisplayArea(Box::new(v))
+    }
+}
+
+impl From<SupplementaryPanelArea> for AnyDisplayArea {
+    fn from(v: SupplementaryPanelArea) -> Self {
+        Self::SupplementaryPanelArea(Box::new(v))
+    }
+}
+
+impl From<TextDisplayArea> for AnyDisplayArea {
+    fn from(v: TextDisplayArea) -> Self {
+        Self::TextDisplayArea(Box::new(v))
+    }
+}
+
 impl AnyDisplayArea {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -8521,6 +8545,16 @@ impl AnyDisplayArea {
                 Self::DisplayArea(Box::new(DisplayArea::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::DisplayArea(_) => "vms:DisplayArea",
+            Self::PictogramDisplayArea(_) => "vms:PictogramDisplayArea",
+            Self::SupplementaryPanelArea(_) => "vms:SupplementaryPanelArea",
+            Self::TextDisplayArea(_) => "vms:TextDisplayArea",
+        }
     }
 
     /// XML element `vms:sequencingCapable`, which every kind has.
@@ -8652,7 +8686,12 @@ impl AnyDisplayArea {
                 2617 => if r.first(&mut seen)? { value = PictogramDisplayArea::read_json(r)?.map(|v| Self::PictogramDisplayArea(Box::new(v))); },
                 2625 => if r.first(&mut seen)? { value = SupplementaryPanelArea::read_json(r)?.map(|v| Self::SupplementaryPanelArea(Box::new(v))); },
                 2632 => if r.first(&mut seen)? { value = TextDisplayArea::read_json(r)?.map(|v| Self::TextDisplayArea(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2597, 2617, 2625, 2632]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -8722,6 +8761,36 @@ pub enum DisplayAreaSettings {
     TextDisplay(Box<TextDisplay>),
 }
 
+impl From<MultiPageDisplay> for DisplayAreaSettings {
+    fn from(v: MultiPageDisplay) -> Self {
+        Self::MultiPageDisplay(Box::new(v))
+    }
+}
+
+impl From<PictogramDisplay> for DisplayAreaSettings {
+    fn from(v: PictogramDisplay) -> Self {
+        Self::PictogramDisplay(Box::new(v))
+    }
+}
+
+impl From<SupplementaryPictogram> for DisplayAreaSettings {
+    fn from(v: SupplementaryPictogram) -> Self {
+        Self::SupplementaryPictogram(Box::new(v))
+    }
+}
+
+impl From<SupplementaryText> for DisplayAreaSettings {
+    fn from(v: SupplementaryText) -> Self {
+        Self::SupplementaryText(Box::new(v))
+    }
+}
+
+impl From<TextDisplay> for DisplayAreaSettings {
+    fn from(v: TextDisplay) -> Self {
+        Self::TextDisplay(Box::new(v))
+    }
+}
+
 impl DisplayAreaSettings {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -8739,6 +8808,17 @@ impl DisplayAreaSettings {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::MultiPageDisplay(_) => "vms:MultiPageDisplay",
+            Self::PictogramDisplay(_) => "vms:PictogramDisplay",
+            Self::SupplementaryPictogram(_) => "vms:SupplementaryPictogram",
+            Self::SupplementaryText(_) => "vms:SupplementaryText",
+            Self::TextDisplay(_) => "vms:TextDisplay",
+        }
     }
 
     /// XML element `vms:isBlank`, which every kind has.
@@ -8820,7 +8900,12 @@ impl DisplayAreaSettings {
                 2627 => if r.first(&mut seen)? { value = SupplementaryPictogram::read_json(r)?.map(|v| Self::SupplementaryPictogram(Box::new(v))); },
                 2629 => if r.first(&mut seen)? { value = SupplementaryText::read_json(r)?.map(|v| Self::SupplementaryText(Box::new(v))); },
                 2631 => if r.first(&mut seen)? { value = TextDisplay::read_json(r)?.map(|v| Self::TextDisplay(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2613, 2616, 2627, 2629, 2631]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -8894,6 +8979,18 @@ pub enum Pictogram {
     RegularPictogram(Box<RegularPictogram>),
 }
 
+impl From<CompositePictogram> for Pictogram {
+    fn from(v: CompositePictogram) -> Self {
+        Self::CompositePictogram(Box::new(v))
+    }
+}
+
+impl From<RegularPictogram> for Pictogram {
+    fn from(v: RegularPictogram) -> Self {
+        Self::RegularPictogram(Box::new(v))
+    }
+}
+
 impl Pictogram {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -8908,6 +9005,14 @@ impl Pictogram {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::CompositePictogram(_) => "vms:CompositePictogram",
+            Self::RegularPictogram(_) => "vms:RegularPictogram",
+        }
     }
 
     /// XML element `vms:customPictogramCode`, which every kind has.
@@ -9003,7 +9108,12 @@ impl Pictogram {
             match key {
                 2587 => if r.first(&mut seen)? { value = CompositePictogram::read_json(r)?.map(|v| Self::CompositePictogram(Box::new(v))); },
                 2621 => if r.first(&mut seen)? { value = RegularPictogram::read_json(r)?.map(|v| Self::RegularPictogram(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2587, 2621]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -9047,6 +9157,18 @@ pub enum SupplementaryInformationDisplay {
     SupplementaryText(Box<SupplementaryText>),
 }
 
+impl From<SupplementaryPictogram> for SupplementaryInformationDisplay {
+    fn from(v: SupplementaryPictogram) -> Self {
+        Self::SupplementaryPictogram(Box::new(v))
+    }
+}
+
+impl From<SupplementaryText> for SupplementaryInformationDisplay {
+    fn from(v: SupplementaryText) -> Self {
+        Self::SupplementaryText(Box::new(v))
+    }
+}
+
 impl SupplementaryInformationDisplay {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -9061,6 +9183,14 @@ impl SupplementaryInformationDisplay {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::SupplementaryPictogram(_) => "vms:SupplementaryPictogram",
+            Self::SupplementaryText(_) => "vms:SupplementaryText",
+        }
     }
 
     /// XML element `vms:isBlank`, which every kind has.
@@ -9132,7 +9262,12 @@ impl SupplementaryInformationDisplay {
             match key {
                 2627 => if r.first(&mut seen)? { value = SupplementaryPictogram::read_json(r)?.map(|v| Self::SupplementaryPictogram(Box::new(v))); },
                 2629 => if r.first(&mut seen)? { value = SupplementaryText::read_json(r)?.map(|v| Self::SupplementaryText(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2627, 2629]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {

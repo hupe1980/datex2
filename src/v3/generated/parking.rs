@@ -3567,7 +3567,7 @@ impl AccessStatus {
                     0xa04b8 => { let v = r.raw()?; r.set(&mut e8, v.map(Box::new), 1208); }
                     0xa0bef => { let v = Some(fac::SupplementalFacilityStatus::read(r)?); e9.extend(v); }
                     0xa04b9 => { let v = r.raw()?; r.set(&mut e10, v.map(Box::new), 1209); }
-                    0x100ae2 => { let v = r.value::<f32>()?; r.set(&mut e11, v, 2786); }
+                    0x100ae2 => { let v = r.value::<f64>()?; r.set(&mut e11, v, 2786); }
                     0x100a45 => { let v = r.enumeration::<ParkingConditionsEnum>()?; r.set(&mut e12, v, 2629); }
                     0x100724 => { let v = r.value::<bool>()?; r.set(&mut e13, v, 1828); }
                     0x100a46 => { let v = r.enumeration::<ParkingFaultEnum>()?; e14.extend(v); }
@@ -3716,7 +3716,7 @@ impl AccessStatus {
                 765 => if r.first(&mut seen[8])? { f8 = r.raw_object()?.map(Box::new); },
                 2219 => if r.first(&mut seen[9])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = fac::SupplementalFacilityStatus::read_json(r)? { f9.push(v); } } },
                 766 => if r.first(&mut seen[10])? { f10 = r.raw_object()?.map(Box::new); },
-                1786 => if r.first(&mut seen[11])? { f11 = r.number::<f32>()?; },
+                1786 => if r.first(&mut seen[11])? { f11 = r.number::<f64>()?; },
                 1528 => if r.first(&mut seen[12])? { f12 = r.enumeration::<ParkingConditionsEnum>()?; },
                 303 => if r.first(&mut seen[13])? { f13 = r.boolean()?; },
                 1529 => if r.first(&mut seen[14])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<ParkingFaultEnum>()? { f14.push(v); } } },
@@ -3822,7 +3822,7 @@ impl AccessStatus {
         }
         if let Some(v) = &self.queueing_time {
             w.key(1786)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.parking_conditions {
             w.key(1528)?;
@@ -3957,7 +3957,7 @@ impl AdditionalCharacteristics {
             loop {
                 match key {
                     0x100861 => { let v = r.string()?; r.set(&mut e0, v, 2145); }
-                    0x100cd3 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 3283); }
+                    0x100cd3 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 3283); }
                     0x1006b6 => { let v = r.enumeration::<ParkingSpaceConvenienceEnum>()?; e2.extend(v); }
                     0x100be0 => { let v = r.enumeration::<ParkingStructuralCharacteristicsEnum>()?; e3.extend(v); }
                     0x100a47 => { let v = r.enumeration::<ParkingModeEnum>()?; r.set(&mut e4, v, 2631); }
@@ -4058,7 +4058,7 @@ impl AdditionalCharacteristics {
             };
             match key {
                 855 => if r.first(&mut seen[0])? { f0 = r.string()?; },
-                2664 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                2664 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 58 => if r.first(&mut seen[2])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<ParkingSpaceConvenienceEnum>()? { f2.push(v); } } },
                 2204 => if r.first(&mut seen[3])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<ParkingStructuralCharacteristicsEnum>()? { f3.push(v); } } },
                 1530 => if r.first(&mut seen[4])? { f4 = r.enumeration::<ParkingModeEnum>()?; },
@@ -4103,7 +4103,7 @@ impl AdditionalCharacteristics {
         }
         if let Some(v) = &self.weight_limit {
             w.key(2664)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if !self.additional_convenience.is_empty() {
             w.key(58)?;
@@ -4218,8 +4218,8 @@ impl Assignment {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0x100949 => { let v = r.value::<f32>()?; r.set(&mut e0, v, 2377); }
-                    0x10097a => { let v = r.value::<f32>()?; r.set(&mut e1, v, 2426); }
+                    0x100949 => { let v = r.value::<f64>()?; r.set(&mut e0, v, 2377); }
+                    0x10097a => { let v = r.value::<f64>()?; r.set(&mut e1, v, 2426); }
                     0x100a43 => { let v = r.value::<bool>()?; r.set(&mut e2, v, 2627); }
                     0x100b2e => { let v = r.enumeration::<fac::ReservationTypeEnum>()?; r.set(&mut e3, v, 2862); }
                     0x1006fb => { let v = Some(com::OverallPeriod::read(r)?); r.set(&mut e4, v.map(Box::new), 1787); }
@@ -4299,8 +4299,8 @@ impl Assignment {
                 },
             };
             match key {
-                1278 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
-                1328 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                1278 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
+                1328 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 1526 => if r.first(&mut seen[2])? { f2 = r.boolean()?; },
                 1885 => if r.first(&mut seen[3])? { f3 = r.enumeration::<fac::ReservationTypeEnum>()?; },
                 262 => if r.first(&mut seen[4])? { f4 = com::OverallPeriod::read_json(r)?.map(Box::new); },
@@ -4331,11 +4331,11 @@ impl Assignment {
         }
         if let Some(v) = &self.maximum_parking_duration {
             w.key(1278)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.minimum_parking_duration {
             w.key(1328)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.parking_allowed {
             w.key(1526)?;
@@ -4406,8 +4406,8 @@ impl AvailableSpacesThresholds {
                 match key {
                     0x10092a => { let v = r.value::<u64>()?; r.set(&mut e0, v, 2346); }
                     0x100c6b => { let v = r.value::<u64>()?; r.set(&mut e1, v, 3179); }
-                    0x10092b => { let v = r.value::<f32>()?; r.set(&mut e2, v, 2347); }
-                    0x100c6c => { let v = r.value::<f32>()?; r.set(&mut e3, v, 3180); }
+                    0x10092b => { let v = r.value::<f64>()?; r.set(&mut e2, v, 2347); }
+                    0x100c6c => { let v = r.value::<f64>()?; r.set(&mut e3, v, 3180); }
                     0x100725 => { let v = r.value::<bool>()?; r.set(&mut e4, v, 1829); }
                     0x10061a => { let v = r.raw()?; r.set(&mut e5, v.map(Box::new), 1562); }
                     0x100443 => { let v = r.raw()?; r.set(&mut e6, v.map(Box::new), 1091); }
@@ -4479,8 +4479,8 @@ impl AvailableSpacesThresholds {
             match key {
                 1247 => if r.first(&mut seen[0])? { f0 = r.number::<u64>()?; },
                 2512 => if r.first(&mut seen[1])? { f1 = r.number::<u64>()?; },
-                1248 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
-                2513 => if r.first(&mut seen[3])? { f3 = r.number::<f32>()?; },
+                1248 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
+                2513 => if r.first(&mut seen[3])? { f3 = r.number::<f64>()?; },
                 304 => if r.first(&mut seen[4])? { f4 = r.boolean()?; },
                 1737 => if r.first(&mut seen[5])? { f5 = r.raw_object()?.map(Box::new); },
                 1662 => if r.first(&mut seen[6])? { f6 = r.raw_object()?.map(Box::new); },
@@ -4513,11 +4513,11 @@ impl AvailableSpacesThresholds {
         }
         if let Some(v) = &self.lower_threshold_in_percent {
             w.key(1248)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.upper_threshold_in_percent {
             w.key(2513)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.boundary_values_excluded {
             w.key(304)?;
@@ -5253,7 +5253,7 @@ impl CampusStatus {
                     0xa04b8 => { let v = r.raw()?; r.set(&mut e8, v.map(Box::new), 1208); }
                     0xa0bef => { let v = Some(fac::SupplementalFacilityStatus::read(r)?); e9.extend(v); }
                     0xa04b9 => { let v = r.raw()?; r.set(&mut e10, v.map(Box::new), 1209); }
-                    0x100ae2 => { let v = r.value::<f32>()?; r.set(&mut e11, v, 2786); }
+                    0x100ae2 => { let v = r.value::<f64>()?; r.set(&mut e11, v, 2786); }
                     0x100a45 => { let v = r.enumeration::<ParkingConditionsEnum>()?; r.set(&mut e12, v, 2629); }
                     0x100724 => { let v = r.value::<bool>()?; r.set(&mut e13, v, 1828); }
                     0x100a46 => { let v = r.enumeration::<ParkingFaultEnum>()?; e14.extend(v); }
@@ -5402,7 +5402,7 @@ impl CampusStatus {
                 765 => if r.first(&mut seen[8])? { f8 = r.raw_object()?.map(Box::new); },
                 2219 => if r.first(&mut seen[9])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = fac::SupplementalFacilityStatus::read_json(r)? { f9.push(v); } } },
                 766 => if r.first(&mut seen[10])? { f10 = r.raw_object()?.map(Box::new); },
-                1786 => if r.first(&mut seen[11])? { f11 = r.number::<f32>()?; },
+                1786 => if r.first(&mut seen[11])? { f11 = r.number::<f64>()?; },
                 1528 => if r.first(&mut seen[12])? { f12 = r.enumeration::<ParkingConditionsEnum>()?; },
                 303 => if r.first(&mut seen[13])? { f13 = r.boolean()?; },
                 1529 => if r.first(&mut seen[14])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<ParkingFaultEnum>()? { f14.push(v); } } },
@@ -5508,7 +5508,7 @@ impl CampusStatus {
         }
         if let Some(v) = &self.queueing_time {
             w.key(1786)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.parking_conditions {
             w.key(1528)?;
@@ -6722,7 +6722,7 @@ impl DemandType {
                     0x10077c => { let v = r.date_time()?; r.set(&mut e0, v, 1916); }
                     0x1009de => { let v = r.enumeration::<CalculationTypeEnum>()?; e1.extend(v); }
                     0x100774 => { let v = r.value::<u64>()?; r.set(&mut e2, v, 1908); }
-                    0x100a5f => { let v = r.value::<f32>()?; r.set(&mut e3, v, 2655); }
+                    0x100a5f => { let v = r.value::<f64>()?; r.set(&mut e3, v, 2655); }
                     0x100478 => { let v = r.raw()?; r.set(&mut e4, v.map(Box::new), 1144); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -6792,7 +6792,7 @@ impl DemandType {
                 474 => if r.first(&mut seen[0])? { f0 = r.date_time()?; },
                 1426 => if r.first(&mut seen[1])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<CalculationTypeEnum>()? { f1.push(v); } } },
                 466 => if r.first(&mut seen[2])? { f2 = r.number::<u64>()?; },
-                1554 => if r.first(&mut seen[3])? { f3 = r.number::<f32>()?; },
+                1554 => if r.first(&mut seen[3])? { f3 = r.number::<f64>()?; },
                 1673 => if r.first(&mut seen[4])? { f4 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -6835,7 +6835,7 @@ impl DemandType {
         }
         if let Some(v) = &self.percentage {
             w.key(1554)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.demand_type_extension {
             w.key(1673)?;
@@ -7338,7 +7338,7 @@ impl Occupancy {
                     0x1009cc => { let v = r.enumeration::<ParkingVacantSpacesEnum>()?; r.set(&mut e4, v, 2508); }
                     0x1009c0 => { let v = r.value::<u64>()?; r.set(&mut e5, v, 2496); }
                     0x1009cf => { let v = r.value::<u64>()?; r.set(&mut e6, v, 2511); }
-                    0x1009dd => { let v = r.value::<f32>()?; r.set(&mut e7, v, 2525); }
+                    0x1009dd => { let v = r.value::<f64>()?; r.set(&mut e7, v, 2525); }
                     0x1009e1 => { let v = r.enumeration::<ParkingOccupancyEnum>()?; r.set(&mut e8, v, 2529); }
                     0x1009e3 => { let v = r.enumeration::<ParkingOccupancyTrendEnum>()?; r.set(&mut e9, v, 2531); }
                     0x100a48 => { let v = r.value::<bool>()?; r.set(&mut e10, v, 2632); }
@@ -7443,7 +7443,7 @@ impl Occupancy {
                 1408 => if r.first(&mut seen[4])? { f4 = r.enumeration::<ParkingVacantSpacesEnum>()?; },
                 1396 => if r.first(&mut seen[5])? { f5 = r.number::<u64>()?; },
                 1411 => if r.first(&mut seen[6])? { f6 = r.number::<u64>()?; },
-                1425 => if r.first(&mut seen[7])? { f7 = r.number::<f32>()?; },
+                1425 => if r.first(&mut seen[7])? { f7 = r.number::<f64>()?; },
                 1429 => if r.first(&mut seen[8])? { f8 = r.enumeration::<ParkingOccupancyEnum>()?; },
                 1431 => if r.first(&mut seen[9])? { f9 = r.enumeration::<ParkingOccupancyTrendEnum>()?; },
                 1531 => if r.first(&mut seen[10])? { f10 = r.boolean()?; },
@@ -7508,7 +7508,7 @@ impl Occupancy {
         }
         if let Some(v) = &self.occupancy {
             w.key(1425)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.occupancy_graded {
             w.key(1429)?;
@@ -7581,13 +7581,13 @@ impl OccupancyChangeValue {
 
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Self, Error> {
         r.expect_type(0x100132);
-        let a0 = r.attr_value::<f32>(1689)?;
+        let a0 = r.attr_value::<f64>(1689)?;
         let a1 = r.attr_enum::<com::ComputationMethodEnum>(1886);
         let a2 = r.attr_value::<u64>(2489)?;
         let a3 = r.attr_value::<u64>(2490)?;
-        let a4 = r.attr_value::<f32>(2981)?;
-        let a5 = r.attr_value::<f32>(3012)?;
-        let a6 = r.attr_value::<f32>(3060)?;
+        let a4 = r.attr_value::<f64>(2981)?;
+        let a5 = r.attr_value::<f64>(3012)?;
+        let a6 = r.attr_value::<f64>(3060)?;
         r.attrs_done();
         let mut e0 = None;
         let mut e1 = None;
@@ -7687,13 +7687,13 @@ impl OccupancyChangeValue {
                 },
             };
             match key {
-                29 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                29 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 428 => if r.first(&mut seen[1])? { f1 = r.enumeration::<com::ComputationMethodEnum>()?; },
                 1389 => if r.first(&mut seen[2])? { f2 = r.number::<u64>()?; },
                 1390 => if r.first(&mut seen[3])? { f3 = r.number::<u64>()?; },
-                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
-                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
+                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
+                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
                 515 => if r.first(&mut seen[7])? { f7 = r.boolean()?; },
                 1809 => if r.first(&mut seen[8])? { f8 = r.multilingual()?; },
                 356 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
@@ -7726,7 +7726,7 @@ impl OccupancyChangeValue {
         }
         if let Some(v) = &self.accuracy {
             w.key(29)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.computational_method {
             w.key(428)?;
@@ -7742,15 +7742,15 @@ impl OccupancyChangeValue {
         }
         if let Some(v) = &self.smoothing_factor {
             w.key(2146)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.standard_deviation {
             w.key(2177)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.supplier_calculated_data_quality {
             w.key(2223)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.data_error {
             w.key(515)?;
@@ -7925,8 +7925,8 @@ impl OccupiedSpacesThresholds {
                 match key {
                     0x10092a => { let v = r.value::<u64>()?; r.set(&mut e0, v, 2346); }
                     0x100c6b => { let v = r.value::<u64>()?; r.set(&mut e1, v, 3179); }
-                    0x10092b => { let v = r.value::<f32>()?; r.set(&mut e2, v, 2347); }
-                    0x100c6c => { let v = r.value::<f32>()?; r.set(&mut e3, v, 3180); }
+                    0x10092b => { let v = r.value::<f64>()?; r.set(&mut e2, v, 2347); }
+                    0x100c6c => { let v = r.value::<f64>()?; r.set(&mut e3, v, 3180); }
                     0x100725 => { let v = r.value::<bool>()?; r.set(&mut e4, v, 1829); }
                     0x10061a => { let v = r.raw()?; r.set(&mut e5, v.map(Box::new), 1562); }
                     0x100534 => { let v = r.raw()?; r.set(&mut e6, v.map(Box::new), 1332); }
@@ -7998,8 +7998,8 @@ impl OccupiedSpacesThresholds {
             match key {
                 1247 => if r.first(&mut seen[0])? { f0 = r.number::<u64>()?; },
                 2512 => if r.first(&mut seen[1])? { f1 = r.number::<u64>()?; },
-                1248 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
-                2513 => if r.first(&mut seen[3])? { f3 = r.number::<f32>()?; },
+                1248 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
+                2513 => if r.first(&mut seen[3])? { f3 = r.number::<f64>()?; },
                 304 => if r.first(&mut seen[4])? { f4 = r.boolean()?; },
                 1737 => if r.first(&mut seen[5])? { f5 = r.raw_object()?.map(Box::new); },
                 1683 => if r.first(&mut seen[6])? { f6 = r.raw_object()?.map(Box::new); },
@@ -8032,11 +8032,11 @@ impl OccupiedSpacesThresholds {
         }
         if let Some(v) = &self.lower_threshold_in_percent {
             w.key(1248)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.upper_threshold_in_percent {
             w.key(2513)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.boundary_values_excluded {
             w.key(304)?;
@@ -9195,7 +9195,7 @@ impl ParkingStatusInformation {
                     0xa04b8 => { let v = r.raw()?; r.set(&mut e8, v.map(Box::new), 1208); }
                     0xa0bef => { let v = Some(fac::SupplementalFacilityStatus::read(r)?); e9.extend(v); }
                     0xa04b9 => { let v = r.raw()?; r.set(&mut e10, v.map(Box::new), 1209); }
-                    0x100ae2 => { let v = r.value::<f32>()?; r.set(&mut e11, v, 2786); }
+                    0x100ae2 => { let v = r.value::<f64>()?; r.set(&mut e11, v, 2786); }
                     0x100a45 => { let v = r.enumeration::<ParkingConditionsEnum>()?; r.set(&mut e12, v, 2629); }
                     0x100724 => { let v = r.value::<bool>()?; r.set(&mut e13, v, 1828); }
                     0x100a46 => { let v = r.enumeration::<ParkingFaultEnum>()?; e14.extend(v); }
@@ -9336,7 +9336,7 @@ impl ParkingStatusInformation {
                 765 => if r.first(&mut seen[8])? { f8 = r.raw_object()?.map(Box::new); },
                 2219 => if r.first(&mut seen[9])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = fac::SupplementalFacilityStatus::read_json(r)? { f9.push(v); } } },
                 766 => if r.first(&mut seen[10])? { f10 = r.raw_object()?.map(Box::new); },
-                1786 => if r.first(&mut seen[11])? { f11 = r.number::<f32>()?; },
+                1786 => if r.first(&mut seen[11])? { f11 = r.number::<f64>()?; },
                 1528 => if r.first(&mut seen[12])? { f12 = r.enumeration::<ParkingConditionsEnum>()?; },
                 303 => if r.first(&mut seen[13])? { f13 = r.boolean()?; },
                 1529 => if r.first(&mut seen[14])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<ParkingFaultEnum>()? { f14.push(v); } } },
@@ -9438,7 +9438,7 @@ impl ParkingStatusInformation {
         }
         if let Some(v) = &self.queueing_time {
             w.key(1786)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.parking_conditions {
             w.key(1528)?;
@@ -11999,7 +11999,7 @@ impl PlaceStatus {
                     0xa04b8 => { let v = r.raw()?; r.set(&mut e8, v.map(Box::new), 1208); }
                     0xa0bef => { let v = Some(fac::SupplementalFacilityStatus::read(r)?); e9.extend(v); }
                     0xa04b9 => { let v = r.raw()?; r.set(&mut e10, v.map(Box::new), 1209); }
-                    0x100ae2 => { let v = r.value::<f32>()?; r.set(&mut e11, v, 2786); }
+                    0x100ae2 => { let v = r.value::<f64>()?; r.set(&mut e11, v, 2786); }
                     0x100a45 => { let v = r.enumeration::<ParkingConditionsEnum>()?; r.set(&mut e12, v, 2629); }
                     0x100724 => { let v = r.value::<bool>()?; r.set(&mut e13, v, 1828); }
                     0x100a46 => { let v = r.enumeration::<ParkingFaultEnum>()?; e14.extend(v); }
@@ -12156,7 +12156,7 @@ impl PlaceStatus {
                 765 => if r.first(&mut seen[8])? { f8 = r.raw_object()?.map(Box::new); },
                 2219 => if r.first(&mut seen[9])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = fac::SupplementalFacilityStatus::read_json(r)? { f9.push(v); } } },
                 766 => if r.first(&mut seen[10])? { f10 = r.raw_object()?.map(Box::new); },
-                1786 => if r.first(&mut seen[11])? { f11 = r.number::<f32>()?; },
+                1786 => if r.first(&mut seen[11])? { f11 = r.number::<f64>()?; },
                 1528 => if r.first(&mut seen[12])? { f12 = r.enumeration::<ParkingConditionsEnum>()?; },
                 303 => if r.first(&mut seen[13])? { f13 = r.boolean()?; },
                 1529 => if r.first(&mut seen[14])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<ParkingFaultEnum>()? { f14.push(v); } } },
@@ -12266,7 +12266,7 @@ impl PlaceStatus {
         }
         if let Some(v) = &self.queueing_time {
             w.key(1786)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.parking_conditions {
             w.key(1528)?;
@@ -12881,8 +12881,8 @@ impl PublicTransportSchedule {
                     0x100908 => { let v = r.string()?; e1.extend(v); }
                     0x10099d => { let v = r.value::<Time>()?; e2.extend(v); }
                     0x1007aa => { let v = r.multilingual()?; r.set(&mut e3, v, 1962); }
-                    0x1008d1 => { let v = r.value::<f32>()?; r.set(&mut e4, v, 2257); }
-                    0x100c53 => { let v = r.value::<f32>()?; r.set(&mut e5, v, 3155); }
+                    0x1008d1 => { let v = r.value::<f64>()?; r.set(&mut e4, v, 2257); }
+                    0x100c53 => { let v = r.value::<f64>()?; r.set(&mut e5, v, 3155); }
                     0x100ad2 => { let v = r.enumeration::<PublicTransportTypeEnum>()?; e6.extend(v); }
                     0x100ad4 => { let v = r.enumeration::<PublicTransportVehicleType>()?; r.set(&mut e7, v, 2772); }
                     0x100ad3 => { let v = r.multilingual()?; r.set(&mut e8, v, 2771); }
@@ -12992,8 +12992,8 @@ impl PublicTransportSchedule {
                 1059 => if r.first(&mut seen[3])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.string()? { f3.push(v); } } },
                 1361 => if r.first(&mut seen[4])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.text::<Time>()? { f4.push(v); } } },
                 547 => if r.first(&mut seen[5])? { f5 = r.multilingual()?; },
-                1004 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
-                2380 => if r.first(&mut seen[7])? { f7 = r.number::<f32>()?; },
+                1004 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
+                2380 => if r.first(&mut seen[7])? { f7 = r.number::<f64>()?; },
                 1770 => if r.first(&mut seen[8])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<PublicTransportTypeEnum>()? { f8.push(v); } } },
                 1772 => if r.first(&mut seen[9])? { f9 = r.enumeration::<PublicTransportVehicleType>()?; },
                 1771 => if r.first(&mut seen[10])? { f10 = r.multilingual()?; },
@@ -13074,11 +13074,11 @@ impl PublicTransportSchedule {
         }
         if let Some(v) = &self.interval {
             w.key(1004)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.travel_time_to_destination {
             w.key(2380)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if !self.pt_type.is_empty() {
             w.key(1770)?;
@@ -14744,7 +14744,7 @@ impl SpaceStatus {
                     0xa04b8 => { let v = r.raw()?; r.set(&mut e8, v.map(Box::new), 1208); }
                     0xa0bef => { let v = Some(fac::SupplementalFacilityStatus::read(r)?); e9.extend(v); }
                     0xa04b9 => { let v = r.raw()?; r.set(&mut e10, v.map(Box::new), 1209); }
-                    0x100ae2 => { let v = r.value::<f32>()?; r.set(&mut e11, v, 2786); }
+                    0x100ae2 => { let v = r.value::<f64>()?; r.set(&mut e11, v, 2786); }
                     0x100a45 => { let v = r.enumeration::<ParkingConditionsEnum>()?; r.set(&mut e12, v, 2629); }
                     0x100724 => { let v = r.value::<bool>()?; r.set(&mut e13, v, 1828); }
                     0x100a46 => { let v = r.enumeration::<ParkingFaultEnum>()?; e14.extend(v); }
@@ -14909,7 +14909,7 @@ impl SpaceStatus {
                 765 => if r.first(&mut seen[8])? { f8 = r.raw_object()?.map(Box::new); },
                 2219 => if r.first(&mut seen[9])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = fac::SupplementalFacilityStatus::read_json(r)? { f9.push(v); } } },
                 766 => if r.first(&mut seen[10])? { f10 = r.raw_object()?.map(Box::new); },
-                1786 => if r.first(&mut seen[11])? { f11 = r.number::<f32>()?; },
+                1786 => if r.first(&mut seen[11])? { f11 = r.number::<f64>()?; },
                 1528 => if r.first(&mut seen[12])? { f12 = r.enumeration::<ParkingConditionsEnum>()?; },
                 303 => if r.first(&mut seen[13])? { f13 = r.boolean()?; },
                 1529 => if r.first(&mut seen[14])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<ParkingFaultEnum>()? { f14.push(v); } } },
@@ -15022,7 +15022,7 @@ impl SpaceStatus {
         }
         if let Some(v) = &self.queueing_time {
             w.key(1786)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.parking_conditions {
             w.key(1528)?;
@@ -17755,7 +17755,7 @@ impl ValidityByOffset {
             loop {
                 match key {
                     0x1005fb => { let v = r.raw()?; r.set(&mut e0, v.map(Box::new), 1531); }
-                    0x100bd6 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 3030); }
+                    0x100bd6 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 3030); }
                     0x10065d => { let v = r.raw()?; r.set(&mut e2, v.map(Box::new), 1629); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -17816,7 +17816,7 @@ impl ValidityByOffset {
             };
             match key {
                 1730 => if r.first(&mut seen[0])? { f0 = r.raw_object()?.map(Box::new); },
-                2195 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                2195 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 1741 => if r.first(&mut seen[2])? { f2 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -17841,7 +17841,7 @@ impl ValidityByOffset {
         match &self.status_time_offset_to_origin {
             Some(v) => {
                 w.key(2195)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(2195, w.missing("statusTimeOffsetToOrigin"))?,
         }
@@ -18333,13 +18333,13 @@ impl VehicleCountValue {
 
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Self, Error> {
         r.expect_type(0x10026f);
-        let a0 = r.attr_value::<f32>(1689)?;
+        let a0 = r.attr_value::<f64>(1689)?;
         let a1 = r.attr_enum::<com::ComputationMethodEnum>(1886);
         let a2 = r.attr_value::<u64>(2489)?;
         let a3 = r.attr_value::<u64>(2490)?;
-        let a4 = r.attr_value::<f32>(2981)?;
-        let a5 = r.attr_value::<f32>(3012)?;
-        let a6 = r.attr_value::<f32>(3060)?;
+        let a4 = r.attr_value::<f64>(2981)?;
+        let a5 = r.attr_value::<f64>(3012)?;
+        let a6 = r.attr_value::<f64>(3060)?;
         r.attrs_done();
         let mut e0 = None;
         let mut e1 = None;
@@ -18439,13 +18439,13 @@ impl VehicleCountValue {
                 },
             };
             match key {
-                29 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                29 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 428 => if r.first(&mut seen[1])? { f1 = r.enumeration::<com::ComputationMethodEnum>()?; },
                 1389 => if r.first(&mut seen[2])? { f2 = r.number::<u64>()?; },
                 1390 => if r.first(&mut seen[3])? { f3 = r.number::<u64>()?; },
-                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
-                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
+                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
+                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
                 515 => if r.first(&mut seen[7])? { f7 = r.boolean()?; },
                 1809 => if r.first(&mut seen[8])? { f8 = r.multilingual()?; },
                 356 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
@@ -18478,7 +18478,7 @@ impl VehicleCountValue {
         }
         if let Some(v) = &self.accuracy {
             w.key(29)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.computational_method {
             w.key(428)?;
@@ -18494,15 +18494,15 @@ impl VehicleCountValue {
         }
         if let Some(v) = &self.smoothing_factor {
             w.key(2146)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.standard_deviation {
             w.key(2177)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.supplier_calculated_data_quality {
             w.key(2223)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.data_error {
             w.key(515)?;
@@ -18566,7 +18566,7 @@ impl VehicleCountWithinInterval {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0x100958 => { let v = r.value::<f32>()?; r.set(&mut e0, v, 2392); }
+                    0x100958 => { let v = r.value::<f64>()?; r.set(&mut e0, v, 2392); }
                     0x1009b8 => { let v = Some(VehicleCountValue::read(r)?); r.set(&mut e1, v.map(Box::new), 2488); }
                     0x1009c2 => { let v = Some(VehicleCountValue::read(r)?); r.set(&mut e2, v.map(Box::new), 2498); }
                     0x10073d => { let v = Some(OccupancyChangeValue::read(r)?); r.set(&mut e3, v.map(Box::new), 1853); }
@@ -18639,7 +18639,7 @@ impl VehicleCountWithinInterval {
                 },
             };
             match key {
-                1293 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                1293 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 1388 => if r.first(&mut seen[1])? { f1 = VehicleCountValue::read_json(r)?.map(Box::new); },
                 1398 => if r.first(&mut seen[2])? { f2 = VehicleCountValue::read_json(r)?.map(Box::new); },
                 327 => if r.first(&mut seen[3])? { f3 = OccupancyChangeValue::read_json(r)?.map(Box::new); },
@@ -18667,7 +18667,7 @@ impl VehicleCountWithinInterval {
         }
         if let Some(v) = &self.measurement_interval {
             w.key(1293)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.number_of_incoming_vehicles {
             w.key(1388)?;
@@ -18887,8 +18887,8 @@ impl VehiclesOnSiteThresholds {
                 match key {
                     0x10092a => { let v = r.value::<u64>()?; r.set(&mut e0, v, 2346); }
                     0x100c6b => { let v = r.value::<u64>()?; r.set(&mut e1, v, 3179); }
-                    0x10092b => { let v = r.value::<f32>()?; r.set(&mut e2, v, 2347); }
-                    0x100c6c => { let v = r.value::<f32>()?; r.set(&mut e3, v, 3180); }
+                    0x10092b => { let v = r.value::<f64>()?; r.set(&mut e2, v, 2347); }
+                    0x100c6c => { let v = r.value::<f64>()?; r.set(&mut e3, v, 3180); }
                     0x100725 => { let v = r.value::<bool>()?; r.set(&mut e4, v, 1829); }
                     0x10061a => { let v = r.raw()?; r.set(&mut e5, v.map(Box::new), 1562); }
                     0x10066d => { let v = r.raw()?; r.set(&mut e6, v.map(Box::new), 1645); }
@@ -18960,8 +18960,8 @@ impl VehiclesOnSiteThresholds {
             match key {
                 1247 => if r.first(&mut seen[0])? { f0 = r.number::<u64>()?; },
                 2512 => if r.first(&mut seen[1])? { f1 = r.number::<u64>()?; },
-                1248 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
-                2513 => if r.first(&mut seen[3])? { f3 = r.number::<f32>()?; },
+                1248 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
+                2513 => if r.first(&mut seen[3])? { f3 = r.number::<f64>()?; },
                 304 => if r.first(&mut seen[4])? { f4 = r.boolean()?; },
                 1737 => if r.first(&mut seen[5])? { f5 = r.raw_object()?.map(Box::new); },
                 1751 => if r.first(&mut seen[6])? { f6 = r.raw_object()?.map(Box::new); },
@@ -18994,11 +18994,11 @@ impl VehiclesOnSiteThresholds {
         }
         if let Some(v) = &self.lower_threshold_in_percent {
             w.key(1248)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.upper_threshold_in_percent {
             w.key(2513)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.boundary_values_excluded {
             w.key(304)?;
@@ -19844,6 +19844,54 @@ pub enum HierarchyElementGeneral {
     SubplaceElement(Box<SubplaceElement>),
 }
 
+impl From<Campus> for HierarchyElementGeneral {
+    fn from(v: Campus) -> Self {
+        Self::Campus(Box::new(v))
+    }
+}
+
+impl From<PedestrianAccess> for HierarchyElementGeneral {
+    fn from(v: PedestrianAccess) -> Self {
+        Self::PedestrianAccess(Box::new(v))
+    }
+}
+
+impl From<VehicularAccess> for HierarchyElementGeneral {
+    fn from(v: VehicularAccess) -> Self {
+        Self::VehicularAccess(Box::new(v))
+    }
+}
+
+impl From<SpecificArea> for HierarchyElementGeneral {
+    fn from(v: SpecificArea) -> Self {
+        Self::SpecificArea(Box::new(v))
+    }
+}
+
+impl From<SupplementalFacility> for HierarchyElementGeneral {
+    fn from(v: SupplementalFacility) -> Self {
+        Self::SupplementalFacility(Box::new(v))
+    }
+}
+
+impl From<Place> for HierarchyElementGeneral {
+    fn from(v: Place) -> Self {
+        Self::Place(Box::new(v))
+    }
+}
+
+impl From<Space> for HierarchyElementGeneral {
+    fn from(v: Space) -> Self {
+        Self::Space(Box::new(v))
+    }
+}
+
+impl From<SubplaceElement> for HierarchyElementGeneral {
+    fn from(v: SubplaceElement) -> Self {
+        Self::SubplaceElement(Box::new(v))
+    }
+}
+
 impl HierarchyElementGeneral {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -19864,6 +19912,20 @@ impl HierarchyElementGeneral {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::Campus(_) => "prk:Campus",
+            Self::PedestrianAccess(_) => "prk:PedestrianAccess",
+            Self::VehicularAccess(_) => "prk:VehicularAccess",
+            Self::SpecificArea(_) => "prk:SpecificArea",
+            Self::SupplementalFacility(_) => "prk:SupplementalFacility",
+            Self::Place(_) => "prk:Place",
+            Self::Space(_) => "prk:Space",
+            Self::SubplaceElement(_) => "prk:SubplaceElement",
+        }
     }
 
     /// XML attribute `id`, which every kind has.
@@ -20369,7 +20431,12 @@ impl HierarchyElementGeneral {
                 1706 => if r.first(&mut seen)? { value = Place::read_json(r)?.map(|v| Self::Place(Box::new(v))); },
                 1723 => if r.first(&mut seen)? { value = Space::read_json(r)?.map(|v| Self::Space(Box::new(v))); },
                 1731 => if r.first(&mut seen)? { value = SubplaceElement::read_json(r)?.map(|v| Self::SubplaceElement(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1663, 1703, 1752, 1727, 1733, 1706, 1723, 1731]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -20473,6 +20540,18 @@ pub enum OperatingPattern {
     UsageScenario(Box<UsageScenario>),
 }
 
+impl From<OperatingRestriction> for OperatingPattern {
+    fn from(v: OperatingRestriction) -> Self {
+        Self::OperatingRestriction(Box::new(v))
+    }
+}
+
+impl From<UsageScenario> for OperatingPattern {
+    fn from(v: UsageScenario) -> Self {
+        Self::UsageScenario(Box::new(v))
+    }
+}
+
 impl OperatingPattern {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -20487,6 +20566,14 @@ impl OperatingPattern {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::OperatingRestriction(_) => "prk:OperatingRestriction",
+            Self::UsageScenario(_) => "prk:UsageScenario",
+        }
     }
 
     /// XML attribute `operatingPatternIndex`, which every kind has.
@@ -20550,7 +20637,12 @@ impl OperatingPattern {
             match key {
                 1686 => if r.first(&mut seen)? { value = OperatingRestriction::read_json(r)?.map(|v| Self::OperatingRestriction(Box::new(v))); },
                 1738 => if r.first(&mut seen)? { value = UsageScenario::read_json(r)?.map(|v| Self::UsageScenario(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1686, 1738]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -20594,6 +20686,18 @@ pub enum ParkingRoute {
     ParkingRouteDetails(Box<ParkingRouteDetails>),
 }
 
+impl From<ParkingRouteByReference> for ParkingRoute {
+    fn from(v: ParkingRouteByReference) -> Self {
+        Self::ParkingRouteByReference(Box::new(v))
+    }
+}
+
+impl From<ParkingRouteDetails> for ParkingRoute {
+    fn from(v: ParkingRouteDetails) -> Self {
+        Self::ParkingRouteDetails(Box::new(v))
+    }
+}
+
 impl ParkingRoute {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -20608,6 +20712,14 @@ impl ParkingRoute {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::ParkingRouteByReference(_) => "prk:ParkingRouteByReference",
+            Self::ParkingRouteDetails(_) => "prk:ParkingRouteDetails",
+        }
     }
 
     /// XML element `prk:parkingRouteColour`, which every kind has.
@@ -20655,7 +20767,12 @@ impl ParkingRoute {
             match key {
                 1689 => if r.first(&mut seen)? { value = ParkingRouteByReference::read_json(r)?.map(|v| Self::ParkingRouteByReference(Box::new(v))); },
                 1691 => if r.first(&mut seen)? { value = ParkingRouteDetails::read_json(r)?.map(|v| Self::ParkingRouteDetails(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1689, 1691]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -20705,6 +20822,36 @@ pub enum AnyParkingStatusInformation {
     SpaceStatus(Box<SpaceStatus>),
 }
 
+impl From<ParkingStatusInformation> for AnyParkingStatusInformation {
+    fn from(v: ParkingStatusInformation) -> Self {
+        Self::ParkingStatusInformation(Box::new(v))
+    }
+}
+
+impl From<AccessStatus> for AnyParkingStatusInformation {
+    fn from(v: AccessStatus) -> Self {
+        Self::AccessStatus(Box::new(v))
+    }
+}
+
+impl From<CampusStatus> for AnyParkingStatusInformation {
+    fn from(v: CampusStatus) -> Self {
+        Self::CampusStatus(Box::new(v))
+    }
+}
+
+impl From<PlaceStatus> for AnyParkingStatusInformation {
+    fn from(v: PlaceStatus) -> Self {
+        Self::PlaceStatus(Box::new(v))
+    }
+}
+
+impl From<SpaceStatus> for AnyParkingStatusInformation {
+    fn from(v: SpaceStatus) -> Self {
+        Self::SpaceStatus(Box::new(v))
+    }
+}
+
 impl AnyParkingStatusInformation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -20723,6 +20870,17 @@ impl AnyParkingStatusInformation {
                 Self::ParkingStatusInformation(Box::new(ParkingStatusInformation::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::ParkingStatusInformation(_) => "prk:ParkingStatusInformation",
+            Self::AccessStatus(_) => "prk:AccessStatus",
+            Self::CampusStatus(_) => "prk:CampusStatus",
+            Self::PlaceStatus(_) => "prk:PlaceStatus",
+            Self::SpaceStatus(_) => "prk:SpaceStatus",
+        }
     }
 
     /// XML element `fac:reference`, which every kind has.
@@ -21019,7 +21177,12 @@ impl AnyParkingStatusInformation {
                 1665 => if r.first(&mut seen)? { value = CampusStatus::read_json(r)?.map(|v| Self::CampusStatus(Box::new(v))); },
                 1708 => if r.first(&mut seen)? { value = PlaceStatus::read_json(r)?.map(|v| Self::PlaceStatus(Box::new(v))); },
                 1725 => if r.first(&mut seen)? { value = SpaceStatus::read_json(r)?.map(|v| Self::SpaceStatus(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1695, 1657, 1665, 1708, 1725]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -21093,6 +21256,18 @@ pub enum RelatedLocation {
     PublicTransportStop(Box<PublicTransportStop>),
 }
 
+impl From<PointOfInterest> for RelatedLocation {
+    fn from(v: PointOfInterest) -> Self {
+        Self::PointOfInterest(Box::new(v))
+    }
+}
+
+impl From<PublicTransportStop> for RelatedLocation {
+    fn from(v: PublicTransportStop) -> Self {
+        Self::PublicTransportStop(Box::new(v))
+    }
+}
+
 impl RelatedLocation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -21107,6 +21282,14 @@ impl RelatedLocation {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::PointOfInterest(_) => "prk:PointOfInterest",
+            Self::PublicTransportStop(_) => "prk:PublicTransportStop",
+        }
     }
 
     /// XML element `prk:name`, which every kind has.
@@ -21186,7 +21369,12 @@ impl RelatedLocation {
             match key {
                 1712 => if r.first(&mut seen)? { value = PointOfInterest::read_json(r)?.map(|v| Self::PointOfInterest(Box::new(v))); },
                 1715 => if r.first(&mut seen)? { value = PublicTransportStop::read_json(r)?.map(|v| Self::PublicTransportStop(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1712, 1715]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -21232,6 +21420,24 @@ pub enum StatusValidity {
     ValidityByTime(Box<ValidityByTime>),
 }
 
+impl From<ValidityByOffset> for StatusValidity {
+    fn from(v: ValidityByOffset) -> Self {
+        Self::ValidityByOffset(Box::new(v))
+    }
+}
+
+impl From<ValidityByPeriod> for StatusValidity {
+    fn from(v: ValidityByPeriod) -> Self {
+        Self::ValidityByPeriod(Box::new(v))
+    }
+}
+
+impl From<ValidityByTime> for StatusValidity {
+    fn from(v: ValidityByTime) -> Self {
+        Self::ValidityByTime(Box::new(v))
+    }
+}
+
 impl StatusValidity {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -21247,6 +21453,15 @@ impl StatusValidity {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::ValidityByOffset(_) => "prk:ValidityByOffset",
+            Self::ValidityByPeriod(_) => "prk:ValidityByPeriod",
+            Self::ValidityByTime(_) => "prk:ValidityByTime",
+        }
     }
 
     /// XML element `prk:_statusValidityExtension`, which every kind has.
@@ -21289,7 +21504,12 @@ impl StatusValidity {
                 1740 => if r.first(&mut seen)? { value = ValidityByOffset::read_json(r)?.map(|v| Self::ValidityByOffset(Box::new(v))); },
                 1742 => if r.first(&mut seen)? { value = ValidityByPeriod::read_json(r)?.map(|v| Self::ValidityByPeriod(Box::new(v))); },
                 1744 => if r.first(&mut seen)? { value = ValidityByTime::read_json(r)?.map(|v| Self::ValidityByTime(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1740, 1742, 1744]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -21345,6 +21565,24 @@ pub enum Thresholds {
     VehiclesOnSiteThresholds(Box<VehiclesOnSiteThresholds>),
 }
 
+impl From<AvailableSpacesThresholds> for Thresholds {
+    fn from(v: AvailableSpacesThresholds) -> Self {
+        Self::AvailableSpacesThresholds(Box::new(v))
+    }
+}
+
+impl From<OccupiedSpacesThresholds> for Thresholds {
+    fn from(v: OccupiedSpacesThresholds) -> Self {
+        Self::OccupiedSpacesThresholds(Box::new(v))
+    }
+}
+
+impl From<VehiclesOnSiteThresholds> for Thresholds {
+    fn from(v: VehiclesOnSiteThresholds) -> Self {
+        Self::VehiclesOnSiteThresholds(Box::new(v))
+    }
+}
+
 impl Thresholds {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -21360,6 +21598,15 @@ impl Thresholds {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::AvailableSpacesThresholds(_) => "prk:AvailableSpacesThresholds",
+            Self::OccupiedSpacesThresholds(_) => "prk:OccupiedSpacesThresholds",
+            Self::VehiclesOnSiteThresholds(_) => "prk:VehiclesOnSiteThresholds",
+        }
     }
 
     /// XML element `prk:lowerThreshold`, which every kind has.
@@ -21447,7 +21694,12 @@ impl Thresholds {
                 1661 => if r.first(&mut seen)? { value = AvailableSpacesThresholds::read_json(r)?.map(|v| Self::AvailableSpacesThresholds(Box::new(v))); },
                 1682 => if r.first(&mut seen)? { value = OccupiedSpacesThresholds::read_json(r)?.map(|v| Self::OccupiedSpacesThresholds(Box::new(v))); },
                 1750 => if r.first(&mut seen)? { value = VehiclesOnSiteThresholds::read_json(r)?.map(|v| Self::VehiclesOnSiteThresholds(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1661, 1682, 1750]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {

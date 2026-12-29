@@ -15,6 +15,11 @@ use crate::types::{Date, DateTime, Decimal, Extension, MultilingualString, Time}
 pub trait Text {
     /// Appends the lexical form.
     fn put(&self, out: &mut String);
+
+    /// Whether the value is one of its type's. Only dates and times can be out of range.
+    fn in_range(&self) -> bool {
+        true
+    }
 }
 
 impl Text for String {
@@ -24,6 +29,17 @@ impl Text for String {
 }
 
 macro_rules! text_display {
+    (checked $($t:ty),*) => {$(
+        impl Text for $t {
+            fn put(&self, out: &mut String) {
+                let _ = write!(out, "{self}");
+            }
+
+            fn in_range(&self) -> bool {
+                self.is_valid()
+            }
+        }
+    )*};
     ($($t:ty),*) => {$(
         impl Text for $t {
             fn put(&self, out: &mut String) {
@@ -32,7 +48,8 @@ macro_rules! text_display {
         }
     )*};
 }
-text_display!(i32, i64, u64, bool, Decimal, DateTime, Date, Time);
+text_display!(i32, i64, u64, bool, Decimal);
+text_display!(checked DateTime, Date, Time);
 
 macro_rules! text_float {
     ($($t:ty),*) => {$(
@@ -49,7 +66,7 @@ macro_rules! text_float {
         }
     )*};
 }
-text_float!(f32, f64);
+text_float!(f64);
 
 impl Text for Vec<u8> {
     fn put(&self, out: &mut String) {
@@ -235,6 +252,20 @@ pub trait Rules {
         )
     }
 
+    /// Refuses a date or time that does not exist, or that the schemas cannot express.
+    fn in_range(&self, value: &impl Text) -> Result<(), Error> {
+        if value.in_range() {
+            return Ok(());
+        }
+        let mut text = String::new();
+        value.put(&mut text);
+        Err(self.fail(
+            ErrorKind::InvalidValue,
+            "a date and time that exist".to_owned(),
+            quote(&text),
+        ))
+    }
+
     fn count(&self, name: &'static str, len: usize, min: usize, max: usize) -> Result<(), Error> {
         if (min..=max).contains(&len) {
             return Ok(());
@@ -354,10 +385,51 @@ impl Rules for Out<'_> {
     }
 }
 
+/// Collects output and hands it to the sink in blocks. The writers produce many short pieces;
+/// a `File` as the sink would otherwise see one system call for each.
+pub(crate) struct Sink<'a> {
+    inner: &'a mut dyn Write,
+    block: String,
+    /// Bytes produced so far, handed over or not.
+    pub(crate) written: u64,
+}
+
+impl<'a> Sink<'a> {
+    const BLOCK: usize = 64 * 1024;
+
+    pub(crate) fn new(inner: &'a mut dyn Write) -> Self {
+        Self {
+            inner,
+            block: String::new(),
+            written: 0,
+        }
+    }
+
+    pub(crate) fn put(&mut self, text: &str) -> std::io::Result<()> {
+        self.block.push_str(text);
+        self.written += text.len() as u64;
+        if self.block.len() >= Self::BLOCK {
+            self.hand_over()?;
+        }
+        Ok(())
+    }
+
+    fn hand_over(&mut self) -> std::io::Result<()> {
+        self.inner.write_all(self.block.as_bytes())?;
+        self.block.clear();
+        Ok(())
+    }
+
+    /// Hands over the rest and flushes, so that an error of a buffered sink is not lost.
+    pub(crate) fn finish(&mut self) -> std::io::Result<()> {
+        self.hand_over()?;
+        self.inner.flush()
+    }
+}
+
 /// The sink and state of one write.
 pub struct Out<'a> {
-    sink: &'a mut dyn Write,
-    written: u64,
+    sink: Sink<'a>,
     path: String,
     marks: Vec<usize>,
     /// A start tag has been written up to its attributes and not yet closed.
@@ -368,8 +440,7 @@ pub struct Out<'a> {
 impl<'a> Out<'a> {
     pub(crate) fn new(sink: &'a mut dyn Write) -> Self {
         Self {
-            sink,
-            written: 0,
+            sink: Sink::new(sink),
             path: String::new(),
             marks: Vec::new(),
             open: false,
@@ -386,24 +457,27 @@ impl<'a> Out<'a> {
         Error {
             kind,
             path: self.path.clone(),
-            offset: self.written,
+            offset: self.sink.written,
             expected: expected.into(),
             found: found.into(),
         }
     }
 
     fn put(&mut self, bytes: &str) -> Result<(), Error> {
-        match self.sink.write_all(bytes.as_bytes()) {
-            Ok(()) => {
-                self.written += bytes.len() as u64;
-                Ok(())
-            }
-            Err(e) => Err(self.error(
-                ErrorKind::Io,
-                "a sink that accepts the output",
-                crate::error::parser_message(&e.to_string()),
-            )),
-        }
+        self.sink.put(bytes).map_err(|e| self.io_error(&e))
+    }
+
+    fn io_error(&self, e: &std::io::Error) -> Error {
+        self.error(
+            ErrorKind::Io,
+            "a sink that accepts the output",
+            crate::error::parser_message(&e.to_string()),
+        )
+    }
+
+    /// Ends the document: everything reaches the sink, or this is an error.
+    pub(crate) fn finish(mut self) -> Result<(), Error> {
+        self.sink.finish().map_err(|e| self.io_error(&e))
     }
 
     /// Writes text or an attribute value, escaped. The five markup characters become entities, and
@@ -481,6 +555,7 @@ impl<'a> Out<'a> {
     }
 
     pub fn attr_value(&mut self, name: &'static str, value: &impl Text) -> Result<(), Error> {
+        self.in_range(value)?;
         let mut text = String::new();
         value.put(&mut text);
         self.attr(name, &text)
@@ -507,6 +582,7 @@ impl<'a> Out<'a> {
         let mut text = String::new();
         value.put(&mut text);
         self.begin(tag)?;
+        self.in_range(value)?;
         if !text.is_empty() {
             self.close_start()?;
             self.escaped(&text, false)?;

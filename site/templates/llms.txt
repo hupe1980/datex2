@@ -1,0 +1,33 @@
+{%- set docs = get_section(path="docs/_index.md") -%}
+{%- set faq = get_page(path="docs/faq.md") -%}
+# datex2
+
+> {{ config.description | safe }}
+
+datex2 is an unofficial Rust crate, licensed MIT OR Apache-2.0. Install it with `cargo add datex2`.
+
+- Read a document: `datex2::v3::read(input)`. XML or JSON is detected.
+- Read a large feed record by record: `datex2::v3::stream::<T>(input)`.
+- Write XML: `datex2::v3::write(sink, &publication)`.
+- Write JSON: `datex2::v3::json::write(sink, &publication)`.
+- Write AFIR charging data for the Mobilithek: `datex2::v3::json::mobilithek::write(sink, &publication)`.
+- Compare a charging status with its table: `datex2::v3::check_status(&table, &status)`.
+- Not supported: DATEX II versions 1 and 2, network transport, schema validation of input.
+
+## Documentation
+{% for p in docs.pages %}
+- [{{ p.title | safe }}]({{ p.permalink | safe }}): {{ p.description | safe }}
+{%- endfor %}
+
+## Reference
+
+- [API reference]({{ config.extra.docsrs | safe }})
+- [Source]({{ config.extra.repo | safe }})
+- [Changelog]({{ config.extra.repo | safe }}/blob/main/CHANGELOG.md)
+
+## Questions and answers
+{% for item in faq.extra.faq %}
+### {{ item.q | safe }}
+
+{{ item.a | safe }}
+{% endfor %}

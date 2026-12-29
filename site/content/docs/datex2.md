@@ -1,6 +1,6 @@
 +++
 title = "DATEX II in ten minutes"
-description = "What DATEX II is, who publishes it, how a DATEX II v3 document is built (payload, publication, xsi:type, namespaces, extensions, profiles) and which EU rules require it."
+description = "What DATEX II is, which EU rules require it, and how a version 3 document is built: payload, publication, xsi:type, namespaces, extensions, profiles."
 weight = 20
 
 [extra]
@@ -18,7 +18,7 @@ recently, operators of charging and refuelling stations. It is published by CEN 
 CEN/TS 16157 and maintained by the [DATEX II organisation](https://datex2.eu/).
 
 The standard defines a data model (in UML), and encodings of it. This crate handles the XML
-encoding of version 3.
+and the JSON encoding of version 3.
 
 ## Who has to use it
 
@@ -126,13 +126,6 @@ DATEX II is built to be adapted:
 - **Profiles.** A profile is a subset of the model chosen for a purpose, for example the
   recommended profiles for safety-related traffic information. A reader of the full model reads
   every profile.
-
-## Why reading it is hard
-
-The model is large (in 3.7 about 670 classes and 420 enumerations with 3,800 values), almost everything
-is optional, polymorphism is everywhere, and real feeds deviate from the schema in many small
-ways. That is the work this crate takes off your hands; [Tolerance and warnings](@/docs/tolerance.md)
-lists the deviations it knows.
 
 ## Official sources
 

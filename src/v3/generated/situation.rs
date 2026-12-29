@@ -8448,7 +8448,7 @@ impl Delays {
                 match key {
                     0x130799 => { let v = r.enumeration::<DelayBandEnum>()?; r.set(&mut e0, v, 1945); }
                     0x13079c => { let v = r.enumeration::<DelaysTypeEnum>()?; r.set(&mut e1, v, 1948); }
-                    0x13079a => { let v = r.value::<f32>()?; r.set(&mut e2, v, 1946); }
+                    0x13079a => { let v = r.value::<f64>()?; r.set(&mut e2, v, 1946); }
                     0x130475 => { let v = r.raw()?; r.set(&mut e3, v.map(Box::new), 1141); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -8509,7 +8509,7 @@ impl Delays {
             match key {
                 530 => if r.first(&mut seen[0])? { f0 = r.enumeration::<DelayBandEnum>()?; },
                 533 => if r.first(&mut seen[1])? { f1 = r.enumeration::<DelaysTypeEnum>()?; },
-                531 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
+                531 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
                 2068 => if r.first(&mut seen[3])? { f3 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -8537,7 +8537,7 @@ impl Delays {
         }
         if let Some(v) = &self.delay_time_value {
             w.key(531)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.delays_extension {
             w.key(2068)?;
@@ -9674,7 +9674,7 @@ impl EnvironmentalObstruction {
                     0x1309be => { let v = r.value::<u64>()?; r.set(&mut e22, v, 2494); }
                     0x130983 => { let v = Some(Mobility::read(r)?); r.set(&mut e23, v.map(Box::new), 2435); }
                     0x13052f => { let v = r.raw()?; r.set(&mut e24, v.map(Box::new), 1327); }
-                    0x1307a6 => { let v = r.value::<f32>()?; r.set(&mut e25, v, 1958); }
+                    0x1307a6 => { let v = r.value::<f64>()?; r.set(&mut e25, v, 1958); }
                     0x13081b => { let v = r.enumeration::<EnvironmentalObstructionTypeEnum>()?; r.set(&mut e26, v, 2075); }
                     0x1304af => { let v = r.raw()?; r.set(&mut e27, v.map(Box::new), 1199); }
                     _ => match r.fallback(key, Self::FIELDS) {
@@ -9869,7 +9869,7 @@ impl EnvironmentalObstruction {
                 1394 => if r.first(&mut seen[24])? { f24 = r.number::<u64>()?; },
                 1337 => if r.first(&mut seen[25])? { f25 = Mobility::read_json(r)?.map(Box::new); },
                 2095 => if r.first(&mut seen[26])? { f26 = r.raw_object()?.map(Box::new); },
-                543 => if r.first(&mut seen[27])? { f27 = r.number::<f32>()?; },
+                543 => if r.first(&mut seen[27])? { f27 = r.number::<f64>()?; },
                 694 => if r.first(&mut seen[28])? { f28 = r.enumeration::<EnvironmentalObstructionTypeEnum>()?; },
                 2073 => if r.first(&mut seen[29])? { f29 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -10068,7 +10068,7 @@ impl EnvironmentalObstruction {
         }
         if let Some(v) = &self.depth {
             w.key(543)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         match &self.environmental_obstruction_type {
             Some(v) => {
@@ -13059,11 +13059,11 @@ impl Impact {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0x13072f => { let v = r.value::<f32>()?; r.set(&mut e0, v, 1839); }
+                    0x13072f => { let v = r.value::<f64>()?; r.set(&mut e0, v, 1839); }
                     0x1309bb => { let v = r.value::<u64>()?; r.set(&mut e1, v, 2491); }
                     0x1309c1 => { let v = r.value::<u64>()?; r.set(&mut e2, v, 2497); }
-                    0x130b30 => { let v = r.value::<f32>()?; r.set(&mut e3, v, 2864); }
-                    0x130b31 => { let v = r.value::<f32>()?; r.set(&mut e4, v, 2865); }
+                    0x130b30 => { let v = r.value::<f64>()?; r.set(&mut e3, v, 2864); }
+                    0x130b31 => { let v = r.value::<f64>()?; r.set(&mut e4, v, 2865); }
                     0x13079b => { let v = Some(Delays::read(r)?); r.set(&mut e5, v.map(Box::new), 1947); }
                     0x1304e6 => { let v = Some(ImpactExtensionType::read(r)?); r.set(&mut e6, v.map(Box::new), 1254); }
                     _ => match r.fallback(key, Self::FIELDS) {
@@ -13132,11 +13132,11 @@ impl Impact {
                 },
             };
             match key {
-                313 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                313 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 1391 => if r.first(&mut seen[1])? { f1 = r.number::<u64>()?; },
                 1397 => if r.first(&mut seen[2])? { f2 = r.number::<u64>()?; },
-                1887 => if r.first(&mut seen[3])? { f3 = r.number::<f32>()?; },
-                1888 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
+                1887 => if r.first(&mut seen[3])? { f3 = r.number::<f64>()?; },
+                1888 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
                 532 => if r.first(&mut seen[5])? { f5 = Delays::read_json(r)?.map(Box::new); },
                 2085 => if r.first(&mut seen[6])? { f6 = ImpactExtensionType::read_json(r)?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -13160,7 +13160,7 @@ impl Impact {
         }
         if let Some(v) = &self.capacity_remaining {
             w.key(313)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.number_of_lanes_restricted {
             w.key(1391)?;
@@ -13172,11 +13172,11 @@ impl Impact {
         }
         if let Some(v) = &self.residual_lane_width {
             w.key(1887)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.residual_road_width {
             w.key(1888)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.delays {
             w.key(532)?;
@@ -14503,7 +14503,7 @@ impl Mobility {
             loop {
                 match key {
                     0x130985 => { let v = r.enumeration::<MobilityTypeEnum>()?; r.set(&mut e0, v, 2437); }
-                    0x130bbc => { let v = r.value::<f32>()?; r.set(&mut e1, v, 3004); }
+                    0x130bbc => { let v = r.value::<f64>()?; r.set(&mut e1, v, 3004); }
                     0x13051b => { let v = r.raw()?; r.set(&mut e2, v.map(Box::new), 1307); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -14564,7 +14564,7 @@ impl Mobility {
             };
             match key {
                 1339 => if r.first(&mut seen[0])? { f0 = r.enumeration::<MobilityTypeEnum>()?; },
-                2169 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                2169 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 2091 => if r.first(&mut seen[2])? { f2 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -14591,7 +14591,7 @@ impl Mobility {
         }
         if let Some(v) = &self.speed {
             w.key(2169)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.mobility_extension {
             w.key(2091)?;
@@ -20011,7 +20011,7 @@ impl SpeedManagement {
                     0x130863 => { let v = Some(com::VehicleCharacteristics::read(r)?); e29.extend(v); }
                     0x130520 => { let v = Some(NetworkManagementExtensionType::read(r)?); r.set(&mut e30, v.map(Box::new), 1312); }
                     0x130bbe => { let v = r.enumeration::<SpeedManagementTypeEnum>()?; r.set(&mut e31, v, 3006); }
-                    0x130c0a => { let v = r.value::<f32>()?; r.set(&mut e32, v, 3082); }
+                    0x130c0a => { let v = r.value::<f64>()?; r.set(&mut e32, v, 3082); }
                     0x1305f2 => { let v = r.raw()?; r.set(&mut e33, v.map(Box::new), 1522); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -20230,7 +20230,7 @@ impl SpeedManagement {
                 857 => if r.first(&mut seen[31])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = com::VehicleCharacteristics::read_json(r)? { f31.push(v); } } },
                 2092 => if r.first(&mut seen[32])? { f32 = NetworkManagementExtensionType::read_json(r)?.map(Box::new); },
                 2171 => if r.first(&mut seen[33])? { f33 = r.enumeration::<SpeedManagementTypeEnum>()?; },
-                2245 => if r.first(&mut seen[34])? { f34 = r.number::<f32>()?; },
+                2245 => if r.first(&mut seen[34])? { f34 = r.number::<f64>()?; },
                 2121 => if r.first(&mut seen[35])? { f35 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -20485,7 +20485,7 @@ impl SpeedManagement {
         }
         if let Some(v) = &self.temporary_speed_limit {
             w.key(2245)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.speed_management_extension {
             w.key(2121)?;
@@ -23488,6 +23488,174 @@ pub enum SituationRecord {
     VehicleObstruction(Box<VehicleObstruction>),
 }
 
+impl From<GenericSituationRecord> for SituationRecord {
+    fn from(v: GenericSituationRecord) -> Self {
+        Self::GenericSituationRecord(Box::new(v))
+    }
+}
+
+impl From<GeneralInstructionOrMessageToRoadUsers> for SituationRecord {
+    fn from(v: GeneralInstructionOrMessageToRoadUsers) -> Self {
+        Self::GeneralInstructionOrMessageToRoadUsers(Box::new(v))
+    }
+}
+
+impl From<GeneralNetworkManagement> for SituationRecord {
+    fn from(v: GeneralNetworkManagement) -> Self {
+        Self::GeneralNetworkManagement(Box::new(v))
+    }
+}
+
+impl From<ReroutingManagement> for SituationRecord {
+    fn from(v: ReroutingManagement) -> Self {
+        Self::ReroutingManagement(Box::new(v))
+    }
+}
+
+impl From<RoadOrCarriagewayOrLaneManagement> for SituationRecord {
+    fn from(v: RoadOrCarriagewayOrLaneManagement) -> Self {
+        Self::RoadOrCarriagewayOrLaneManagement(Box::new(v))
+    }
+}
+
+impl From<SpeedManagement> for SituationRecord {
+    fn from(v: SpeedManagement) -> Self {
+        Self::SpeedManagement(Box::new(v))
+    }
+}
+
+impl From<WinterDrivingManagement> for SituationRecord {
+    fn from(v: WinterDrivingManagement) -> Self {
+        Self::WinterDrivingManagement(Box::new(v))
+    }
+}
+
+impl From<RoadsideAssistance> for SituationRecord {
+    fn from(v: RoadsideAssistance) -> Self {
+        Self::RoadsideAssistance(Box::new(v))
+    }
+}
+
+impl From<ConstructionWorks> for SituationRecord {
+    fn from(v: ConstructionWorks) -> Self {
+        Self::ConstructionWorks(Box::new(v))
+    }
+}
+
+impl From<MaintenanceWorks> for SituationRecord {
+    fn from(v: MaintenanceWorks) -> Self {
+        Self::MaintenanceWorks(Box::new(v))
+    }
+}
+
+impl From<RoadOperatorServiceDisruption> for SituationRecord {
+    fn from(v: RoadOperatorServiceDisruption) -> Self {
+        Self::RoadOperatorServiceDisruption(Box::new(v))
+    }
+}
+
+impl From<ServiceDisruption> for SituationRecord {
+    fn from(v: ServiceDisruption) -> Self {
+        Self::ServiceDisruption(Box::new(v))
+    }
+}
+
+impl From<TransitInformation> for SituationRecord {
+    fn from(v: TransitInformation) -> Self {
+        Self::TransitInformation(Box::new(v))
+    }
+}
+
+impl From<AbnormalTraffic> for SituationRecord {
+    fn from(v: AbnormalTraffic) -> Self {
+        Self::AbnormalTraffic(Box::new(v))
+    }
+}
+
+impl From<Accident> for SituationRecord {
+    fn from(v: Accident) -> Self {
+        Self::Accident(Box::new(v))
+    }
+}
+
+impl From<AuthorityOperation> for SituationRecord {
+    fn from(v: AuthorityOperation) -> Self {
+        Self::AuthorityOperation(Box::new(v))
+    }
+}
+
+impl From<DisturbanceActivity> for SituationRecord {
+    fn from(v: DisturbanceActivity) -> Self {
+        Self::DisturbanceActivity(Box::new(v))
+    }
+}
+
+impl From<PublicEvent> for SituationRecord {
+    fn from(v: PublicEvent) -> Self {
+        Self::PublicEvent(Box::new(v))
+    }
+}
+
+impl From<Conditions> for SituationRecord {
+    fn from(v: Conditions) -> Self {
+        Self::Conditions(Box::new(v))
+    }
+}
+
+impl From<PoorEnvironmentConditions> for SituationRecord {
+    fn from(v: PoorEnvironmentConditions) -> Self {
+        Self::PoorEnvironmentConditions(Box::new(v))
+    }
+}
+
+impl From<NonWeatherRelatedRoadConditions> for SituationRecord {
+    fn from(v: NonWeatherRelatedRoadConditions) -> Self {
+        Self::NonWeatherRelatedRoadConditions(Box::new(v))
+    }
+}
+
+impl From<WeatherRelatedRoadConditions> for SituationRecord {
+    fn from(v: WeatherRelatedRoadConditions) -> Self {
+        Self::WeatherRelatedRoadConditions(Box::new(v))
+    }
+}
+
+impl From<EquipmentOrSystemFault> for SituationRecord {
+    fn from(v: EquipmentOrSystemFault) -> Self {
+        Self::EquipmentOrSystemFault(Box::new(v))
+    }
+}
+
+impl From<AnimalPresenceObstruction> for SituationRecord {
+    fn from(v: AnimalPresenceObstruction) -> Self {
+        Self::AnimalPresenceObstruction(Box::new(v))
+    }
+}
+
+impl From<EnvironmentalObstruction> for SituationRecord {
+    fn from(v: EnvironmentalObstruction) -> Self {
+        Self::EnvironmentalObstruction(Box::new(v))
+    }
+}
+
+impl From<GeneralObstruction> for SituationRecord {
+    fn from(v: GeneralObstruction) -> Self {
+        Self::GeneralObstruction(Box::new(v))
+    }
+}
+
+impl From<InfrastructureDamageObstruction> for SituationRecord {
+    fn from(v: InfrastructureDamageObstruction) -> Self {
+        Self::InfrastructureDamageObstruction(Box::new(v))
+    }
+}
+
+impl From<VehicleObstruction> for SituationRecord {
+    fn from(v: VehicleObstruction) -> Self {
+        Self::VehicleObstruction(Box::new(v))
+    }
+}
+
 impl SituationRecord {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -23528,6 +23696,40 @@ impl SituationRecord {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::GenericSituationRecord(_) => "sit:GenericSituationRecord",
+            Self::GeneralInstructionOrMessageToRoadUsers(_) => "sit:GeneralInstructionOrMessageToRoadUsers",
+            Self::GeneralNetworkManagement(_) => "sit:GeneralNetworkManagement",
+            Self::ReroutingManagement(_) => "sit:ReroutingManagement",
+            Self::RoadOrCarriagewayOrLaneManagement(_) => "sit:RoadOrCarriagewayOrLaneManagement",
+            Self::SpeedManagement(_) => "sit:SpeedManagement",
+            Self::WinterDrivingManagement(_) => "sit:WinterDrivingManagement",
+            Self::RoadsideAssistance(_) => "sit:RoadsideAssistance",
+            Self::ConstructionWorks(_) => "sit:ConstructionWorks",
+            Self::MaintenanceWorks(_) => "sit:MaintenanceWorks",
+            Self::RoadOperatorServiceDisruption(_) => "sit:RoadOperatorServiceDisruption",
+            Self::ServiceDisruption(_) => "sit:ServiceDisruption",
+            Self::TransitInformation(_) => "sit:TransitInformation",
+            Self::AbnormalTraffic(_) => "sit:AbnormalTraffic",
+            Self::Accident(_) => "sit:Accident",
+            Self::AuthorityOperation(_) => "sit:AuthorityOperation",
+            Self::DisturbanceActivity(_) => "sit:DisturbanceActivity",
+            Self::PublicEvent(_) => "sit:PublicEvent",
+            Self::Conditions(_) => "sit:Conditions",
+            Self::PoorEnvironmentConditions(_) => "sit:PoorEnvironmentConditions",
+            Self::NonWeatherRelatedRoadConditions(_) => "sit:NonWeatherRelatedRoadConditions",
+            Self::WeatherRelatedRoadConditions(_) => "sit:WeatherRelatedRoadConditions",
+            Self::EquipmentOrSystemFault(_) => "sit:EquipmentOrSystemFault",
+            Self::AnimalPresenceObstruction(_) => "sit:AnimalPresenceObstruction",
+            Self::EnvironmentalObstruction(_) => "sit:EnvironmentalObstruction",
+            Self::GeneralObstruction(_) => "sit:GeneralObstruction",
+            Self::InfrastructureDamageObstruction(_) => "sit:InfrastructureDamageObstruction",
+            Self::VehicleObstruction(_) => "sit:VehicleObstruction",
+        }
     }
 
     /// XML attribute `id`, which every kind has.
@@ -24359,7 +24561,12 @@ impl SituationRecord {
                 2080 => if r.first(&mut seen)? { value = GeneralObstruction::read_json(r)?.map(|v| Self::GeneralObstruction(Box::new(v))); },
                 2086 => if r.first(&mut seen)? { value = InfrastructureDamageObstruction::read_json(r)?.map(|v| Self::InfrastructureDamageObstruction(Box::new(v))); },
                 2126 => if r.first(&mut seen)? { value = VehicleObstruction::read_json(r)?.map(|v| Self::VehicleObstruction(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2082, 2076, 2078, 2101, 2105, 2120, 2130, 2108, 2066, 2089, 2103, 2111, 2124, 2053, 2055, 2060, 2070, 2099, 2064, 2097, 2093, 2128, 2074, 2058, 2072, 2080, 2086, 2126]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {

@@ -1,6 +1,6 @@
 +++
 title = "Writing"
-description = "Write schema-valid DATEX II v3 XML from Rust with datex2::v3::write: namespaces, xsi:type and element order handled for you, and exact errors for every schema rule."
+description = "Write schema-valid DATEX II v3 XML from Rust: namespaces, xsi:type and element order are handled, and every broken schema rule is a precise error."
 weight = 50
 
 [extra]
@@ -30,8 +30,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-`write` takes any `io::Write`; `to_string` returns the document as a `String`. Every struct of
-the model implements `Default`, so you name only the fields you set.
+`write` takes any `io::Write` and hands its output over in blocks, so a `File` needs no
+`BufWriter`; `to_string` returns the document as a `String`. Every struct of the model implements
+`Default`, so you name only the fields you set.
+
+Small values have constructors: `VersionedReference::new(id, version)`,
+`PointCoordinates::new(latitude, longitude)`, `MultilingualString::new(lang, text)`,
+`DateTime::from_unix_timestamp(seconds, offset_minutes)` and `DateTime::from(SystemTime::now())`.
+A kind converts into the enum that holds it: `situation_record: vec![accident.into()]`.
 
 ## A publication or a message container
 
@@ -108,7 +114,8 @@ value not allowed by the schema: expected at most 8 digits, 2 of them after the 
 | Too few or too many entries in a list | A situation without a record; more than seven days in a weekly pattern |
 | Text too long | More than 1,024 characters in an ordinary text field |
 | Number out of range | A bearing of 360 |
-| Too many digits | A price with three decimal places |
+| Too many digits | A price with three decimal places. A rule of the XML schema only; [JSON](@/docs/json.md) accepts it |
+| A date or time that does not exist | 31 February, 24:30, an offset of 15 hours |
 | Wrong form | A currency that is not three capital letters; a language code such as `english!`; an IP address; a time-zone offset |
 | A character XML cannot carry | A control character in a text |
 | Unsafe extension content | See below |

@@ -800,8 +800,8 @@ impl ActivationDelay {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0x1406a5 => { let v = r.value::<f32>()?; r.set(&mut e0, v, 1701); }
-                    0x140790 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 1936); }
+                    0x1406a5 => { let v = r.value::<f64>()?; r.set(&mut e0, v, 1701); }
+                    0x140790 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 1936); }
                     0x140418 => { let v = r.raw()?; r.set(&mut e2, v.map(Box::new), 1048); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -865,8 +865,8 @@ impl ActivationDelay {
                 },
             };
             match key {
-                41 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
-                521 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                41 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
+                521 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 2272 => if r.first(&mut seen[2])? { f2 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -888,14 +888,14 @@ impl ActivationDelay {
         match &self.activation_delay {
             Some(v) => {
                 w.key(41)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(41, w.missing("activationDelay"))?,
         }
         match &self.deactivation_delay {
             Some(v) => {
                 w.key(521)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(521, w.missing("deactivationDelay"))?,
         }
@@ -2545,7 +2545,7 @@ impl NonPredefinedTmplanOperation {
                     0x140bce => { let v = r.enumeration::<TmplanOperationStatusEnum>()?; r.set(&mut e2, v, 3022); }
                     0x140bd4 => { let v = r.multilingual()?; r.set(&mut e3, v, 3028); }
                     0x140caf => { let v = r.date_time()?; r.set(&mut e4, v, 3247); }
-                    0x1408d2 => { let v = r.value::<f32>()?; r.set(&mut e5, v, 2258); }
+                    0x1408d2 => { let v = r.value::<f64>()?; r.set(&mut e5, v, 2258); }
                     0x140893 => { let v = Some(com::HeaderInformation::read(r)?); r.set(&mut e6, v.map(Box::new), 2195); }
                     0x140622 => { let v = r.raw()?; r.set(&mut e7, v.map(Box::new), 1570); }
                     0x1409a6 => { let v = r.multilingual()?; r.set(&mut e8, v, 2470); }
@@ -2685,7 +2685,7 @@ impl NonPredefinedTmplanOperation {
                 2187 => if r.first(&mut seen[4])? { f4 = r.enumeration::<TmplanOperationStatusEnum>()?; },
                 2193 => if r.first(&mut seen[5])? { f5 = r.multilingual()?; },
                 2580 => if r.first(&mut seen[6])? { f6 = r.date_time()?; },
-                1005 => if r.first(&mut seen[7])? { f7 = r.number::<f32>()?; },
+                1005 => if r.first(&mut seen[7])? { f7 = r.number::<f64>()?; },
                 940 => if r.first(&mut seen[8])? { f8 = com::HeaderInformation::read_json(r)?.map(Box::new); },
                 2316 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
                 1370 => if r.first(&mut seen[10])? { f10 = r.multilingual()?; },
@@ -2775,7 +2775,7 @@ impl NonPredefinedTmplanOperation {
         }
         if let Some(v) = &self.involved_road_operator_consensus_rate {
             w.key(1005)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         match &self.header_information {
             Some(v) => {
@@ -3232,7 +3232,7 @@ impl PredefinedTmplanOperation {
                     0x140bce => { let v = r.enumeration::<TmplanOperationStatusEnum>()?; r.set(&mut e2, v, 3022); }
                     0x140bd4 => { let v = r.multilingual()?; r.set(&mut e3, v, 3028); }
                     0x140caf => { let v = r.date_time()?; r.set(&mut e4, v, 3247); }
-                    0x1408d2 => { let v = r.value::<f32>()?; r.set(&mut e5, v, 2258); }
+                    0x1408d2 => { let v = r.value::<f64>()?; r.set(&mut e5, v, 2258); }
                     0x140893 => { let v = Some(com::HeaderInformation::read(r)?); r.set(&mut e6, v.map(Box::new), 2195); }
                     0x140622 => { let v = r.raw()?; r.set(&mut e7, v.map(Box::new), 1570); }
                     0x140c22 => { let v = Some(com::VersionedReference::read(r)?); r.set(&mut e8, v.map(Box::new), 3106); }
@@ -3367,7 +3367,7 @@ impl PredefinedTmplanOperation {
                 2187 => if r.first(&mut seen[4])? { f4 = r.enumeration::<TmplanOperationStatusEnum>()?; },
                 2193 => if r.first(&mut seen[5])? { f5 = r.multilingual()?; },
                 2580 => if r.first(&mut seen[6])? { f6 = r.date_time()?; },
-                1005 => if r.first(&mut seen[7])? { f7 = r.number::<f32>()?; },
+                1005 => if r.first(&mut seen[7])? { f7 = r.number::<f64>()?; },
                 940 => if r.first(&mut seen[8])? { f8 = com::HeaderInformation::read_json(r)?.map(Box::new); },
                 2316 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
                 2331 => if r.first(&mut seen[10])? { f10 = com::VersionedReference::read_json(r)?.map(Box::new); },
@@ -3456,7 +3456,7 @@ impl PredefinedTmplanOperation {
         }
         if let Some(v) = &self.involved_road_operator_consensus_rate {
             w.key(1005)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         match &self.header_information {
             Some(v) => {
@@ -5144,7 +5144,7 @@ impl SpeedManagementDefinition {
                     0x140863 => { let v = Some(com::VehicleCharacteristics::read(r)?); e7.extend(v); }
                     0x14051f => { let v = r.raw()?; r.set(&mut e8, v.map(Box::new), 1311); }
                     0x140bbe => { let v = r.enumeration::<sit::SpeedManagementTypeEnum>()?; r.set(&mut e9, v, 3006); }
-                    0x140c0a => { let v = r.value::<f32>()?; r.set(&mut e10, v, 3082); }
+                    0x140c0a => { let v = r.value::<f64>()?; r.set(&mut e10, v, 3082); }
                     0x1405f1 => { let v = r.raw()?; r.set(&mut e11, v.map(Box::new), 1521); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -5245,7 +5245,7 @@ impl SpeedManagementDefinition {
                 857 => if r.first(&mut seen[7])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = com::VehicleCharacteristics::read_json(r)? { f7.push(v); } } },
                 2288 => if r.first(&mut seen[8])? { f8 = r.raw_object()?.map(Box::new); },
                 2171 => if r.first(&mut seen[9])? { f9 = r.enumeration::<sit::SpeedManagementTypeEnum>()?; },
-                2245 => if r.first(&mut seen[10])? { f10 = r.number::<f32>()?; },
+                2245 => if r.first(&mut seen[10])? { f10 = r.number::<f64>()?; },
                 2308 => if r.first(&mut seen[11])? { f11 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -5346,7 +5346,7 @@ impl SpeedManagementDefinition {
         }
         if let Some(v) = &self.temporary_speed_limit {
             w.key(2245)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.speed_management_definition_extension {
             w.key(2308)?;
@@ -7452,6 +7452,18 @@ pub enum Action {
     ActionDefinition(Box<ActionDefinition>),
 }
 
+impl From<ActionByReference> for Action {
+    fn from(v: ActionByReference) -> Self {
+        Self::ActionByReference(Box::new(v))
+    }
+}
+
+impl From<ActionDefinition> for Action {
+    fn from(v: ActionDefinition) -> Self {
+        Self::ActionDefinition(Box::new(v))
+    }
+}
+
 impl Action {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -7466,6 +7478,14 @@ impl Action {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::ActionByReference(_) => "tmp:ActionByReference",
+            Self::ActionDefinition(_) => "tmp:ActionDefinition",
+        }
     }
 
     /// XML element `tmp:versionTime`, which every kind has.
@@ -7513,7 +7533,12 @@ impl Action {
             match key {
                 2266 => if r.first(&mut seen)? { value = ActionByReference::read_json(r)?.map(|v| Self::ActionByReference(Box::new(v))); },
                 2268 => if r.first(&mut seen)? { value = ActionDefinition::read_json(r)?.map(|v| Self::ActionDefinition(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2266, 2268]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -7557,6 +7582,18 @@ pub enum Condition {
     TriggerCondition(Box<TriggerCondition>),
 }
 
+impl From<ConditionSet> for Condition {
+    fn from(v: ConditionSet) -> Self {
+        Self::ConditionSet(Box::new(v))
+    }
+}
+
+impl From<TriggerCondition> for Condition {
+    fn from(v: TriggerCondition) -> Self {
+        Self::TriggerCondition(Box::new(v))
+    }
+}
+
 impl Condition {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -7571,6 +7608,14 @@ impl Condition {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::ConditionSet(_) => "tmp:ConditionSet",
+            Self::TriggerCondition(_) => "tmp:TriggerCondition",
+        }
     }
 
     /// XML element `tmp:negate`, which every kind has.
@@ -7618,7 +7663,12 @@ impl Condition {
             match key {
                 2276 => if r.first(&mut seen)? { value = ConditionSet::read_json(r)?.map(|v| Self::ConditionSet(Box::new(v))); },
                 2324 => if r.first(&mut seen)? { value = TriggerCondition::read_json(r)?.map(|v| Self::TriggerCondition(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2276, 2324]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -7664,6 +7714,24 @@ pub enum Measure {
     MeasureDefinition(Box<MeasureDefinition>),
 }
 
+impl From<CompositeMeasure> for Measure {
+    fn from(v: CompositeMeasure) -> Self {
+        Self::CompositeMeasure(Box::new(v))
+    }
+}
+
+impl From<MeasureByReference> for Measure {
+    fn from(v: MeasureByReference) -> Self {
+        Self::MeasureByReference(Box::new(v))
+    }
+}
+
+impl From<MeasureDefinition> for Measure {
+    fn from(v: MeasureDefinition) -> Self {
+        Self::MeasureDefinition(Box::new(v))
+    }
+}
+
 impl Measure {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -7679,6 +7747,15 @@ impl Measure {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::CompositeMeasure(_) => "tmp:CompositeMeasure",
+            Self::MeasureByReference(_) => "tmp:MeasureByReference",
+            Self::MeasureDefinition(_) => "tmp:MeasureDefinition",
+        }
     }
 
     /// XML element `tmp:versionTime`, which every kind has.
@@ -7730,7 +7807,12 @@ impl Measure {
                 2273 => if r.first(&mut seen)? { value = CompositeMeasure::read_json(r)?.map(|v| Self::CompositeMeasure(Box::new(v))); },
                 2283 => if r.first(&mut seen)? { value = MeasureByReference::read_json(r)?.map(|v| Self::MeasureByReference(Box::new(v))); },
                 2285 => if r.first(&mut seen)? { value = MeasureDefinition::read_json(r)?.map(|v| Self::MeasureDefinition(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2273, 2283, 2285]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -7798,6 +7880,60 @@ pub enum OperatorActionDefinition {
     RoadsideAssistanceDefinition(Box<RoadsideAssistanceDefinition>),
 }
 
+impl From<GeneralInstructionOrMessageToRoadUsersDefinition> for OperatorActionDefinition {
+    fn from(v: GeneralInstructionOrMessageToRoadUsersDefinition) -> Self {
+        Self::GeneralInstructionOrMessageToRoadUsersDefinition(Box::new(v))
+    }
+}
+
+impl From<GeneralNetworkManagementDefinition> for OperatorActionDefinition {
+    fn from(v: GeneralNetworkManagementDefinition) -> Self {
+        Self::GeneralNetworkManagementDefinition(Box::new(v))
+    }
+}
+
+impl From<ReroutingManagementDefinition> for OperatorActionDefinition {
+    fn from(v: ReroutingManagementDefinition) -> Self {
+        Self::ReroutingManagementDefinition(Box::new(v))
+    }
+}
+
+impl From<RoadOrCarriagewayOrLaneManagementDefinition> for OperatorActionDefinition {
+    fn from(v: RoadOrCarriagewayOrLaneManagementDefinition) -> Self {
+        Self::RoadOrCarriagewayOrLaneManagementDefinition(Box::new(v))
+    }
+}
+
+impl From<SignSettingDefinition> for OperatorActionDefinition {
+    fn from(v: SignSettingDefinition) -> Self {
+        Self::SignSettingDefinition(Box::new(v))
+    }
+}
+
+impl From<SpeedManagementDefinition> for OperatorActionDefinition {
+    fn from(v: SpeedManagementDefinition) -> Self {
+        Self::SpeedManagementDefinition(Box::new(v))
+    }
+}
+
+impl From<TrafficSignalSettingDefinition> for OperatorActionDefinition {
+    fn from(v: TrafficSignalSettingDefinition) -> Self {
+        Self::TrafficSignalSettingDefinition(Box::new(v))
+    }
+}
+
+impl From<WinterDrivingManagementDefinition> for OperatorActionDefinition {
+    fn from(v: WinterDrivingManagementDefinition) -> Self {
+        Self::WinterDrivingManagementDefinition(Box::new(v))
+    }
+}
+
+impl From<RoadsideAssistanceDefinition> for OperatorActionDefinition {
+    fn from(v: RoadsideAssistanceDefinition) -> Self {
+        Self::RoadsideAssistanceDefinition(Box::new(v))
+    }
+}
+
 impl OperatorActionDefinition {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -7819,6 +7955,21 @@ impl OperatorActionDefinition {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::GeneralInstructionOrMessageToRoadUsersDefinition(_) => "tmp:GeneralInstructionOrMessageToRoadUsersDefinition",
+            Self::GeneralNetworkManagementDefinition(_) => "tmp:GeneralNetworkManagementDefinition",
+            Self::ReroutingManagementDefinition(_) => "tmp:ReroutingManagementDefinition",
+            Self::RoadOrCarriagewayOrLaneManagementDefinition(_) => "tmp:RoadOrCarriagewayOrLaneManagementDefinition",
+            Self::SignSettingDefinition(_) => "tmp:SignSettingDefinition",
+            Self::SpeedManagementDefinition(_) => "tmp:SpeedManagementDefinition",
+            Self::TrafficSignalSettingDefinition(_) => "tmp:TrafficSignalSettingDefinition",
+            Self::WinterDrivingManagementDefinition(_) => "tmp:WinterDrivingManagementDefinition",
+            Self::RoadsideAssistanceDefinition(_) => "tmp:RoadsideAssistanceDefinition",
+        }
     }
 
     /// XML element `tmp:targetLocation`, which every kind has.
@@ -7894,7 +8045,12 @@ impl OperatorActionDefinition {
                 2322 => if r.first(&mut seen)? { value = TrafficSignalSettingDefinition::read_json(r)?.map(|v| Self::TrafficSignalSettingDefinition(Box::new(v))); },
                 2326 => if r.first(&mut seen)? { value = WinterDrivingManagementDefinition::read_json(r)?.map(|v| Self::WinterDrivingManagementDefinition(Box::new(v))); },
                 2302 => if r.first(&mut seen)? { value = RoadsideAssistanceDefinition::read_json(r)?.map(|v| Self::RoadsideAssistanceDefinition(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2278, 2280, 2297, 2300, 2305, 2307, 2322, 2326, 2302]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -8008,6 +8164,18 @@ pub enum Strategy {
     StrategyDefinition(Box<StrategyDefinition>),
 }
 
+impl From<StrategyByReference> for Strategy {
+    fn from(v: StrategyByReference) -> Self {
+        Self::StrategyByReference(Box::new(v))
+    }
+}
+
+impl From<StrategyDefinition> for Strategy {
+    fn from(v: StrategyDefinition) -> Self {
+        Self::StrategyDefinition(Box::new(v))
+    }
+}
+
 impl Strategy {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -8022,6 +8190,14 @@ impl Strategy {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::StrategyByReference(_) => "tmp:StrategyByReference",
+            Self::StrategyDefinition(_) => "tmp:StrategyDefinition",
+        }
     }
 
     /// XML element `tmp:versionTime`, which every kind has.
@@ -8069,7 +8245,12 @@ impl Strategy {
             match key {
                 2309 => if r.first(&mut seen)? { value = StrategyByReference::read_json(r)?.map(|v| Self::StrategyByReference(Box::new(v))); },
                 2311 => if r.first(&mut seen)? { value = StrategyDefinition::read_json(r)?.map(|v| Self::StrategyDefinition(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2309, 2311]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -8113,6 +8294,18 @@ pub enum TmplanOperation {
     PredefinedTmplanOperation(Box<PredefinedTmplanOperation>),
 }
 
+impl From<NonPredefinedTmplanOperation> for TmplanOperation {
+    fn from(v: NonPredefinedTmplanOperation) -> Self {
+        Self::NonPredefinedTmplanOperation(Box::new(v))
+    }
+}
+
+impl From<PredefinedTmplanOperation> for TmplanOperation {
+    fn from(v: PredefinedTmplanOperation) -> Self {
+        Self::PredefinedTmplanOperation(Box::new(v))
+    }
+}
+
 impl TmplanOperation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -8127,6 +8320,14 @@ impl TmplanOperation {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::NonPredefinedTmplanOperation(_) => "tmp:NonPredefinedTmplanOperation",
+            Self::PredefinedTmplanOperation(_) => "tmp:PredefinedTmplanOperation",
+        }
     }
 
     /// XML attribute `id`, which every kind has.
@@ -8238,7 +8439,12 @@ impl TmplanOperation {
             match key {
                 2290 => if r.first(&mut seen)? { value = NonPredefinedTmplanOperation::read_json(r)?.map(|v| Self::NonPredefinedTmplanOperation(Box::new(v))); },
                 2295 => if r.first(&mut seen)? { value = PredefinedTmplanOperation::read_json(r)?.map(|v| Self::PredefinedTmplanOperation(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2290, 2295]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {

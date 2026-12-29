@@ -1,6 +1,6 @@
 +++
 title = "Documentation"
-description = "How to read, stream and write DATEX II v3 road traffic data in Rust with the datex2 crate, in XML and JSON: the typed model, tolerance and warnings, the strict writers, the Mobilithek profile, limits and tested feeds."
+description = "Guides for datex2, the Rust crate for DATEX II v3: read, stream and write XML and JSON, publish for the Mobilithek, tested feeds and known limits."
 sort_by = "weight"
 template = "section.html"
 page_template = "page.html"
@@ -24,6 +24,7 @@ typed Rust data and back.
 | Process a feed of hundreds of megabytes | [Streaming](@/docs/streaming.md) |
 | Publish a valid document | [Writing](@/docs/writing.md) |
 | Read or write JSON, or publish for the Mobilithek | [JSON and the Mobilithek](@/docs/json.md) |
+| Publish a car park, its tariff and its free spaces | [Publishing a car park](@/docs/parking.md) |
 | Find a type or a field | [The typed model](@/docs/model.md) |
 
 ## What to expect
@@ -40,6 +41,7 @@ typed Rust data and back.
 
 The crate handles **DATEX II version 3**: all 19 payload namespaces of release 3.7, read from
 documents of any 3.x release, in XML and in JSON (the 3.7 mapping and the Mobilithek's AFIR
-Recharging profile). It does not handle DATEX II version 1 or 2, or any network transport. See [the FAQ](@/docs/faq.md) for the reasons and the plans.
+Recharging profile). It does not handle DATEX II version 1 or 2, or any network
+transport.
 
 The crate is unofficial: it is not affiliated with or endorsed by the DATEX II organisation.

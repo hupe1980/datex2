@@ -13,7 +13,7 @@ Reading and writing share one error type. An `Error` has five public fields and 
 line:
 
 ```text
-malformed XML: expected the end tag of "validity", found the end of the input at payload/situation/situationRecord/validity (byte 1101)
+malformed document: expected the end tag of "validity", found the end of the input at payload/situation/situationRecord/validity (byte 1101)
 ```
 
 | Field | Content |
@@ -33,13 +33,13 @@ at all:
 
 | `ErrorKind` | Meaning |
 |---|---|
-| `Syntax` | Not well-formed XML, or the input ended early |
-| `NotDatex2` | XML, but not DATEX II v3. The error names the root element; for a version 2 document it says so |
+| `Syntax` | Not well-formed XML or JSON, the input ended early, or something follows the document |
+| `NotDatex2` | XML or JSON, but not DATEX II v3. The error names the root element; for a version 2 document it says so |
 | `UnknownPublication` | The payload names a publication type that does not exist, or names none and its content does not identify one |
 | `UnexpectedPublication` | A stream was asked for records that this publication cannot hold |
 | `LimitExceeded` | One of the [limits](@/docs/security.md) was exceeded; the error names the limit and its value |
 | `DoctypeNotAllowed` | The document has a document type declaration or refers to a custom entity |
-| `UnsupportedEncoding` | The document is not UTF-8 |
+| `UnsupportedEncoding` | The document is not UTF-8, or looks like gzip data |
 | `Io` | The underlying reader failed |
 
 ## When writing fails
@@ -50,9 +50,10 @@ The writer is [strict](@/docs/writing.md):
 |---|---|
 | `MissingRequired` | A required element or attribute is `None` |
 | `InvalidCount` | A list has fewer or more entries than the schema allows |
-| `InvalidValue` | A value breaks a length, range, digit or pattern rule, or holds a character XML cannot carry |
+| `InvalidValue` | A value breaks a length, range, digit or pattern rule, is a date or time that does not exist, or holds a character XML cannot carry |
 | `InvalidExtension` | Extension content is not well-formed or not safe to copy |
-| `Io` | The sink failed |
+| `UnexpectedPublication` | For the Mobilithek: a status without its container, or a table inside one |
+| `Io` | The sink failed, on flush too |
 
 ## Handling by kind
 

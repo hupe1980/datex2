@@ -551,3 +551,68 @@ fn sink_failure_is_reported() {
     .unwrap_err();
     assert_eq!((e.kind, e.found.as_str()), (ErrorKind::Io, "disk full"));
 }
+
+/// Accepts `room` bytes, then fails; fails on flush if told to.
+struct Failing {
+    room: usize,
+    flush: bool,
+    calls: usize,
+}
+
+impl std::io::Write for Failing {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.calls += 1;
+        if self.room < bytes.len() {
+            return Err(std::io::Error::other("disk full"));
+        }
+        self.room -= bytes.len();
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        if self.flush {
+            return Err(std::io::Error::other("connection closed"));
+        }
+        Ok(())
+    }
+}
+
+/// one-reader/SR-009: no error of the sink is lost, whether it comes with the first block, a later one
+/// or the flush, and the sink is not called for every value.
+#[test]
+fn sr009_every_error_of_the_sink_is_returned() {
+    let mut publication = situation_publication(accident_record());
+    publication.situation = vec![publication.situation[0].clone(); 200];
+    let publication = Publication::Situation(Box::new(publication));
+    type Writer = fn(&mut Failing, &Publication) -> Result<(), datex2::Error>;
+    let writers: [Writer; 2] = [
+        |sink, p| v3::write(sink, p),
+        |sink, p| v3::json::write(sink, p),
+    ];
+    for write in writers {
+        let sink = |room, flush| Failing {
+            room,
+            flush,
+            calls: 0,
+        };
+        let mut good = sink(usize::MAX, false);
+        write(&mut good, &publication).unwrap();
+        let length = usize::MAX - good.room;
+        assert!(length > 128 * 1024, "several blocks: {length}");
+        assert!(
+            good.calls <= length / (64 * 1024) + 1,
+            "{} calls",
+            good.calls
+        );
+
+        for mut bad in [
+            sink(0, false),
+            sink(100 * 1024, false),
+            sink(length - 1, false),
+            sink(usize::MAX, true),
+        ] {
+            let e = write(&mut bad, &publication).unwrap_err();
+            assert_eq!(e.kind, ErrorKind::Io, "{e}");
+        }
+    }
+}

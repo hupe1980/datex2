@@ -646,7 +646,7 @@ impl BasicAllocation {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0x110b60 => { let v = r.value::<f32>()?; r.set(&mut e0, v, 2912); }
+                    0x110b60 => { let v = r.value::<f64>()?; r.set(&mut e0, v, 2912); }
                     0x110b2a => { let v = r.enumeration::<ReroutingAdviceTypeEnum>()?; e1.extend(v); }
                     0x11075a => { let v = r.enumeration::<sit::ComplianceOptionEnum>()?; r.set(&mut e2, v, 1882); }
                     0x110b5e => { let v = r.value::<bool>()?; r.set(&mut e3, v, 2910); }
@@ -723,7 +723,7 @@ impl BasicAllocation {
                 },
             };
             match key {
-                1999 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                1999 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 1882 => if r.first(&mut seen[1])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<ReroutingAdviceTypeEnum>()? { f1.push(v); } } },
                 424 => if r.first(&mut seen[2])? { f2 = r.enumeration::<sit::ComplianceOptionEnum>()?; },
                 1997 => if r.first(&mut seen[3])? { f3 = r.boolean()?; },
@@ -752,7 +752,7 @@ impl BasicAllocation {
         }
         if let Some(v) = &self.route_proportion {
             w.key(1999)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if !self.rerouting_advice.is_empty() {
             w.key(1882)?;
@@ -942,9 +942,9 @@ impl CapacityManagementMeasure {
                     0x110952 => { let v = r.enumeration::<CapacityManagementMeasureEnum>()?; r.set(&mut e0, v, 2386); }
                     0x11069d => { let v = r.enumeration::<CapacityManagementActionEnum>()?; e1.extend(v); }
                     0x1107a8 => { let v = r.multilingual()?; r.set(&mut e2, v, 1960); }
-                    0x110797 => { let v = r.value::<f32>()?; r.set(&mut e3, v, 1943); }
-                    0x110796 => { let v = r.value::<f32>()?; r.set(&mut e4, v, 1942); }
-                    0x110afb => { let v = r.value::<f32>()?; r.set(&mut e5, v, 2811); }
+                    0x110797 => { let v = r.value::<f64>()?; r.set(&mut e3, v, 1943); }
+                    0x110796 => { let v = r.value::<f64>()?; r.set(&mut e4, v, 1942); }
+                    0x110afb => { let v = r.value::<f64>()?; r.set(&mut e5, v, 2811); }
                     0x1106c1 => { let v = loc::LocationReference::read(r)?; e6.extend(v); }
                     0x110c45 => { let v = Some(TrafficSignal::read(r)?); e7.extend(v); }
                     0x11044f => { let v = r.raw()?; r.set(&mut e8, v.map(Box::new), 1103); }
@@ -1027,9 +1027,9 @@ impl CapacityManagementMeasure {
                 1287 => if r.first(&mut seen[0])? { f0 = r.enumeration::<CapacityManagementMeasureEnum>()?; },
                 33 => if r.first(&mut seen[1])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<CapacityManagementActionEnum>()? { f1.push(v); } } },
                 545 => if r.first(&mut seen[2])? { f2 = r.multilingual()?; },
-                528 => if r.first(&mut seen[3])? { f3 = r.number::<f32>()?; },
-                527 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                1811 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
+                528 => if r.first(&mut seen[3])? { f3 = r.number::<f64>()?; },
+                527 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                1811 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
                 205 => if r.first(&mut seen[6])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = loc::LocationReference::read_json(r)? { f6.push(v); } } },
                 2366 => if r.first(&mut seen[7])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = TrafficSignal::read_json(r)? { f7.push(v); } } },
                 1860 => if r.first(&mut seen[8])? { f8 = r.raw_object()?.map(Box::new); },
@@ -1077,15 +1077,15 @@ impl CapacityManagementMeasure {
         }
         if let Some(v) = &self.default_green_time_adjustment {
             w.key(528)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.default_cycle_length {
             w.key(527)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.recommended_speed {
             w.key(1811)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if !self.affected_location.is_empty() {
             w.key(205)?;
@@ -1316,7 +1316,7 @@ impl DetailedAllocation {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0x110b60 => { let v = r.value::<f32>()?; r.set(&mut e0, v, 2912); }
+                    0x110b60 => { let v = r.value::<f64>()?; r.set(&mut e0, v, 2912); }
                     0x110b2a => { let v = r.enumeration::<ReroutingAdviceTypeEnum>()?; e1.extend(v); }
                     0x11075a => { let v = r.enumeration::<sit::ComplianceOptionEnum>()?; r.set(&mut e2, v, 1882); }
                     0x110b5e => { let v = r.value::<bool>()?; r.set(&mut e3, v, 2910); }
@@ -1393,7 +1393,7 @@ impl DetailedAllocation {
                 },
             };
             match key {
-                1999 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                1999 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 1882 => if r.first(&mut seen[1])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<ReroutingAdviceTypeEnum>()? { f1.push(v); } } },
                 424 => if r.first(&mut seen[2])? { f2 = r.enumeration::<sit::ComplianceOptionEnum>()?; },
                 1997 => if r.first(&mut seen[3])? { f3 = r.boolean()?; },
@@ -1422,7 +1422,7 @@ impl DetailedAllocation {
         }
         if let Some(v) = &self.route_proportion {
             w.key(1999)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if !self.rerouting_advice.is_empty() {
             w.key(1882)?;
@@ -1673,8 +1673,8 @@ impl PtSchedule {
                     0x110908 => { let v = r.string()?; e1.extend(v); }
                     0x11099d => { let v = r.value::<Time>()?; e2.extend(v); }
                     0x1107aa => { let v = r.multilingual()?; r.set(&mut e3, v, 1962); }
-                    0x1108d1 => { let v = r.value::<f32>()?; r.set(&mut e4, v, 2257); }
-                    0x110c53 => { let v = r.value::<f32>()?; r.set(&mut e5, v, 3155); }
+                    0x1108d1 => { let v = r.value::<f64>()?; r.set(&mut e4, v, 2257); }
+                    0x110c53 => { let v = r.value::<f64>()?; r.set(&mut e5, v, 3155); }
                     0x110ad2 => { let v = r.enumeration::<PublicTransportTypeEnum>()?; e6.extend(v); }
                     0x110ad4 => { let v = r.enumeration::<PublicTransportVehicleType>()?; r.set(&mut e7, v, 2772); }
                     0x110ad3 => { let v = r.multilingual()?; r.set(&mut e8, v, 2771); }
@@ -1784,8 +1784,8 @@ impl PtSchedule {
                 1059 => if r.first(&mut seen[3])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.string()? { f3.push(v); } } },
                 1361 => if r.first(&mut seen[4])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.text::<Time>()? { f4.push(v); } } },
                 547 => if r.first(&mut seen[5])? { f5 = r.multilingual()?; },
-                1004 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
-                2380 => if r.first(&mut seen[7])? { f7 = r.number::<f32>()?; },
+                1004 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
+                2380 => if r.first(&mut seen[7])? { f7 = r.number::<f64>()?; },
                 1770 => if r.first(&mut seen[8])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<PublicTransportTypeEnum>()? { f8.push(v); } } },
                 1772 => if r.first(&mut seen[9])? { f9 = r.enumeration::<PublicTransportVehicleType>()?; },
                 1771 => if r.first(&mut seen[10])? { f10 = r.multilingual()?; },
@@ -1866,11 +1866,11 @@ impl PtSchedule {
         }
         if let Some(v) = &self.interval {
             w.key(1004)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.travel_time_to_destination {
             w.key(2380)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if !self.pt_type.is_empty() {
             w.key(1770)?;
@@ -2146,7 +2146,7 @@ impl RouteAllocation {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0x110b60 => { let v = r.value::<f32>()?; r.set(&mut e0, v, 2912); }
+                    0x110b60 => { let v = r.value::<f64>()?; r.set(&mut e0, v, 2912); }
                     0x110b2a => { let v = r.enumeration::<ReroutingAdviceTypeEnum>()?; e1.extend(v); }
                     0x11075a => { let v = r.enumeration::<sit::ComplianceOptionEnum>()?; r.set(&mut e2, v, 1882); }
                     0x110b5e => { let v = r.value::<bool>()?; r.set(&mut e3, v, 2910); }
@@ -2211,7 +2211,7 @@ impl RouteAllocation {
                 },
             };
             match key {
-                1999 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                1999 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 1882 => if r.first(&mut seen[1])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<ReroutingAdviceTypeEnum>()? { f1.push(v); } } },
                 424 => if r.first(&mut seen[2])? { f2 = r.enumeration::<sit::ComplianceOptionEnum>()?; },
                 1997 => if r.first(&mut seen[3])? { f3 = r.boolean()?; },
@@ -2235,7 +2235,7 @@ impl RouteAllocation {
         }
         if let Some(v) = &self.route_proportion {
             w.key(1999)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if !self.rerouting_advice.is_empty() {
             w.key(1882)?;
@@ -3206,8 +3206,8 @@ impl TrafficSignal {
             loop {
                 match key {
                     0x11083d => { let v = r.string()?; r.set(&mut e0, v, 2109); }
-                    0x110885 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 2181); }
-                    0x110786 => { let v = r.value::<f32>()?; r.set(&mut e2, v, 1926); }
+                    0x110885 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 2181); }
+                    0x110786 => { let v = r.value::<f64>()?; r.set(&mut e2, v, 1926); }
                     0x110b95 => { let v = Some(com::Reference::read(r)?); r.set(&mut e3, v.map(Box::new), 2965); }
                     0x1109b2 => { let v = loc::AnyPointLocation::read(r)?; r.set(&mut e4, v, 2482); }
                     0x110646 => { let v = r.raw()?; r.set(&mut e5, v.map(Box::new), 1606); }
@@ -3282,8 +3282,8 @@ impl TrafficSignal {
             match key {
                 981 => if r.first(&mut seen[0])? { f0 = r.number::<i64>()?; },
                 736 => if r.first(&mut seen[1])? { f1 = r.string()?; },
-                926 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
-                484 => if r.first(&mut seen[3])? { f3 = r.number::<f32>()?; },
+                926 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
+                484 => if r.first(&mut seen[3])? { f3 = r.number::<f64>()?; },
                 2051 => if r.first(&mut seen[4])? { f4 = com::Reference::read_json(r)?.map(Box::new); },
                 1382 => if r.first(&mut seen[5])? { f5 = loc::AnyPointLocation::read_json(r)?; },
                 1873 => if r.first(&mut seen[6])? { f6 = r.raw_object()?.map(Box::new); },
@@ -3320,11 +3320,11 @@ impl TrafficSignal {
         }
         if let Some(v) = &self.green_time_adjustment_override {
             w.key(926)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.cycle_length_override {
             w.key(484)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.signal_group {
             w.key(2051)?;
@@ -3945,6 +3945,42 @@ pub enum Condition {
     VehicleCondition(Box<VehicleCondition>),
 }
 
+impl From<ConditionSet> for Condition {
+    fn from(v: ConditionSet) -> Self {
+        Self::ConditionSet(Box::new(v))
+    }
+}
+
+impl From<OccupantCondition> for Condition {
+    fn from(v: OccupantCondition) -> Self {
+        Self::OccupantCondition(Box::new(v))
+    }
+}
+
+impl From<TrafficTypeCondition> for Condition {
+    fn from(v: TrafficTypeCondition) -> Self {
+        Self::TrafficTypeCondition(Box::new(v))
+    }
+}
+
+impl From<UserCondition> for Condition {
+    fn from(v: UserCondition) -> Self {
+        Self::UserCondition(Box::new(v))
+    }
+}
+
+impl From<ValidityCondition> for Condition {
+    fn from(v: ValidityCondition) -> Self {
+        Self::ValidityCondition(Box::new(v))
+    }
+}
+
+impl From<VehicleCondition> for Condition {
+    fn from(v: VehicleCondition) -> Self {
+        Self::VehicleCondition(Box::new(v))
+    }
+}
+
 impl Condition {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -3963,6 +3999,18 @@ impl Condition {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::ConditionSet(_) => "rer:ConditionSet",
+            Self::OccupantCondition(_) => "rer:OccupantCondition",
+            Self::TrafficTypeCondition(_) => "rer:TrafficTypeCondition",
+            Self::UserCondition(_) => "rer:UserCondition",
+            Self::ValidityCondition(_) => "rer:ValidityCondition",
+            Self::VehicleCondition(_) => "rer:VehicleCondition",
+        }
     }
 
     /// XML element `rer:negate`, which every kind has.
@@ -4038,7 +4086,12 @@ impl Condition {
                 1876 => if r.first(&mut seen)? { value = UserCondition::read_json(r)?.map(|v| Self::UserCondition(Box::new(v))); },
                 1878 => if r.first(&mut seen)? { value = ValidityCondition::read_json(r)?.map(|v| Self::ValidityCondition(Box::new(v))); },
                 1880 => if r.first(&mut seen)? { value = VehicleCondition::read_json(r)?.map(|v| Self::VehicleCondition(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1862, 1866, 1874, 1876, 1878, 1880]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -4124,6 +4177,24 @@ pub enum AnyRouteAllocation {
     DetailedAllocation(Box<DetailedAllocation>),
 }
 
+impl From<RouteAllocation> for AnyRouteAllocation {
+    fn from(v: RouteAllocation) -> Self {
+        Self::RouteAllocation(Box::new(v))
+    }
+}
+
+impl From<BasicAllocation> for AnyRouteAllocation {
+    fn from(v: BasicAllocation) -> Self {
+        Self::BasicAllocation(Box::new(v))
+    }
+}
+
+impl From<DetailedAllocation> for AnyRouteAllocation {
+    fn from(v: DetailedAllocation) -> Self {
+        Self::DetailedAllocation(Box::new(v))
+    }
+}
+
 impl AnyRouteAllocation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -4140,6 +4211,15 @@ impl AnyRouteAllocation {
                 Self::RouteAllocation(Box::new(RouteAllocation::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::RouteAllocation(_) => "rer:RouteAllocation",
+            Self::BasicAllocation(_) => "rer:BasicAllocation",
+            Self::DetailedAllocation(_) => "rer:DetailedAllocation",
+        }
     }
 
     /// XML element `rer:routeProportion`, which every kind has.
@@ -4224,7 +4304,12 @@ impl AnyRouteAllocation {
                 1869 => if r.first(&mut seen)? { value = RouteAllocation::read_json(r)?.map(|v| Self::RouteAllocation(Box::new(v))); },
                 1858 => if r.first(&mut seen)? { value = BasicAllocation::read_json(r)?.map(|v| Self::BasicAllocation(Box::new(v))); },
                 1864 => if r.first(&mut seen)? { value = DetailedAllocation::read_json(r)?.map(|v| Self::DetailedAllocation(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1869, 1858, 1864]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {

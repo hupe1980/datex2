@@ -1,6 +1,8 @@
 //! Helpers shared by the integration tests: small documents built around one accident record.
 #![allow(dead_code)]
 
+pub mod afir;
+
 use datex2::v3::{self, Document, Publication, situation::SituationRecord};
 use datex2::{Warning, WarningKind};
 
@@ -345,4 +347,26 @@ pub fn assert_same_json(original: &std::path::Path, written: &str) {
         ),
         Err(_) => skipped("python3 is not available"),
     }
+}
+
+/// The values of every latitude and longitude in a document, XML or JSON, as text searches see
+/// them: independent of this crate's readers.
+pub fn coordinates(text: &str) -> std::collections::BTreeSet<u64> {
+    let mut found = std::collections::BTreeSet::new();
+    for name in ["latitude", "longitude"] {
+        for (at, _) in text.match_indices(name) {
+            let rest = &text[at + name.len()..];
+            let Some(rest) = rest.strip_prefix("\":").or_else(|| rest.strip_prefix('>')) else {
+                continue;
+            };
+            let rest = rest.trim_start();
+            let end = rest
+                .find([',', '}', '<', ' ', '\r', '\n'])
+                .unwrap_or(rest.len());
+            if let Ok(value) = rest[..end].parse::<f64>() {
+                found.insert(value.to_bits());
+            }
+        }
+    }
+    found
 }

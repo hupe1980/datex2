@@ -1,6 +1,6 @@
 +++
 title = "FAQ"
-description = "Answers about the datex2 Rust crate: DATEX II versions supported, JSON, version 2, AFIR charging data and the Mobilithek, why fields are optional, validation, streaming, async and licensing."
+description = "Short answers about DATEX II in Rust: supported versions, JSON, AFIR and the Mobilithek, validation, large feeds, async and licensing."
 weight = 130
 
 [extra]
@@ -12,7 +12,7 @@ a = "DATEX II version 3, in XML and in JSON. The types are generated from releas
 
 [[extra.faq]]
 q = "Can I read DATEX II version 2 feeds?"
-a = "Not with this release. Version 2 is a different model with a different root element (d2LogicalModel). The reader recognises a version 2 document and says so in the error."
+a = "No. Version 2 is a different model with a different root element (d2LogicalModel). The reader recognises a version 2 document, also inside a SOAP envelope, and says so in the error."
 
 [[extra.faq]]
 q = "Does it support the JSON encoding?"
@@ -21,6 +21,22 @@ a = "Yes, the DATEX II 3.7 JSON mapping, read and written with the same types as
 [[extra.faq]]
 q = "Can I use it to publish charging-point data under AFIR?"
 a = "Yes. Build EnergyInfrastructureTablePublication (static data) and EnergyInfrastructureStatusPublication (dynamic data) and write them as XML, as 3.7 JSON, or with json::mobilithek for the AFIR Recharging profile that Germany's Mobilithek requires: a table publication, and status publications in a message container marked as snapshot or delta. When the write succeeds, the profile's schemas accept the output. examples/mobilithek.rs is a complete site."
+
+[[extra.faq]]
+q = "How do I convert DATEX II XML to JSON in Rust?"
+a = "Read the XML with v3::read and write each publication with v3::json::write. Both use the same typed model, so JSON to XML works the same way with v3::write. National extension content is not translated between the encodings."
+
+[[extra.faq]]
+q = "How do I read a DATEX II file of several hundred megabytes?"
+a = "Use v3::stream with the record type you want, for example v3::stream::<Situation>(file). It delivers one record at a time; a 189 MB feed takes 6 MB of memory."
+
+[[extra.faq]]
+q = "Can I publish car parks and free parking spaces?"
+a = "Yes, as a ParkingTablePublication with the location, the number of spaces and the tariff, and a ParkingStatusPublication with the free spaces. examples/parking.rs writes both."
+
+[[extra.faq]]
+q = "Why does a consumer ignore my charging point status?"
+a = "Often because the status names an id or version that is not in the table publication; no schema detects that. v3::check_status(&table, &status) lists every such reference and every charging point without a status."
 
 [[extra.faq]]
 q = "Why is every field an Option, even required ones?"

@@ -69,7 +69,7 @@ fn json_container_reads_back() {
     let written = container(vec![situation()]);
     let text = json::to_string(&written).unwrap();
     assert!(text.starts_with(r#"{"messageContainer":{"#), "{text}");
-    let doc = json::read(text.as_bytes()).unwrap();
+    let doc = v3::read(text.as_bytes()).unwrap();
     assert!(doc.warnings.is_empty(), "{:#?}", doc.warnings);
     assert_eq!(doc.publications, written.payload);
     assert_eq!(doc.exchange_information, written.exchange_information);
@@ -141,8 +141,8 @@ fn sr002_missing_exchange_member_is_named_in_every_encoding() {
 #[test]
 fn sr002_mobilithek_refuses_a_publication_outside_the_profile() {
     let e = json::mobilithek::to_string(&container(vec![situation()])).unwrap_err();
-    assert_eq!(e.kind, ErrorKind::InvalidValue, "{e}");
-    assert!(e.to_string().contains("AFIR Energy Infrastructure"), "{e}");
+    assert_eq!(e.kind, ErrorKind::UnexpectedPublication, "{e}");
+    assert_eq!(e.found, "sit:SituationPublication");
 }
 
 /// write-roots edge case: a container may carry no publication.
@@ -151,7 +151,7 @@ fn empty_container_is_written_and_valid() {
     let xml = v3::to_string(&container(Vec::new())).unwrap();
     assert_container_valid(&xml);
     let text = json::to_string(&container(Vec::new())).unwrap();
-    assert!(json::read(text.as_bytes()).unwrap().publications.is_empty());
+    assert!(v3::read(text.as_bytes()).unwrap().publications.is_empty());
 }
 
 /// write-roots/SR-001: free text in the exchange information cannot add elements to the XML.
@@ -180,7 +180,7 @@ fn sr001_markup_in_exchange_text_reads_back_unchanged() {
     assert_container_valid(&xml);
     let doc = v3::read(xml.as_bytes()).unwrap();
     assert_eq!(doc.exchange_information, written.exchange_information);
-    let again = json::read(json::to_string(&written).unwrap().as_bytes()).unwrap();
+    let again = v3::read(json::to_string(&written).unwrap().as_bytes()).unwrap();
     assert_eq!(again.exchange_information, written.exchange_information);
 }
 

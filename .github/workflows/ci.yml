@@ -40,6 +40,19 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
 
+  # Known vulnerabilities, licences and sources of every dependency (deny.toml), the fuzz crate's
+  # included. It has its own lock file and is not a member of the workspace.
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - run: cargo deny --workspace --all-features check
+      - run: cargo deny --manifest-path fuzz/Cargo.toml --config deny.toml --all-features check
+
   msrv:
     runs-on: ubuntu-latest
     steps:

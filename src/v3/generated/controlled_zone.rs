@@ -2714,7 +2714,7 @@ impl Penalty {
         match &self.amount_due {
             Some(v) => {
                 w.key(237)?;
-                w.digits("amountDue", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+                w.decimal(v)?;
             }
             None => w.absent(237, w.missing("amountDue"))?,
         }
@@ -3705,6 +3705,30 @@ pub enum ActivationStatus {
     TrafficRegulationActivation(Box<TrafficRegulationActivation>),
 }
 
+impl From<ControlledZoneActivation> for ActivationStatus {
+    fn from(v: ControlledZoneActivation) -> Self {
+        Self::ControlledZoneActivation(Box::new(v))
+    }
+}
+
+impl From<NonPredefinedConditionActivation> for ActivationStatus {
+    fn from(v: NonPredefinedConditionActivation) -> Self {
+        Self::NonPredefinedConditionActivation(Box::new(v))
+    }
+}
+
+impl From<PredefinedConditionActivation> for ActivationStatus {
+    fn from(v: PredefinedConditionActivation) -> Self {
+        Self::PredefinedConditionActivation(Box::new(v))
+    }
+}
+
+impl From<TrafficRegulationActivation> for ActivationStatus {
+    fn from(v: TrafficRegulationActivation) -> Self {
+        Self::TrafficRegulationActivation(Box::new(v))
+    }
+}
+
 impl ActivationStatus {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -3721,6 +3745,16 @@ impl ActivationStatus {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::ControlledZoneActivation(_) => "cz:ControlledZoneActivation",
+            Self::NonPredefinedConditionActivation(_) => "cz:NonPredefinedConditionActivation",
+            Self::PredefinedConditionActivation(_) => "cz:PredefinedConditionActivation",
+            Self::TrafficRegulationActivation(_) => "cz:TrafficRegulationActivation",
+        }
     }
 
     /// XML attribute `id`, which every kind has.
@@ -3816,7 +3850,12 @@ impl ActivationStatus {
                 500 => if r.first(&mut seen)? { value = NonPredefinedConditionActivation::read_json(r)?.map(|v| Self::NonPredefinedConditionActivation(Box::new(v))); },
                 505 => if r.first(&mut seen)? { value = PredefinedConditionActivation::read_json(r)?.map(|v| Self::PredefinedConditionActivation(Box::new(v))); },
                 511 => if r.first(&mut seen)? { value = TrafficRegulationActivation::read_json(r)?.map(|v| Self::TrafficRegulationActivation(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[487, 500, 505, 511]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {

@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader};
 
-use datex2::v3::{self, Publication};
+use datex2::v3;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let path = std::env::args().nth(1);
@@ -17,45 +17,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some(path) => Box::new(BufReader::new(std::fs::File::open(path)?)),
         None => Box::new(BufReader::new(std::io::stdin())),
     };
-    let doc = if path.is_some_and(|p| p.ends_with(".json")) {
-        v3::json::read(input)?
-    } else {
-        v3::read(input)?
-    };
+    let doc = v3::read(input)?;
 
     println!(
-        "envelope: {:?}{}",
+        "{:?}, envelope: {:?}{}",
+        doc.encoding,
         doc.envelope,
         if doc.soap { " in SOAP" } else { "" }
     );
     for publication in &doc.publications {
-        let (kind, records) = match publication {
-            Publication::Situation(p) => ("SituationPublication", p.situation.len()),
-            Publication::MeasuredData(p) => ("MeasuredDataPublication", p.site_measurements.len()),
-            Publication::ElaboratedData(p) => {
-                ("ElaboratedDataPublication", p.physical_quantity.len())
-            }
-            Publication::MeasurementSiteTable(p) => (
-                "MeasurementSiteTablePublication",
-                p.measurement_site_table.len(),
-            ),
-            Publication::Vms(p) => ("VmsPublication", p.vms_controller_status.len()),
-            Publication::VmsTable(p) => ("VmsTablePublication", p.vms_controller_table.len()),
-            Publication::ParkingTable(p) => ("ParkingTablePublication", p.parking_table.len()),
-            Publication::ParkingStatus(p) => (
-                "ParkingStatusPublication",
-                p.parking_status_information.len(),
-            ),
-            Publication::EnergyInfrastructureTable(p) => (
-                "EnergyInfrastructureTablePublication",
-                p.energy_infrastructure_table.len(),
-            ),
-            _ => ("another publication", 0),
-        };
-        match publication.publication_time() {
-            Some(time) => println!("{kind}: {records} top-level records, published {time}"),
-            None => println!("{kind}: {records} top-level records, no publication time"),
-        }
+        let time = publication.publication_time().map(ToString::to_string);
+        println!(
+            "{}, published {}",
+            publication.type_name(),
+            time.as_deref().unwrap_or("at an unknown time")
+        );
     }
 
     let mut by_kind = BTreeMap::new();

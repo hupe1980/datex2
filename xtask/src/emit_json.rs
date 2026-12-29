@@ -671,7 +671,7 @@ impl JsonPlan {
     }
 
     /// Profile spellings of a member of a definition: (profile name, variant key when unwrapped).
-    fn aliases(&self, def: &str, member: &str) -> Vec<(String, Option<String>)> {
+    pub(super) fn aliases(&self, def: &str, member: &str) -> Vec<(String, Option<String>)> {
         self.profile
             .renames
             .iter()
@@ -790,7 +790,7 @@ impl Emitter<'_> {
                 plan.def(&def_label(&e.0, &e.1))
             ),
             Kind::Prim(p, _) => {
-                let checks = self.facet_checks(ty, *p, &f.xml, "v")?;
+                let checks = self.facet_checks(ty, *p, &f.xml, "v", true)?;
                 let write = match p {
                     Prim::Str => "w.string(v)?;",
                     Prim::DateTime => "w.date_time(v)?;",
@@ -798,7 +798,6 @@ impl Emitter<'_> {
                     Prim::Time => "w.time(v)?;",
                     Prim::Bytes => "w.base64(v)?;",
                     Prim::Bool => "w.boolean(*v)?;",
-                    Prim::F32 => "w.float32(*v)?;",
                     Prim::F64 => "w.float64(*v)?;",
                     Prim::Dec => "w.decimal(v)?;",
                     Prim::I32 | Prim::I64 | Prim::U64 => "w.integer(*v)?;",
@@ -1079,7 +1078,7 @@ impl Emitter<'_> {
                 .iter()
                 .map(|a| plan.name(&format!("{a}G")))
                 .collect();
-            writeln!(out, "        let mut header: [Option<String>; 4] = Default::default();\n        let mut seen = [false; 5];\n        let mut value = None;\n        while let Some(key) = r.next_key()? {{\n            match key {{").unwrap();
+            writeln!(out, "        let mut header: [Option<String>; 4] = Default::default();\n        let mut seen = [false; 5];\n        let mut value = None;\n        let mut other = None;\n        while let Some(key) = r.next_key()? {{\n            match r.unprefixed(super::PUBLICATION_MEMBERS).unwrap_or(key) {{").unwrap();
             writeln!(
                 out,
                 "                {} | {} => r.skip_silently()?,",
@@ -1099,10 +1098,10 @@ impl Emitter<'_> {
             }
             writeln!(
                 out,
-                "                _ => r.skip_unknown()?,\n            }}\n        }}"
+                "                _ => {{\n                    other.get_or_insert_with(|| crate::error::quote(r.key_text()));\n                    r.skip_unknown()?;\n                }}\n            }}\n        }}"
             )
             .unwrap();
-            writeln!(out, "        if !seen[4] {{\n            return Err(r.error(ErrorKind::UnknownPublication, \"a publication member such as \\\"aegiEnergyInfrastructureTablePublication\\\"\", \"none\"));\n        }}").unwrap();
+            writeln!(out, "        if !seen[4] {{\n            return Err(r.error(ErrorKind::UnknownPublication, \"a publication member such as \\\"aegiEnergyInfrastructureTablePublication\\\"\", other.unwrap_or_else(|| \"none\".to_owned())));\n        }}").unwrap();
             writeln!(out, "        let [extension_name, extension_version, profile_name, profile_version] = header;\n        if let Some(v) = &mut value {{\n            match v {{").unwrap();
             for n in &names {
                 writeln!(out, "                Self::{n}(v) => {{ v.extension_name = extension_name; v.extension_version = extension_version; v.profile_name = profile_name; v.profile_version = profile_version; }}").unwrap();
@@ -1119,16 +1118,27 @@ impl Emitter<'_> {
                 writeln!(out, "        // The concrete base may come without its wrapper.\n        if let Some(key) = pending {{\n            if !matches!(key, {}) {{\n                return {}::read_json_members(r, Some(key)).map(|v| Some(Self::{}(Box::new(v))));\n            }}\n        }}", ids.join(" | "), type_name(&key.1), names[0]).unwrap();
             }
             writeln!(out, "        let mut seen = false;\n        let mut value = None;\n        loop {{\n            let key = match pending.take() {{\n                Some(key) => key,\n                None => match r.next_key()? {{\n                    Some(key) => key,\n                    None => break,\n                }},\n            }};\n            match key {{").unwrap();
+            let ids: Vec<&str> = arms.iter().map(|(id, _)| id.as_str()).collect();
+            let joined = *key
+                == (
+                    "locationReferencing".to_owned(),
+                    "LocationReference".to_owned(),
+                );
             for (id, read) in &arms {
-                writeln!(
-                    out,
-                    "                {id} => if r.first(&mut seen)? {{ value = {read}; }},"
-                )
-                .unwrap();
+                if joined {
+                    writeln!(out, "                {id} => {{ let next = {read}; value = if seen {{ Self::join(value, next, r) }} else {{ next }}; seen = true; }},").unwrap();
+                } else {
+                    writeln!(
+                        out,
+                        "                {id} => if r.first(&mut seen)? {{ value = {read}; }},"
+                    )
+                    .unwrap();
+                }
             }
             writeln!(
                 out,
-                "                _ => r.skip_unknown()?,\n            }}\n        }}"
+                "                _ => {{\n                    pending = r.unprefixed(&[{}]);\n                    if pending.is_none() {{\n                        r.skip_unknown()?;\n                    }}\n                }}\n            }}\n        }}",
+                ids.join(", ")
             )
             .unwrap();
             writeln!(out, "        if !seen {{\n            r.warn(WarningKind::UnknownType, \"no known kind of {} in its wrapper\".to_owned());\n        }}\n        Ok(value)\n    }}\n", key.1).unwrap();

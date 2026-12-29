@@ -18,8 +18,8 @@ name: Release
 #
 # One-time setup: crates.io Trusted Publishing for this repository and workflow
 # (crates.io → datex2 → Settings → Trusted Publishing → GitHub:
-# hupe1980/datex2, release.yml, environment `release`), and a GitHub
-# environment named `release`.
+# hupe1980/datex2, release.yml, environment `crates-io`), and a GitHub
+# environment named `crates-io`.
 
 on:
   push:
@@ -106,6 +106,23 @@ jobs:
           fi
       - run: cargo publish --dry-run --locked -p datex2
 
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,cargo-cyclonedx
+      - run: cargo deny --workspace --all-features check
+      - run: cargo deny --manifest-path fuzz/Cargo.toml --config deny.toml --all-features check
+      # The bill of materials of the published crate, in CycloneDX. Written into the checkout, so
+      # it comes last.
+      - name: Bill of materials
+        run: |
+          cargo cyclonedx --manifest-path Cargo.toml --format json --override-filename datex2.cdx
+          test -s datex2.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: datex2.cdx.json
+          if-no-files-found: error
+
   publish:
     name: publish to crates.io
     if: github.event_name == 'push'
@@ -140,8 +157,13 @@ jobs:
             printing { print }
           ' CHANGELOG.md > notes.md
           test -s notes.md
+      - uses: actions/download-artifact@v4
+        with:
+          name: sbom
       - uses: softprops/action-gh-release@v2
         with:
+          files: datex2.cdx.json
+          fail_on_unmatched_files: true
           name: datex2 ${{ needs.verify.outputs.version }}
           body_path: notes.md
           prerelease: ${{ contains(github.ref_name, '-') }}

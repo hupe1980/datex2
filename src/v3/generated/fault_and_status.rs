@@ -4872,6 +4872,18 @@ pub enum AnyDevice {
     Component(Box<Component>),
 }
 
+impl From<Device> for AnyDevice {
+    fn from(v: Device) -> Self {
+        Self::Device(Box::new(v))
+    }
+}
+
+impl From<Component> for AnyDevice {
+    fn from(v: Component) -> Self {
+        Self::Component(Box::new(v))
+    }
+}
+
 impl AnyDevice {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -4887,6 +4899,14 @@ impl AnyDevice {
                 Self::Device(Box::new(Device::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::Device(_) => "fst:Device",
+            Self::Component(_) => "fst:Component",
+        }
     }
 
     /// XML attribute `id`, which every kind has.
@@ -5060,7 +5080,12 @@ impl AnyDevice {
             match key {
                 875 => if r.first(&mut seen)? { value = Device::read_json(r)?.map(|v| Self::Device(Box::new(v))); },
                 873 => if r.first(&mut seen)? { value = Component::read_json(r)?.map(|v| Self::Component(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[875, 873]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -5106,6 +5131,24 @@ pub enum DeviceReference {
     VmsUnitReference(Box<VmsUnitReference>),
 }
 
+impl From<GeneralDeviceReference> for DeviceReference {
+    fn from(v: GeneralDeviceReference) -> Self {
+        Self::GeneralDeviceReference(Box::new(v))
+    }
+}
+
+impl From<MeasurementSiteReference> for DeviceReference {
+    fn from(v: MeasurementSiteReference) -> Self {
+        Self::MeasurementSiteReference(Box::new(v))
+    }
+}
+
+impl From<VmsUnitReference> for DeviceReference {
+    fn from(v: VmsUnitReference) -> Self {
+        Self::VmsUnitReference(Box::new(v))
+    }
+}
+
 impl DeviceReference {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -5121,6 +5164,15 @@ impl DeviceReference {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::GeneralDeviceReference(_) => "fst:GeneralDeviceReference",
+            Self::MeasurementSiteReference(_) => "fst:MeasurementSiteReference",
+            Self::VmsUnitReference(_) => "fst:VmsUnitReference",
+        }
     }
 
     /// XML element `com:externalPublicationIdentifier`, which every kind has.
@@ -5190,7 +5242,12 @@ impl DeviceReference {
                 888 => if r.first(&mut seen)? { value = GeneralDeviceReference::read_json(r)?.map(|v| Self::GeneralDeviceReference(Box::new(v))); },
                 892 => if r.first(&mut seen)? { value = MeasurementSiteReference::read_json(r)?.map(|v| Self::MeasurementSiteReference(Box::new(v))); },
                 902 => if r.first(&mut seen)? { value = VmsUnitReference::read_json(r)?.map(|v| Self::VmsUnitReference(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[888, 892, 902]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -5246,6 +5303,24 @@ pub enum DeviceTableReference {
     VmsUnitTableReference(Box<VmsUnitTableReference>),
 }
 
+impl From<GeneralDeviceTableReference> for DeviceTableReference {
+    fn from(v: GeneralDeviceTableReference) -> Self {
+        Self::GeneralDeviceTableReference(Box::new(v))
+    }
+}
+
+impl From<MeasurementSiteTableReference> for DeviceTableReference {
+    fn from(v: MeasurementSiteTableReference) -> Self {
+        Self::MeasurementSiteTableReference(Box::new(v))
+    }
+}
+
+impl From<VmsUnitTableReference> for DeviceTableReference {
+    fn from(v: VmsUnitTableReference) -> Self {
+        Self::VmsUnitTableReference(Box::new(v))
+    }
+}
+
 impl DeviceTableReference {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -5261,6 +5336,15 @@ impl DeviceTableReference {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::GeneralDeviceTableReference(_) => "fst:GeneralDeviceTableReference",
+            Self::MeasurementSiteTableReference(_) => "fst:MeasurementSiteTableReference",
+            Self::VmsUnitTableReference(_) => "fst:VmsUnitTableReference",
+        }
     }
 
     /// XML element `com:externalPublicationIdentifier`, which every kind has.
@@ -5330,7 +5414,12 @@ impl DeviceTableReference {
                 890 => if r.first(&mut seen)? { value = GeneralDeviceTableReference::read_json(r)?.map(|v| Self::GeneralDeviceTableReference(Box::new(v))); },
                 894 => if r.first(&mut seen)? { value = MeasurementSiteTableReference::read_json(r)?.map(|v| Self::MeasurementSiteTableReference(Box::new(v))); },
                 904 => if r.first(&mut seen)? { value = VmsUnitTableReference::read_json(r)?.map(|v| Self::VmsUnitTableReference(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[890, 894, 904]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {

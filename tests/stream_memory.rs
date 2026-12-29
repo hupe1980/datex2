@@ -37,8 +37,18 @@ const HEAD: &str = r#"<d2:payload xmlns:d2="http://datex2.eu/schema/3/d2Payload"
 const RECORD: &str = r#"<sit:situation id="S"><sit:situationVersionTime>2026-11-19T11:58:00Z</sit:situationVersionTime><sit:unknownHere>text that is passed over</sit:unknownHere><sit:situationRecord xsi:type="sit:Accident" id="R" version="1"><sit:situationRecordCreationTime>2026-11-19T11:40:00Z</sit:situationRecordCreationTime><sit:accidentType>collision</sit:accidentType></sit:situationRecord></sit:situation><sit:betweenRecords>also passed over</sit:betweenRecords>"#;
 const TAIL: &str = "</d2:payload>";
 
+const JSON_HEAD: &str = r#"{"payload":{"sitSituationPublication":{"lang":"en","publicationTime":"2026-11-19T12:00:00Z","situation":["#;
+const JSON_RECORD: &str = r#"{"idG":"S","situationVersionTime":"2026-11-19T11:58:00Z","unknownHere":{"text":["that is","passed over"]},"situationRecord":[{"sitAccident":{"idG":"R","versionG":"1","situationRecordCreationTime":"2026-11-19T11:40:00Z","accidentType":[{"value":"collision"}]}}]}"#;
+const JSON_TAIL: &str = r#"],"alsoUnknown":[1,2,3]}}}"#;
+
+/// The pieces of a document: start, one record, what stands between two records, end.
+type Pieces = [&'static str; 4];
+const XML: Pieces = [HEAD, RECORD, "", TAIL];
+const JSON: Pieces = [JSON_HEAD, JSON_RECORD, ",", JSON_TAIL];
+
 /// Produces a publication with `records` situations without ever holding it.
 struct Generated {
+    pieces: Pieces,
     records: usize,
     sent: usize,
     current: &'static [u8],
@@ -46,12 +56,15 @@ struct Generated {
 
 impl Read for Generated {
     fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
-        if self.current.is_empty() {
+        while self.current.is_empty() {
+            let [head, record, between, tail] = self.pieces;
+            let last = 2 * self.records;
             self.current = match self.sent {
-                0 => HEAD.as_bytes(),
-                n if n <= self.records => RECORD.as_bytes(),
-                n if n == self.records + 1 => TAIL.as_bytes(),
-                _ => return Ok(0),
+                0 => head.as_bytes(),
+                n if n == last => tail.as_bytes(),
+                n if n > last => return Ok(0),
+                n if n % 2 == 1 => record.as_bytes(),
+                _ => between.as_bytes(),
             };
             self.sent += 1;
         }
@@ -64,10 +77,11 @@ impl Read for Generated {
 
 /// Streams `records` situations, taking the warnings after each, and returns the peak of live heap
 /// bytes above the level before the stream existed.
-fn peak_while_streaming(records: usize) -> usize {
+fn peak_while_streaming(pieces: Pieces, records: usize) -> usize {
     let before = LIVE.load(Ordering::Relaxed);
     PEAK.store(before, Ordering::Relaxed);
     let source = BufReader::new(Generated {
+        pieces,
         records,
         sent: 0,
         current: b"",
@@ -89,12 +103,14 @@ fn peak_while_streaming(records: usize) -> usize {
 
 #[test]
 fn stream_sr001_peak_memory_does_not_depend_on_the_number_of_records() {
-    let small = peak_while_streaming(200);
-    let large = peak_while_streaming(20_000);
-    // About 9 MB of XML in the large run; a whole read would hold several megabytes.
-    assert!(
-        large <= small + 64 * 1024,
-        "200 records: {small} bytes, 20,000 records: {large} bytes"
-    );
-    assert!(large < 1 << 20, "{large} bytes");
+    for (name, pieces) in [("XML", XML), ("JSON", JSON)] {
+        let small = peak_while_streaming(pieces, 200);
+        let large = peak_while_streaming(pieces, 20_000);
+        // Several megabytes of input in the large run.
+        assert!(
+            large <= small + 64 * 1024,
+            "{name}: 200 records: {small} bytes, 20,000 records: {large} bytes"
+        );
+        assert!(large < 1 << 20, "{name}: {large} bytes");
+    }
 }

@@ -1,6 +1,6 @@
 +++
 title = "Getting started"
-description = "Install the datex2 crate and read a DATEX II v3 traffic feed into typed Rust data in five lines: situations, warnings, streaming large files and writing a document."
+description = "Install the datex2 crate and read a DATEX II v3 traffic feed, XML or JSON, into typed Rust data in a few lines."
 weight = 10
 
 [extra]
@@ -18,7 +18,7 @@ flags to choose.
 
 ## Read a file
 
-Any DATEX II v3 XML document works: a national incident feed, a measurement file, a
+Any DATEX II v3 document works, XML or JSON: a national incident feed, a measurement file, a
 charging-point table. This reads one and prints its situations.
 
 ```rust,no_run
@@ -39,8 +39,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-You did not state a version, a namespace or an envelope. The reader finds out. A byte slice
-works as well as a file: `v3::read(&bytes[..])`.
+The reader detects the encoding, the namespaces and the envelope. A byte slice works as well as a
+file: `v3::read(&bytes[..])`.
 
 If you have no file at hand, the Dutch road authority publishes open feeds at
 [opendata.ndw.nu](https://opendata.ndw.nu/); `actueel_beeld.xml.gz` holds current situations.
@@ -76,8 +76,8 @@ a value. [Tolerance and warnings](@/docs/tolerance.md) explains the rule.
 
 ## See what a file contains
 
-The repository has an example that prints the envelope, the publications with their record
-counts, and the warnings grouped by kind:
+The repository has an example that prints the encoding, the envelope, the publications, and the
+warnings grouped by kind:
 
 ```sh
 cargo run --release --example inspect -- incidents.xml
@@ -87,5 +87,6 @@ gzip -dc incidents.xml.gz | cargo run --release --example inspect
 ## Next
 
 - A feed of hundreds of megabytes: [Streaming](@/docs/streaming.md).
-- Publishing your own data: [Writing](@/docs/writing.md).
+- Publishing your own data: [Writing](@/docs/writing.md), [charging points](@/docs/json.md) or
+  [a car park](@/docs/parking.md).
 - New to the standard: [DATEX II in ten minutes](@/docs/datex2.md).

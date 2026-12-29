@@ -1,9 +1,10 @@
 //! DATEX II v3 in JSON.
 //!
-//! The same typed model as XML, in the JSON encoding DATEX II 3.7 defines. Reading takes either
-//! spelling in use: the official 3.7 mapping and the German AFIR Recharging profile that the
-//! Mobilithek requires. Writing produces one of them: [`write()`] the official mapping,
-//! [`mobilithek::write`] the profile.
+//! The same typed model as XML, in the JSON encoding DATEX II 3.7 defines. **Reading** needs nothing
+//! from this module: [`v3::read`](super::read) and [`v3::stream`](super::stream()) take JSON as they
+//! take XML, in either spelling in use, the official 3.7 mapping and the German AFIR Recharging
+//! profile that the Mobilithek requires. **Writing** produces one of them: [`write()`] the official
+//! mapping, [`mobilithek::write`] the profile.
 //!
 //! ```
 //! use datex2::v3::{self, json};
@@ -13,117 +14,22 @@
 //! let text = json::to_string(&doc.publications[0])?;
 //! assert!(text.starts_with(r#"{"payload":{"modelBaseVersionG":"3","sitSituationPublication":"#));
 //!
-//! let again = json::read(text.as_bytes())?;
+//! let again = v3::read(text.as_bytes())?;
 //! assert_eq!(again.publications, doc.publications);
 //! # Ok::<(), datex2::Error>(())
 //! ```
 //!
 //! Numbers keep their value exactly: a [`Decimal`](crate::Decimal) is written with its own
-//! digits, an `f32` as the shortest text that reads back to the same value. No global JSON setting
+//! digits, an `f64` as the shortest text that reads back to the same value. No global JSON setting
 //! is involved, and the crate does not depend on a JSON library.
 
-use std::io::{BufRead, Write};
+use std::io::Write;
 
-use super::exchange_information::ExchangeInformation;
+use super::Root;
 use super::generated::{JSON, JSON_DEFS};
 use super::message_container::MessageContainer;
-use super::{Document, Envelope, Publication, Root};
-use crate::error::{Error, ErrorKind, WarningKind, quote};
-use crate::json::{JsonReader, JsonWriter, Profile};
-use crate::xml::Limits;
-
-/// Reads a DATEX II v3 JSON document.
-///
-/// The root is `{"payload": …}` (one publication, or an array of them) or
-/// `{"messageContainer": …}` (publications with exchange information). Both the official 3.7
-/// spelling and the Mobilithek profile's spelling are read, without a setting.
-///
-/// # Errors
-///
-/// When the input is not well-formed JSON, is not DATEX II v3, names no known publication, or
-/// exceeds a [`Limits`] value. Deviations the reader tolerates are listed in
-/// [`Document::warnings`].
-pub fn read(input: impl BufRead) -> Result<Document, Error> {
-    read_with(input, &Limits::default())
-}
-
-/// Reads a DATEX II v3 JSON document with the given [`Limits`].
-///
-/// # Errors
-///
-/// As for [`read`].
-pub fn read_with<'a>(input: impl BufRead + 'a, limits: &Limits) -> Result<Document, Error> {
-    let mut r = JsonReader::new(Box::new(input), &JSON, limits);
-    if !r.begin_object()? {
-        return Err(r.error(ErrorKind::NotDatex2, "a JSON object", "another value"));
-    }
-    let mut doc = Document {
-        publications: Vec::new(),
-        envelope: Envelope::Payload,
-        soap: false,
-        warnings: Vec::new(),
-        suppressed_warnings: 0,
-        exchange_information: None,
-    };
-    let mut found = false;
-    while let Some(key) = r.next_key()? {
-        match r.key_text() {
-            "payload" if !found => {
-                found = true;
-                let mut list = r.list_quietly()?;
-                while r.item(&mut list)? {
-                    doc.publications.extend(Publication::read_json(&mut r)?);
-                }
-            }
-            "messageContainer" if !found => {
-                found = true;
-                doc.envelope = Envelope::MessageContainer;
-                if let Some(container) = MessageContainer::read_json(&mut r)? {
-                    doc.publications = container.payload;
-                    doc.exchange_information = container.exchange_information;
-                }
-            }
-            // The profile allows exchange information beside the container, or on its own. Feeds
-            // send a copy of the container's; only a different one is worth a warning.
-            "exchangeInformation" => {
-                doc.envelope = Envelope::MessageContainer;
-                let info = ExchangeInformation::read_json(&mut r)?.map(Box::new);
-                match &doc.exchange_information {
-                    None => doc.exchange_information = info,
-                    Some(kept) if info.is_none() || info.as_ref() == Some(kept) => {}
-                    Some(_) => r.warn(
-                        WarningKind::Repeated,
-                        "\"exchangeInformation\" beside the container's, with other content; the first is kept".to_owned(),
-                    ),
-                }
-                found = true;
-            }
-            _ if found => {
-                let _ = key;
-                r.skip_unknown()?;
-            }
-            other => {
-                let other = quote(other);
-                return Err(r.error(
-                    ErrorKind::NotDatex2,
-                    "a DATEX II v3 JSON document: {\"payload\": …} or {\"messageContainer\": …}",
-                    format!("member {other}"),
-                ));
-            }
-        }
-    }
-    if !found {
-        return Err(r.error(
-            ErrorKind::NotDatex2,
-            "a member \"payload\" or \"messageContainer\"",
-            "none",
-        ));
-    }
-    r.end()?;
-    doc.warnings = r.take_warnings();
-    doc.suppressed_warnings = r.suppressed();
-    Ok(doc)
-}
+use crate::error::Error;
+use crate::json::{JsonWriter, Profile};
 
 fn write_root(
     sink: &mut dyn Write,
@@ -142,7 +48,8 @@ fn write_root(
             container.write_json(&mut w, None)?;
         }
     }
-    w.document_end()
+    w.document_end()?;
+    w.finish()
 }
 
 fn root_to_string(root: Root<'_>, profile: Option<&'static Profile>) -> Result<String, Error> {
@@ -155,8 +62,8 @@ fn root_to_string(root: Root<'_>, profile: Option<&'static Profile>) -> Result<S
 /// the official DATEX II 3.7 JSON encoding.
 ///
 /// When the write succeeds, the official 3.7 JSON schemas accept each publication. The rules are
-/// those of the XML writer, plus two that only JSON has: a language code is two lowercase letters,
-/// and a date and time carries a time zone. For the exchange part of a container, which has no
+/// those of the XML writer with three differences: a language code is two lowercase letters, a
+/// date and time carries a time zone, and a price may have more than two decimals. For the exchange part of a container, which has no
 /// JSON schema, the writer applies the XML schema's rules.
 ///
 /// # Errors
@@ -223,11 +130,12 @@ pub fn to_string<'a>(root: impl Into<Root<'a>>) -> Result<String, Error> {
 ///
 /// # Rules the profile's schemas do not show
 ///
-/// The writer applies these value rules of the model although the profile's JSON schemas omit them:
-///
-/// - **`AmountOfMoney`** (every price, fee and cap): at most 8 digits, 2 after the point. `0.590`
-///   is written as `0.590`; `0.589` is refused, never rounded.
+/// - **Which delivery goes how**: a status publication needs its container, snapshots included, and
+///   a table goes without one. The writer refuses anything else before it writes a byte.
 /// - **Time zones**: an offset such as `+01:00`, not `Europe/Berlin`.
+///
+/// Prices are written with exactly the digits they hold, never rounded. The limit of two decimals
+/// in the XML schema's `AmountOfMoney` is not part of the JSON schemas, so it does not apply here.
 ///
 /// One member exists only in the profile and cannot be held by the 3.7 model:
 /// `refillPointByReference` on a station. It is read as an unknown member, with a warning.
@@ -241,7 +149,7 @@ pub mod mobilithek {
     };
     use super::super::generated::MOBILITHEK;
     use super::{MessageContainer, Root};
-    use crate::{DateTime, Error};
+    use crate::{DateTime, Error, ErrorKind};
 
     /// The profile name the writer puts on a publication that sets none.
     pub const PROFILE_NAME: &str = "AFIR Energy Infrastructure";
@@ -259,7 +167,9 @@ pub mod mobilithek {
     /// publication type outside the profile), breaks a rule of the schema, or the sink fails. The
     /// error names the member and the rule.
     pub fn write<'a>(mut sink: impl Write, root: impl Into<Root<'a>>) -> Result<(), Error> {
-        super::write_root(&mut sink, root.into(), Some(&MOBILITHEK))
+        let root = root.into();
+        check_delivery(root)?;
+        super::write_root(&mut sink, root, Some(&MOBILITHEK))
     }
 
     /// Writes a table publication or a status container for the Mobilithek in memory. See
@@ -269,7 +179,40 @@ pub mod mobilithek {
     ///
     /// As for [`write()`].
     pub fn to_string<'a>(root: impl Into<Root<'a>>) -> Result<String, Error> {
-        super::root_to_string(root.into(), Some(&MOBILITHEK))
+        let root = root.into();
+        check_delivery(root)?;
+        super::root_to_string(root, Some(&MOBILITHEK))
+    }
+
+    /// Static data goes as a bare table, dynamic data in a container, snapshots included. The
+    /// profile's schemas do not say so; its maintainers do.
+    fn check_delivery(root: Root<'_>) -> Result<(), Error> {
+        let is_status =
+            |p: &Publication| matches!(p, Publication::AfirEnergyInfrastructureStatus(_));
+        let (path, expected, publication) = match root {
+            Root::Publication(p) if is_status(p) => (
+                "payload",
+                "a status publication in a message container (see mobilithek::snapshot and \
+                 mobilithek::delta)",
+                p,
+            ),
+            Root::Container(c) => match c.payload.iter().find(|p| !is_status(p)) {
+                Some(p) => (
+                    "messageContainer/payload",
+                    "a status publication; a table is delivered without a container",
+                    p,
+                ),
+                None => return Ok(()),
+            },
+            Root::Publication(_) => return Ok(()),
+        };
+        Err(Error {
+            kind: ErrorKind::UnexpectedPublication,
+            path: path.to_owned(),
+            offset: 0,
+            expected: expected.to_owned(),
+            found: publication.type_name().to_owned(),
+        })
     }
 
     /// Wraps a status publication as a **complete snapshot** (`snapshotPush`) generated at

@@ -1,7 +1,11 @@
 //! The trait that marks a type as streamable.
 
 use crate::Error;
+use crate::json::JsonReader;
 use crate::xml::Xml;
+
+/// Marks a member of a JSON route that holds a list.
+pub(crate) const MANY: u32 = 1 << 16;
 
 /// What the stream needs to know about a record type. Implemented by generated code only.
 pub trait Sealed: Sized {
@@ -9,6 +13,11 @@ pub trait Sealed: Sized {
     const NAME: &'static str;
     /// Publication type key and the chain of element keys from that publication to this type.
     const ROUTES: &'static [(u32, &'static [u32])];
+    /// The same routes in JSON: the publication's member id and the chain of member ids, with
+    /// [`MANY`] set where the schema has a list.
+    const JSON_ROUTES: &'static [(u32, &'static [u32])];
+    /// Reads the value at the reader's position.
+    fn read_json_record(json: &mut JsonReader<'_>) -> Result<Option<Self>, Error>;
     /// Reads the open element. `kind` is the publication type when the record is the payload itself.
     fn read_record(xml: &mut Xml<'_>, kind: Option<u32>) -> Result<Option<Self>, Error>;
 }

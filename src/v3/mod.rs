@@ -1,21 +1,27 @@
 //! DATEX II version 3.
 //!
-//! [`read`] takes any DATEX II v3 XML document and returns a [`Document`]. The types are generated
-//! from the official 3.7 schemas, one module per namespace; they read documents of every 3.x
-//! release, because a document does not say which minor release it follows and stable namespaces
-//! only grow. [`json`] reads and writes the same types as JSON.
+//! [`read`] takes any DATEX II v3 document, XML or JSON, and returns a [`Document`]; [`stream()`]
+//! delivers its records one at a time. [`write()`] produces XML, [`json`] produces JSON. The types are
+//! generated from the official 3.7 schemas, one module per namespace; they read documents of every
+//! 3.x release, because a document does not say which minor release it follows and stable
+//! namespaces only grow.
 
 use std::io::BufRead;
 
-use crate::error::{Error, ErrorKind, Warning};
+use crate::error::{Error, Warning};
 use crate::xml::Limits;
 
 #[rustfmt::skip]
 mod generated;
+mod check;
+mod construct;
 pub mod json;
 mod record;
 mod stream;
+mod walk_json;
+mod walk_xml;
 
+pub use check::{Mismatch, MismatchKind, ObjectKind, check_status};
 pub use generated::*;
 pub use record::Record;
 pub use stream::Stream;
@@ -76,6 +82,16 @@ const CONTAINER_NAMESPACES: &str = concat!(
     " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"",
 );
 
+/// How a document is written down.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum Encoding {
+    /// XML.
+    Xml,
+    /// JSON, in the official 3.7 spelling or the Mobilithek profile's.
+    Json,
+}
+
 /// The outermost DATEX II element of a document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
@@ -94,6 +110,8 @@ pub enum Envelope {
 pub struct Document {
     /// The publications found, in document order. A `messageContainer` may hold none or several.
     pub publications: Vec<Publication>,
+    /// Whether the document was XML or JSON.
+    pub encoding: Encoding,
     /// The shape of the document.
     pub envelope: Envelope,
     /// Whether the document was wrapped in a SOAP envelope.
@@ -107,10 +125,10 @@ pub struct Document {
     pub exchange_information: Option<Box<exchange_information::ExchangeInformation>>,
 }
 
-/// Reads a DATEX II v3 XML document.
+/// Reads a DATEX II v3 document, XML or JSON.
 ///
 /// `input` is anything buffered: a byte slice, or a file in a [`BufReader`](std::io::BufReader).
-/// No version, namespace or envelope has to be stated.
+/// No encoding, version, namespace or envelope has to be stated.
 ///
 /// ```no_run
 /// let file = std::io::BufReader::new(std::fs::File::open("incidents.xml")?);
@@ -121,14 +139,14 @@ pub struct Document {
 ///
 /// # Errors
 ///
-/// Fails when the input is not well-formed XML, is not DATEX II v3, lacks required content,
-/// holds a value that cannot be read, or exceeds a default [`Limits`] value. Deviations the reader
-/// tolerates are not errors; they are listed in [`Document::warnings`].
+/// Fails when the input is not one well-formed document, is not DATEX II v3, names no known
+/// publication type, or exceeds a default [`Limits`] value. Everything else the reader tolerates,
+/// absent required content and unreadable values included; it is listed in [`Document::warnings`].
 pub fn read(input: impl BufRead) -> Result<Document, Error> {
     read_with(input, &Limits::default())
 }
 
-/// Reads a DATEX II v3 XML document with the given [`Limits`].
+/// Reads a DATEX II v3 document with the given [`Limits`].
 ///
 /// ```
 /// let mut limits = datex2::Limits::default();
@@ -144,26 +162,18 @@ pub fn read_with(input: impl BufRead, limits: &Limits) -> Result<Document, Error
     // A whole read is a stream of publications, collected.
     let mut stream = Stream::<Publication>::new(input, limits)?;
     let publications = stream.by_ref().collect::<Result<Vec<_>, _>>()?;
-    if stream.soap && stream.payloads == 0 {
-        return Err(Error {
-            kind: ErrorKind::NotDatex2,
-            path: String::new(),
-            offset: 0,
-            expected: "a DATEX II v3 payload or messageContainer in the SOAP body".to_owned(),
-            found: "none".to_owned(),
-        });
-    }
     Ok(Document {
         publications,
-        envelope: stream.envelope,
-        soap: stream.soap,
+        encoding: stream.encoding(),
+        envelope: stream.envelope(),
+        soap: stream.soap(),
         warnings: stream.take_warnings(),
         suppressed_warnings: stream.suppressed_warnings(),
         exchange_information: stream.take_exchange_information(),
     })
 }
 
-/// Reads the records of a DATEX II v3 XML document one at a time.
+/// Reads the records of a DATEX II v3 document, XML or JSON, one at a time.
 ///
 /// Name the record type you want; the [`Stream`] delivers every object of that type the
 /// publication holds, in document order, and keeps only one in memory. Any type that implements
@@ -246,16 +256,21 @@ pub fn stream_with<'a, T: Record>(
 /// The writer is strict. It fails, naming the element and the rule, when content the schema
 /// requires is absent, when a list has too few or too many entries, when a value breaks a length,
 /// range, digit or pattern rule, when a text holds a character XML cannot carry, when extension
-/// content is not well-formed, or when the sink fails. Bytes already written stay in the sink.
+/// content is not well-formed, or when the sink fails.
+///
+/// The output is written in large blocks and flushed at the end, so a `File` needs no
+/// `BufWriter`. When the write fails, blocks already written stay in the sink: to replace a file
+/// only by a complete one, use [`to_string`] or write to a temporary file.
 pub fn write<'a>(mut sink: impl std::io::Write, root: impl Into<Root<'a>>) -> Result<(), Error> {
     let mut out = crate::out::Out::new(&mut sink);
     out.declaration()?;
     match root.into() {
-        Root::Publication(publication) => publication.write(&mut out, "d2:payload"),
+        Root::Publication(publication) => publication.write(&mut out, "d2:payload")?,
         Root::Container(container) => {
-            container.write(&mut out, "con:messageContainer", "", CONTAINER_NAMESPACES)
+            container.write(&mut out, "con:messageContainer", "", CONTAINER_NAMESPACES)?
         }
     }
+    out.finish()
 }
 
 /// Writes a publication or a message container as a DATEX II v3 XML document in memory. See

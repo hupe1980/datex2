@@ -24,11 +24,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .first()
         .ok_or("usage: rewrite [--json | --mobilithek] <file>")?;
     let input = BufReader::new(std::fs::File::open(path)?);
-    let doc = if path.ends_with(".json") {
-        json::read(input)?
-    } else {
-        v3::read(input)?
-    };
+    let doc = v3::read(input)?;
     let mut out = BufWriter::new(std::io::stdout().lock());
     for publication in &doc.publications {
         match format.as_str() {

@@ -1,14 +1,14 @@
 +++
 title = "Untrusted input"
-description = "How the datex2 reader stays safe on DATEX II feeds you do not control: limits on depth, attributes and token length, no DTDs or entities, log-safe messages, fuzzing, no unsafe code."
+description = "How datex2 stays safe on DATEX II feeds you do not control: limits, no DTDs or entities, messages safe to log, fuzzing and no unsafe code."
 weight = 90
 
 [extra]
 seo_title = "Parsing untrusted DATEX II input safely"
 +++
 
-A traffic feed is input from the network, published by someone else, and often large. The
-reader treats it as untrusted.
+The reader treats every document as untrusted: feeds come from the network, are published by
+someone else, and are often large.
 
 ## Limits
 
@@ -18,7 +18,7 @@ Applied while reading, with defaults far above anything seen in real feeds:
 |---|---|---|
 | `max_depth` | 100 | Element nesting |
 | `max_attributes` | 256 | Attributes on one element, namespace declarations included. Namespace declarations in scope may number four times this |
-| `max_text_len` | 8 MiB | A single text value, attribute value or extension content. A single tag or run of text in the input may be 64 KiB longer |
+| `max_text_len` | 8 MiB | A single text value, attribute value or extension content, and what is looked through to find the type of an untyped payload. A single tag or run of text in the input may be 64 KiB longer |
 | `max_warnings` | 1,000 | Warnings kept; further ones are counted |
 
 Exceeding a limit is an error that names the limit and its value. To raise one, use
@@ -41,6 +41,8 @@ that never ends is refused after 8 MiB, not after it has filled memory.
   is read. That rules out entity expansion attacks and external entities.
 - **Custom entities.** Only the five predefined entities and character references are decoded.
 - **Encodings other than UTF-8.**
+- **Anything after the document.** A second root element or JSON object is an error, not ignored: two
+  readers of the same bytes should not see different data.
 
 ## Names are matched exactly
 
@@ -59,7 +61,8 @@ forge or flood a log line.
 
 ## Memory
 
-- A whole read holds about 1.7 times the XML size.
+- A whole read holds about 1.7 times the size of an XML document and 2.4 times the size of a JSON
+  one.
 - A [stream](@/docs/streaming.md) holds one record, the parser's buffer and the capped warning
   list, whatever the size of the document.
 
@@ -72,9 +75,10 @@ copying it; see [Writing](@/docs/writing.md).
 ## How this is checked
 
 - Every limit and refusal has a test at its boundary.
-- Three fuzz targets (read, stream, read-then-write) assert that nothing crashes, hangs, grows
-  without bound, or returns unsafe text. The fuzzer found two places where input reached a
-  message unescaped; both are fixed and have regression tests.
+- Four fuzz targets (read, stream, read-then-write, JSON) assert that nothing crashes, hangs, grows
+  without bound, or returns unsafe text.
+- Dependencies are checked for known vulnerabilities, licences and sources in CI; each release
+  carries a bill of materials.
 - The crate forbids `unsafe` code. It opens no files and no sockets.
 
 ## The threat model

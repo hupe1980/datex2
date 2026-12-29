@@ -5164,7 +5164,7 @@ impl MinimumDistanceRestriction {
             loop {
                 match key {
                     0x150652 => { let v = r.raw()?; r.set(&mut e0, v.map(Box::new), 1618); }
-                    0x150c8c => { let v = r.value::<f32>()?; r.set(&mut e1, v, 3212); }
+                    0x150c8c => { let v = r.value::<f64>()?; r.set(&mut e1, v, 3212); }
                     0x15051a => { let v = r.raw()?; r.set(&mut e2, v.map(Box::new), 1306); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -5225,7 +5225,7 @@ impl MinimumDistanceRestriction {
             };
             match key {
                 2481 => if r.first(&mut seen[0])? { f0 = r.raw_object()?.map(Box::new); },
-                2545 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                2545 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 2427 => if r.first(&mut seen[2])? { f2 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -5250,7 +5250,7 @@ impl MinimumDistanceRestriction {
         match &self.value {
             Some(v) => {
                 w.key(2545)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(2545, w.missing("value"))?,
         }
@@ -6014,7 +6014,7 @@ impl PermitSubjectToFee {
         }
         if let Some(v) = &self.amount_due {
             w.key(237)?;
-            w.digits("amountDue", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.maximum_access_duration {
             w.key(1273)?;
@@ -7801,7 +7801,7 @@ impl SteepHill {
                 match key {
                     0x150652 => { let v = r.raw()?; r.set(&mut e0, v.map(Box::new), 1618); }
                     0x15067f => { let v = r.raw()?; r.set(&mut e1, v.map(Box::new), 1663); }
-                    0x150b41 => { let v = r.value::<f32>()?; r.set(&mut e2, v, 2881); }
+                    0x150b41 => { let v = r.value::<f64>()?; r.set(&mut e2, v, 2881); }
                     0x150bd9 => { let v = r.enumeration::<SteepHillDirectionTypeEnum>()?; r.set(&mut e3, v, 3033); }
                     0x1505fc => { let v = r.raw()?; r.set(&mut e4, v.map(Box::new), 1532); }
                     _ => match r.fallback(key, Self::FIELDS) {
@@ -7874,7 +7874,7 @@ impl SteepHill {
             match key {
                 2481 => if r.first(&mut seen[0])? { f0 = r.raw_object()?.map(Box::new); },
                 2486 => if r.first(&mut seen[1])? { f1 = r.raw_object()?.map(Box::new); },
-                1967 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
+                1967 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
                 2198 => if r.first(&mut seen[3])? { f3 = r.enumeration::<SteepHillDirectionTypeEnum>()?; },
                 2460 => if r.first(&mut seen[4])? { f4 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -7907,7 +7907,7 @@ impl SteepHill {
         match &self.road_gradient_value {
             Some(v) => {
                 w.key(1967)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(1967, w.missing("roadGradientValue"))?,
         }
@@ -11066,6 +11066,114 @@ pub enum Condition {
     WeatherCondition(Box<WeatherCondition>),
 }
 
+impl From<cz::NonCodableCondition> for Condition {
+    fn from(v: cz::NonCodableCondition) -> Self {
+        Self::NonCodableCondition(Box::new(v))
+    }
+}
+
+impl From<cz::PeriodCondition> for Condition {
+    fn from(v: cz::PeriodCondition) -> Self {
+        Self::PeriodCondition(Box::new(v))
+    }
+}
+
+impl From<cz::RetrofittingCondition> for Condition {
+    fn from(v: cz::RetrofittingCondition) -> Self {
+        Self::RetrofittingCondition(Box::new(v))
+    }
+}
+
+impl From<cz::TariffCondition> for Condition {
+    fn from(v: cz::TariffCondition) -> Self {
+        Self::TariffCondition(Box::new(v))
+    }
+}
+
+impl From<AccessCondition> for Condition {
+    fn from(v: AccessCondition) -> Self {
+        Self::AccessCondition(Box::new(v))
+    }
+}
+
+impl From<ConditionReference> for Condition {
+    fn from(v: ConditionReference) -> Self {
+        Self::ConditionReference(Box::new(v))
+    }
+}
+
+impl From<ConditionSet> for Condition {
+    fn from(v: ConditionSet) -> Self {
+        Self::ConditionSet(Box::new(v))
+    }
+}
+
+impl From<DriverCondition> for Condition {
+    fn from(v: DriverCondition) -> Self {
+        Self::DriverCondition(Box::new(v))
+    }
+}
+
+impl From<LocationCondition> for Condition {
+    fn from(v: LocationCondition) -> Self {
+        Self::LocationCondition(Box::new(v))
+    }
+}
+
+impl From<NonVehicularRoadUserCondition> for Condition {
+    fn from(v: NonVehicularRoadUserCondition) -> Self {
+        Self::NonVehicularRoadUserCondition(Box::new(v))
+    }
+}
+
+impl From<OccupantCondition> for Condition {
+    fn from(v: OccupantCondition) -> Self {
+        Self::OccupantCondition(Box::new(v))
+    }
+}
+
+impl From<RequiredPermitCondition> for Condition {
+    fn from(v: RequiredPermitCondition) -> Self {
+        Self::RequiredPermitCondition(Box::new(v))
+    }
+}
+
+impl From<RoadCondition> for Condition {
+    fn from(v: RoadCondition) -> Self {
+        Self::RoadCondition(Box::new(v))
+    }
+}
+
+impl From<StandingOrParkingCondition> for Condition {
+    fn from(v: StandingOrParkingCondition) -> Self {
+        Self::StandingOrParkingCondition(Box::new(v))
+    }
+}
+
+impl From<TimeValidityCondition> for Condition {
+    fn from(v: TimeValidityCondition) -> Self {
+        Self::TimeValidityCondition(Box::new(v))
+    }
+}
+
+impl From<TunnelCategoryCondition> for Condition {
+    fn from(v: TunnelCategoryCondition) -> Self {
+        Self::TunnelCategoryCondition(Box::new(v))
+    }
+}
+
+impl From<VehicleCondition> for Condition {
+    fn from(v: VehicleCondition) -> Self {
+        Self::VehicleCondition(Box::new(v))
+    }
+}
+
+impl From<WeatherCondition> for Condition {
+    fn from(v: WeatherCondition) -> Self {
+        Self::WeatherCondition(Box::new(v))
+    }
+}
+
 impl Condition {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -11096,6 +11204,30 @@ impl Condition {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::NonCodableCondition(_) => "cz:NonCodableCondition",
+            Self::PeriodCondition(_) => "cz:PeriodCondition",
+            Self::RetrofittingCondition(_) => "cz:RetrofittingCondition",
+            Self::TariffCondition(_) => "cz:TariffCondition",
+            Self::AccessCondition(_) => "tro:AccessCondition",
+            Self::ConditionReference(_) => "tro:ConditionReference",
+            Self::ConditionSet(_) => "tro:ConditionSet",
+            Self::DriverCondition(_) => "tro:DriverCondition",
+            Self::LocationCondition(_) => "tro:LocationCondition",
+            Self::NonVehicularRoadUserCondition(_) => "tro:NonVehicularRoadUserCondition",
+            Self::OccupantCondition(_) => "tro:OccupantCondition",
+            Self::RequiredPermitCondition(_) => "tro:RequiredPermitCondition",
+            Self::RoadCondition(_) => "tro:RoadCondition",
+            Self::StandingOrParkingCondition(_) => "tro:StandingOrParkingCondition",
+            Self::TimeValidityCondition(_) => "tro:TimeValidityCondition",
+            Self::TunnelCategoryCondition(_) => "tro:TunnelCategoryCondition",
+            Self::VehicleCondition(_) => "tro:VehicleCondition",
+            Self::WeatherCondition(_) => "tro:WeatherCondition",
+        }
     }
 
     /// XML element `tro:negate`, which every kind has.
@@ -11255,7 +11387,12 @@ impl Condition {
                 2479 => if r.first(&mut seen)? { value = TunnelCategoryCondition::read_json(r)?.map(|v| Self::TunnelCategoryCondition(Box::new(v))); },
                 2482 => if r.first(&mut seen)? { value = VehicleCondition::read_json(r)?.map(|v| Self::VehicleCondition(Box::new(v))); },
                 2490 => if r.first(&mut seen)? { value = WeatherCondition::read_json(r)?.map(|v| Self::WeatherCondition(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[498, 503, 507, 509, 2386, 2402, 2404, 2408, 2418, 2428, 2431, 2443, 2447, 2455, 2466, 2479, 2482, 2490]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -11457,6 +11594,12 @@ pub enum DynamicTrafficRegulation {
     DynamicTrafficManagement(Box<DynamicTrafficManagement>),
 }
 
+impl From<DynamicTrafficManagement> for DynamicTrafficRegulation {
+    fn from(v: DynamicTrafficManagement) -> Self {
+        Self::DynamicTrafficManagement(Box::new(v))
+    }
+}
+
 impl DynamicTrafficRegulation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -11470,6 +11613,13 @@ impl DynamicTrafficRegulation {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::DynamicTrafficManagement(_) => "tro:DynamicTrafficManagement",
+        }
     }
 
     /// XML element `tro:issuingAuthority`, which every kind has.
@@ -11513,7 +11663,12 @@ impl DynamicTrafficRegulation {
             };
             match key {
                 2410 => if r.first(&mut seen)? { value = DynamicTrafficManagement::read_json(r)?.map(|v| Self::DynamicTrafficManagement(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2410]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -11547,6 +11702,18 @@ pub enum RoadSign {
     SupplementaryPanel(Box<SupplementaryPanel>),
 }
 
+impl From<MainSign> for RoadSign {
+    fn from(v: MainSign) -> Self {
+        Self::MainSign(Box::new(v))
+    }
+}
+
+impl From<SupplementaryPanel> for RoadSign {
+    fn from(v: SupplementaryPanel) -> Self {
+        Self::SupplementaryPanel(Box::new(v))
+    }
+}
+
 impl RoadSign {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -11561,6 +11728,14 @@ impl RoadSign {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::MainSign(_) => "tro:MainSign",
+            Self::SupplementaryPanel(_) => "tro:SupplementaryPanel",
+        }
     }
 
     /// XML element `tro:pictureOfRoadSign`, which every kind has.
@@ -11648,7 +11823,12 @@ impl RoadSign {
             match key {
                 2420 => if r.first(&mut seen)? { value = MainSign::read_json(r)?.map(|v| Self::MainSign(Box::new(v))); },
                 2461 => if r.first(&mut seen)? { value = SupplementaryPanel::read_json(r)?.map(|v| Self::SupplementaryPanel(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2420, 2461]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -11696,6 +11876,30 @@ pub enum SpeedLimit {
     WalkingSpeed(Box<WalkingSpeed>),
 }
 
+impl From<AdvisorySpeed> for SpeedLimit {
+    fn from(v: AdvisorySpeed) -> Self {
+        Self::AdvisorySpeed(Box::new(v))
+    }
+}
+
+impl From<CompulsoryMinSpeed> for SpeedLimit {
+    fn from(v: CompulsoryMinSpeed) -> Self {
+        Self::CompulsoryMinSpeed(Box::new(v))
+    }
+}
+
+impl From<MaxSpeedLimit> for SpeedLimit {
+    fn from(v: MaxSpeedLimit) -> Self {
+        Self::MaxSpeedLimit(Box::new(v))
+    }
+}
+
+impl From<WalkingSpeed> for SpeedLimit {
+    fn from(v: WalkingSpeed) -> Self {
+        Self::WalkingSpeed(Box::new(v))
+    }
+}
+
 impl SpeedLimit {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -11712,6 +11916,16 @@ impl SpeedLimit {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::AdvisorySpeed(_) => "tro:AdvisorySpeed",
+            Self::CompulsoryMinSpeed(_) => "tro:CompulsoryMinSpeed",
+            Self::MaxSpeedLimit(_) => "tro:MaxSpeedLimit",
+            Self::WalkingSpeed(_) => "tro:WalkingSpeed",
+        }
     }
 
     /// XML element `tro:_typeOfRegulationExtension`, which every kind has.
@@ -11767,7 +11981,12 @@ impl SpeedLimit {
                 2399 => if r.first(&mut seen)? { value = CompulsoryMinSpeed::read_json(r)?.map(|v| Self::CompulsoryMinSpeed(Box::new(v))); },
                 2424 => if r.first(&mut seen)? { value = MaxSpeedLimit::read_json(r)?.map(|v| Self::MaxSpeedLimit(Box::new(v))); },
                 2484 => if r.first(&mut seen)? { value = WalkingSpeed::read_json(r)?.map(|v| Self::WalkingSpeed(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2393, 2399, 2424, 2484]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -11831,6 +12050,18 @@ pub enum AnyTrafficRegulation {
     ControlledZoneRegulation(Box<cz::ControlledZoneRegulation>),
 }
 
+impl From<TrafficRegulation> for AnyTrafficRegulation {
+    fn from(v: TrafficRegulation) -> Self {
+        Self::TrafficRegulation(Box::new(v))
+    }
+}
+
+impl From<cz::ControlledZoneRegulation> for AnyTrafficRegulation {
+    fn from(v: cz::ControlledZoneRegulation) -> Self {
+        Self::ControlledZoneRegulation(Box::new(v))
+    }
+}
+
 impl AnyTrafficRegulation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -11846,6 +12077,14 @@ impl AnyTrafficRegulation {
                 Self::TrafficRegulation(Box::new(TrafficRegulation::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::TrafficRegulation(_) => "tro:TrafficRegulation",
+            Self::ControlledZoneRegulation(_) => "cz:ControlledZoneRegulation",
+        }
     }
 
     /// XML attribute `id`, which every kind has.
@@ -11947,7 +12186,12 @@ impl AnyTrafficRegulation {
             match key {
                 2470 => if r.first(&mut seen)? { value = TrafficRegulation::read_json(r)?.map(|v| Self::TrafficRegulation(Box::new(v))); },
                 490 => if r.first(&mut seen)? { value = cz::ControlledZoneRegulation::read_json(r)?.map(|v| Self::ControlledZoneRegulation(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2470, 490]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -11991,6 +12235,18 @@ pub enum AnyTrafficRegulationOrder {
     TemporaryTrafficRegulationOrder(Box<TemporaryTrafficRegulationOrder>),
 }
 
+impl From<TrafficRegulationOrder> for AnyTrafficRegulationOrder {
+    fn from(v: TrafficRegulationOrder) -> Self {
+        Self::TrafficRegulationOrder(Box::new(v))
+    }
+}
+
+impl From<TemporaryTrafficRegulationOrder> for AnyTrafficRegulationOrder {
+    fn from(v: TemporaryTrafficRegulationOrder) -> Self {
+        Self::TemporaryTrafficRegulationOrder(Box::new(v))
+    }
+}
+
 impl AnyTrafficRegulationOrder {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -12006,6 +12262,14 @@ impl AnyTrafficRegulationOrder {
                 Self::TrafficRegulationOrder(Box::new(TrafficRegulationOrder::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::TrafficRegulationOrder(_) => "tro:TrafficRegulationOrder",
+            Self::TemporaryTrafficRegulationOrder(_) => "tro:TemporaryTrafficRegulationOrder",
+        }
     }
 
     /// XML attribute `id`, which every kind has.
@@ -12155,7 +12419,12 @@ impl AnyTrafficRegulationOrder {
             match key {
                 2472 => if r.first(&mut seen)? { value = TrafficRegulationOrder::read_json(r)?.map(|v| Self::TrafficRegulationOrder(Box::new(v))); },
                 2463 => if r.first(&mut seen)? { value = TemporaryTrafficRegulationOrder::read_json(r)?.map(|v| Self::TemporaryTrafficRegulationOrder(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2472, 2463]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -12233,6 +12502,120 @@ pub enum TypeOfRegulation {
     TrafficAhead(Box<TrafficAhead>),
 }
 
+impl From<AccessRestriction> for TypeOfRegulation {
+    fn from(v: AccessRestriction) -> Self {
+        Self::AccessRestriction(Box::new(v))
+    }
+}
+
+impl From<AlternateRoadOrCarriagewayOrLaneLayout> for TypeOfRegulation {
+    fn from(v: AlternateRoadOrCarriagewayOrLaneLayout) -> Self {
+        Self::AlternateRoadOrCarriagewayOrLaneLayout(Box::new(v))
+    }
+}
+
+impl From<DirectionRestriction> for TypeOfRegulation {
+    fn from(v: DirectionRestriction) -> Self {
+        Self::DirectionRestriction(Box::new(v))
+    }
+}
+
+impl From<HardShoulderRunningRestriction> for TypeOfRegulation {
+    fn from(v: HardShoulderRunningRestriction) -> Self {
+        Self::HardShoulderRunningRestriction(Box::new(v))
+    }
+}
+
+impl From<MandatoryRoadOrCarriagewayOrLaneUsage> for TypeOfRegulation {
+    fn from(v: MandatoryRoadOrCarriagewayOrLaneUsage) -> Self {
+        Self::MandatoryRoadOrCarriagewayOrLaneUsage(Box::new(v))
+    }
+}
+
+impl From<MinimumDistanceRestriction> for TypeOfRegulation {
+    fn from(v: MinimumDistanceRestriction) -> Self {
+        Self::MinimumDistanceRestriction(Box::new(v))
+    }
+}
+
+impl From<PriorityRule> for TypeOfRegulation {
+    fn from(v: PriorityRule) -> Self {
+        Self::PriorityRule(Box::new(v))
+    }
+}
+
+impl From<ProhibitionOfOvertaking> for TypeOfRegulation {
+    fn from(v: ProhibitionOfOvertaking) -> Self {
+        Self::ProhibitionOfOvertaking(Box::new(v))
+    }
+}
+
+impl From<Rerouting> for TypeOfRegulation {
+    fn from(v: Rerouting) -> Self {
+        Self::Rerouting(Box::new(v))
+    }
+}
+
+impl From<RushHourLaneRestriction> for TypeOfRegulation {
+    fn from(v: RushHourLaneRestriction) -> Self {
+        Self::RushHourLaneRestriction(Box::new(v))
+    }
+}
+
+impl From<AdvisorySpeed> for TypeOfRegulation {
+    fn from(v: AdvisorySpeed) -> Self {
+        Self::AdvisorySpeed(Box::new(v))
+    }
+}
+
+impl From<CompulsoryMinSpeed> for TypeOfRegulation {
+    fn from(v: CompulsoryMinSpeed) -> Self {
+        Self::CompulsoryMinSpeed(Box::new(v))
+    }
+}
+
+impl From<MaxSpeedLimit> for TypeOfRegulation {
+    fn from(v: MaxSpeedLimit) -> Self {
+        Self::MaxSpeedLimit(Box::new(v))
+    }
+}
+
+impl From<WalkingSpeed> for TypeOfRegulation {
+    fn from(v: WalkingSpeed) -> Self {
+        Self::WalkingSpeed(Box::new(v))
+    }
+}
+
+impl From<StandingOrParkingControl> for TypeOfRegulation {
+    fn from(v: StandingOrParkingControl) -> Self {
+        Self::StandingOrParkingControl(Box::new(v))
+    }
+}
+
+impl From<AmbientWarning> for TypeOfRegulation {
+    fn from(v: AmbientWarning) -> Self {
+        Self::AmbientWarning(Box::new(v))
+    }
+}
+
+impl From<RoadWarning> for TypeOfRegulation {
+    fn from(v: RoadWarning) -> Self {
+        Self::RoadWarning(Box::new(v))
+    }
+}
+
+impl From<SteepHill> for TypeOfRegulation {
+    fn from(v: SteepHill) -> Self {
+        Self::SteepHill(Box::new(v))
+    }
+}
+
+impl From<TrafficAhead> for TypeOfRegulation {
+    fn from(v: TrafficAhead) -> Self {
+        Self::TrafficAhead(Box::new(v))
+    }
+}
+
 impl TypeOfRegulation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -12264,6 +12647,31 @@ impl TypeOfRegulation {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::AccessRestriction(_) => "tro:AccessRestriction",
+            Self::AlternateRoadOrCarriagewayOrLaneLayout(_) => "tro:AlternateRoadOrCarriagewayOrLaneLayout",
+            Self::DirectionRestriction(_) => "tro:DirectionRestriction",
+            Self::HardShoulderRunningRestriction(_) => "tro:HardShoulderRunningRestriction",
+            Self::MandatoryRoadOrCarriagewayOrLaneUsage(_) => "tro:MandatoryRoadOrCarriagewayOrLaneUsage",
+            Self::MinimumDistanceRestriction(_) => "tro:MinimumDistanceRestriction",
+            Self::PriorityRule(_) => "tro:PriorityRule",
+            Self::ProhibitionOfOvertaking(_) => "tro:ProhibitionOfOvertaking",
+            Self::Rerouting(_) => "tro:Rerouting",
+            Self::RushHourLaneRestriction(_) => "tro:RushHourLaneRestriction",
+            Self::AdvisorySpeed(_) => "tro:AdvisorySpeed",
+            Self::CompulsoryMinSpeed(_) => "tro:CompulsoryMinSpeed",
+            Self::MaxSpeedLimit(_) => "tro:MaxSpeedLimit",
+            Self::WalkingSpeed(_) => "tro:WalkingSpeed",
+            Self::StandingOrParkingControl(_) => "tro:StandingOrParkingControl",
+            Self::AmbientWarning(_) => "tro:AmbientWarning",
+            Self::RoadWarning(_) => "tro:RoadWarning",
+            Self::SteepHill(_) => "tro:SteepHill",
+            Self::TrafficAhead(_) => "tro:TrafficAhead",
+        }
     }
 
     /// XML element `tro:_typeOfRegulationExtension`, which every kind has.
@@ -12354,7 +12762,12 @@ impl TypeOfRegulation {
                 2450 => if r.first(&mut seen)? { value = RoadWarning::read_json(r)?.map(|v| Self::RoadWarning(Box::new(v))); },
                 2459 => if r.first(&mut seen)? { value = SteepHill::read_json(r)?.map(|v| Self::SteepHill(Box::new(v))); },
                 2468 => if r.first(&mut seen)? { value = TrafficAhead::read_json(r)?.map(|v| Self::TrafficAhead(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2388, 2395, 2406, 2415, 2422, 2426, 2438, 2440, 2445, 2452, 2393, 2399, 2424, 2484, 2457, 2397, 2450, 2459, 2468]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -12572,6 +12985,30 @@ pub enum Warning {
     TrafficAhead(Box<TrafficAhead>),
 }
 
+impl From<AmbientWarning> for Warning {
+    fn from(v: AmbientWarning) -> Self {
+        Self::AmbientWarning(Box::new(v))
+    }
+}
+
+impl From<RoadWarning> for Warning {
+    fn from(v: RoadWarning) -> Self {
+        Self::RoadWarning(Box::new(v))
+    }
+}
+
+impl From<SteepHill> for Warning {
+    fn from(v: SteepHill) -> Self {
+        Self::SteepHill(Box::new(v))
+    }
+}
+
+impl From<TrafficAhead> for Warning {
+    fn from(v: TrafficAhead) -> Self {
+        Self::TrafficAhead(Box::new(v))
+    }
+}
+
 impl Warning {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -12588,6 +13025,16 @@ impl Warning {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::AmbientWarning(_) => "tro:AmbientWarning",
+            Self::RoadWarning(_) => "tro:RoadWarning",
+            Self::SteepHill(_) => "tro:SteepHill",
+            Self::TrafficAhead(_) => "tro:TrafficAhead",
+        }
     }
 
     /// XML element `tro:_typeOfRegulationExtension`, which every kind has.
@@ -12643,7 +13090,12 @@ impl Warning {
                 2450 => if r.first(&mut seen)? { value = RoadWarning::read_json(r)?.map(|v| Self::RoadWarning(Box::new(v))); },
                 2459 => if r.first(&mut seen)? { value = SteepHill::read_json(r)?.map(|v| Self::SteepHill(Box::new(v))); },
                 2468 => if r.first(&mut seen)? { value = TrafficAhead::read_json(r)?.map(|v| Self::TrafficAhead(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[2397, 2450, 2459, 2468]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {

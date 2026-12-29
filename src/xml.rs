@@ -298,6 +298,26 @@ fn xml_error(st: &State, offset: u64, e: quick_xml::Error) -> Error {
                 "more",
             )
         }
+        // The parser stopped inside a piece of markup; its own message no longer says which.
+        E::Syntax(e) => {
+            use quick_xml::errors::SyntaxError as S;
+            let expected = match e {
+                S::InvalidBangMarkup => "a comment, CDATA section or document type declaration",
+                S::UnclosedPI | S::UnclosedXmlDecl => "the end of a processing instruction, `?>`",
+                S::UnclosedComment => "the end of a comment, `-->`",
+                S::UnclosedDoctype => "the end of a document type declaration",
+                S::UnclosedCData => "the end of a CDATA section, `]]>`",
+                S::UnclosedTag => "the end of a tag, `>`",
+                S::UnclosedSingleQuotedAttributeValue | S::UnclosedDoubleQuotedAttributeValue => {
+                    "the closing quote of an attribute value"
+                }
+            };
+            let found = match e {
+                S::InvalidBangMarkup => "`<!` followed by something else",
+                _ => "the end of the input",
+            };
+            st.error(ErrorKind::Syntax, offset, expected, found)
+        }
         other => st.error(
             ErrorKind::Syntax,
             offset,
@@ -579,6 +599,33 @@ impl<'a> Xml<'a> {
     /// Leaves the element whose end tag [`next_child`](Self::next_child) reported.
     pub(crate) fn close(&mut self) {
         self.st.pop();
+    }
+
+    /// Reads to the end of the input after the root element. Only comments, processing instructions
+    /// and white space may stand there; anything else means the input is more than one document.
+    pub(crate) fn end(&mut self) -> Result<(), Error> {
+        loop {
+            self.buf.clear();
+            self.rd.get_mut().left = self.token_max;
+            let event = match self.rd.read_event_into(&mut self.buf) {
+                Ok(event) => event,
+                Err(e) => return Err(xml_error(&self.st, error_offset(&self.rd), e)),
+            };
+            let found = match event {
+                Event::Eof => return Ok(()),
+                Event::Comment(_) | Event::PI(_) => continue,
+                Event::Text(t) if t.trim().is_empty() => continue,
+                Event::Start(start) => format!("another element, {}", quote(start.name().0)),
+                _ => "more content".to_owned(),
+            };
+            let offset = self.rd.buffer_position();
+            return Err(self.st.error(
+                ErrorKind::Syntax,
+                offset,
+                "the end of the input after the root element",
+                found,
+            ));
+        }
     }
 
     /// Skips the rest of the open element, whatever it contains.
@@ -900,11 +947,23 @@ impl<'a> Xml<'a> {
             );
             return Ok(None);
         }
-        let value = T::from_text(text);
+        let mut value = T::from_text(text);
+        if value.is_none() {
+            if let Some((repaired, form)) = T::repaired(text) {
+                value = Some(repaired);
+                let detail = format!("{} read as {form}", quote(text));
+                let offset = self.offset();
+                self.st.warn(WarningKind::Repaired, offset, detail);
+            }
+        }
         if value.is_none() {
             let detail = format!("expected {}, found {}", T::EXPECTED, quote(text));
             let offset = self.offset();
             self.st.warn(WarningKind::InvalidValue, offset, detail);
+        } else if let Some(zone) = T::dropped_zone(text) {
+            let detail = format!("{} of {}", quote(zone), quote(text));
+            let offset = self.offset();
+            self.st.warn(WarningKind::TimeZoneDropped, offset, detail);
         }
         Ok(value)
     }
@@ -1238,18 +1297,25 @@ impl BufRead for Bounded<'_> {
 pub(crate) struct Recorder<'a> {
     pub(crate) inner: &'a mut dyn BufRead,
     pub(crate) seen: Vec<u8>,
+    /// Most bytes to copy. The copy is kept in memory, so looking ahead has a bound.
+    pub(crate) max: usize,
 }
 
 impl std::io::Read for Recorder<'_> {
     fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
-        let n = self.inner.read(out)?;
-        self.seen.extend_from_slice(&out[..n]);
+        let available = self.fill_buf()?;
+        let n = available.len().min(out.len());
+        out[..n].copy_from_slice(&available[..n]);
+        self.consume(n);
         Ok(n)
     }
 }
 
 impl BufRead for Recorder<'_> {
     fn fill_buf(&mut self) -> std::io::Result<&[u8]> {
+        if self.seen.len() >= self.max {
+            return Err(std::io::Error::other(TokenTooLong));
+        }
         self.inner.fill_buf()
     }
 

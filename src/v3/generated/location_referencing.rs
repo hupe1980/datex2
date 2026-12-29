@@ -5165,7 +5165,7 @@ impl DistanceFromLinearElementReferent {
             loop {
                 match key {
                     0xe048c => { let v = r.raw()?; r.set(&mut e0, v.map(Box::new), 1164); }
-                    0xe07cd => { let v = r.value::<f32>()?; r.set(&mut e1, v, 1997); }
+                    0xe07cd => { let v = r.value::<f64>()?; r.set(&mut e1, v, 1997); }
                     0xe0870 => { let v = Some(Referent::read(r)?); r.set(&mut e2, v.map(Box::new), 2160); }
                     0xe0c2b => { let v = Some(Referent::read(r)?); r.set(&mut e3, v.map(Box::new), 3115); }
                     0xe048d => { let v = r.raw()?; r.set(&mut e4, v.map(Box::new), 1165); }
@@ -5238,7 +5238,7 @@ impl DistanceFromLinearElementReferent {
             };
             match key {
                 1102 => if r.first(&mut seen[0])? { f0 = r.raw_object()?.map(Box::new); },
-                582 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                582 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 870 => if r.first(&mut seen[2])? { f2 = Referent::read_json(r)?.map(Box::new); },
                 2340 => if r.first(&mut seen[3])? { f3 = Referent::read_json(r)?.map(Box::new); },
                 1104 => if r.first(&mut seen[4])? { f4 = r.raw_object()?.map(Box::new); },
@@ -5268,7 +5268,7 @@ impl DistanceFromLinearElementReferent {
         match &self.distance_along {
             Some(v) => {
                 w.key(582)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(582, w.missing("distanceAlong"))?,
         }
@@ -5315,7 +5315,7 @@ impl DistanceFromLinearElementStart {
             loop {
                 match key {
                     0xe048c => { let v = r.raw()?; r.set(&mut e0, v.map(Box::new), 1164); }
-                    0xe07cd => { let v = r.value::<f32>()?; r.set(&mut e1, v, 1997); }
+                    0xe07cd => { let v = r.value::<f64>()?; r.set(&mut e1, v, 1997); }
                     0xe048e => { let v = r.raw()?; r.set(&mut e2, v.map(Box::new), 1166); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -5376,7 +5376,7 @@ impl DistanceFromLinearElementStart {
             };
             match key {
                 1102 => if r.first(&mut seen[0])? { f0 = r.raw_object()?.map(Box::new); },
-                582 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                582 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 1106 => if r.first(&mut seen[2])? { f2 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -5401,7 +5401,7 @@ impl DistanceFromLinearElementStart {
         match &self.distance_along {
             Some(v) => {
                 w.key(582)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(582, w.missing("distanceAlong"))?,
         }
@@ -6099,7 +6099,7 @@ impl HeightCoordinate {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0xe089f => { let v = r.value::<f32>()?; r.set(&mut e0, v, 2207); }
+                    0xe089f => { let v = r.value::<f64>()?; r.set(&mut e0, v, 2207); }
                     0xe089e => { let v = r.enumeration::<HeightTypeEnum>()?; r.set(&mut e1, v, 2206); }
                     0xe06df => { let v = Some(AltitudeConfidence::read(r)?); r.set(&mut e2, v.map(Box::new), 1759); }
                     0xe0cb1 => { let v = Some(PositionAccuracy::read(r)?); r.set(&mut e3, v.map(Box::new), 3249); }
@@ -6168,7 +6168,7 @@ impl HeightCoordinate {
                 },
             };
             match key {
-                952 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                952 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 951 => if r.first(&mut seen[1])? { f1 = r.enumeration::<HeightTypeEnum>()?; },
                 234 => if r.first(&mut seen[2])? { f2 = AltitudeConfidence::read_json(r)?.map(Box::new); },
                 2582 => if r.first(&mut seen[3])? { f3 = PositionAccuracy::read_json(r)?.map(Box::new); },
@@ -6194,7 +6194,7 @@ impl HeightCoordinate {
         match &self.height_value {
             Some(v) => {
                 w.key(952)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(952, w.missing("heightValue"))?,
         }
@@ -11398,7 +11398,7 @@ impl PercentageDistanceAlongLinearElement {
             loop {
                 match key {
                     0xe048c => { let v = r.raw()?; r.set(&mut e0, v.map(Box::new), 1164); }
-                    0xe0a60 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 2656); }
+                    0xe0a60 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 2656); }
                     0xe0570 => { let v = r.raw()?; r.set(&mut e2, v.map(Box::new), 1392); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -11459,7 +11459,7 @@ impl PercentageDistanceAlongLinearElement {
             };
             match key {
                 1102 => if r.first(&mut seen[0])? { f0 = r.raw_object()?.map(Box::new); },
-                1555 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                1555 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 1179 => if r.first(&mut seen[2])? { f2 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -11484,7 +11484,7 @@ impl PercentageDistanceAlongLinearElement {
         match &self.percentage_distance_along {
             Some(v) => {
                 w.key(1555)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(1555, w.missing("percentageDistanceAlong"))?,
         }
@@ -11832,8 +11832,8 @@ impl PointCoordinates {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0xe08fd => { let v = r.value::<f32>()?; r.set(&mut e0, v, 2301); }
-                    0xe0929 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 2345); }
+                    0xe08fd => { let v = r.value::<f64>()?; r.set(&mut e0, v, 2301); }
+                    0xe0929 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 2345); }
                     0xe089b => { let v = Some(HeightCoordinate::read(r)?); e2.extend(v); }
                     0xe0a95 => { let v = Some(PositionConfidenceEllipse::read(r)?); r.set(&mut e3, v.map(Box::new), 2709); }
                     0xe08a2 => { let v = Some(PositionAccuracy::read(r)?); r.set(&mut e4, v.map(Box::new), 2210); }
@@ -11910,8 +11910,8 @@ impl PointCoordinates {
                 },
             };
             match key {
-                1048 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
-                1246 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                1048 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
+                1246 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 948 => if r.first(&mut seen[2])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = HeightCoordinate::read_json(r)? { f2.push(v); } } },
                 1607 => if r.first(&mut seen[3])? { f3 = PositionConfidenceEllipse::read_json(r)?.map(Box::new); },
                 955 => if r.first(&mut seen[4])? { f4 = PositionAccuracy::read_json(r)?.map(Box::new); },
@@ -11939,14 +11939,14 @@ impl PointCoordinates {
         match &self.latitude {
             Some(v) => {
                 w.key(1048)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(1048, w.missing("latitude"))?,
         }
         match &self.longitude {
             Some(v) => {
                 w.key(1246)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(1246, w.missing("longitude"))?,
         }
@@ -12383,9 +12383,9 @@ impl PositionAccuracy {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0xe069a => { let v = r.value::<f32>()?; r.set(&mut e0, v, 1690); }
-                    0xe069b => { let v = r.value::<f32>()?; r.set(&mut e1, v, 1691); }
-                    0xe069c => { let v = r.value::<f32>()?; r.set(&mut e2, v, 1692); }
+                    0xe069a => { let v = r.value::<f64>()?; r.set(&mut e0, v, 1690); }
+                    0xe069b => { let v = r.value::<f64>()?; r.set(&mut e1, v, 1691); }
+                    0xe069c => { let v = r.value::<f64>()?; r.set(&mut e2, v, 1692); }
                     0xe058b => { let v = r.raw()?; r.set(&mut e3, v.map(Box::new), 1419); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -12444,9 +12444,9 @@ impl PositionAccuracy {
                 },
             };
             match key {
-                30 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
-                31 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
-                32 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
+                30 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
+                31 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
+                32 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
                 1187 => if r.first(&mut seen[3])? { f3 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -12466,15 +12466,15 @@ impl PositionAccuracy {
         }
         if let Some(v) = &self.accuracy_percentile50 {
             w.key(30)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.accuracy_percentile75 {
             w.key(31)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.accuracy_percentile95 {
             w.key(32)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.position_accuracy_extension {
             w.key(1187)?;
@@ -12519,9 +12519,9 @@ impl PositionConfidenceEllipse {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0xe0b71 => { let v = r.value::<f32>()?; r.set(&mut e0, v, 2929); }
+                    0xe0b71 => { let v = r.value::<f64>()?; r.set(&mut e0, v, 2929); }
                     0xe0b72 => { let v = r.enumeration::<PositionConfidenceCodedErrorEnum>()?; r.set(&mut e1, v, 2930); }
-                    0xe0b75 => { let v = r.value::<f32>()?; r.set(&mut e2, v, 2933); }
+                    0xe0b75 => { let v = r.value::<f64>()?; r.set(&mut e2, v, 2933); }
                     0xe0b76 => { let v = r.enumeration::<PositionConfidenceCodedErrorEnum>()?; r.set(&mut e3, v, 2934); }
                     0xe0b73 => { let v = r.value::<u64>()?; r.set(&mut e4, v, 2931); }
                     0xe0b74 => { let v = r.value::<bool>()?; r.set(&mut e5, v, 2932); }
@@ -12592,9 +12592,9 @@ impl PositionConfidenceEllipse {
                 },
             };
             match key {
-                2016 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                2016 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 2017 => if r.first(&mut seen[1])? { f1 = r.enumeration::<PositionConfidenceCodedErrorEnum>()?; },
-                2020 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
+                2020 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
                 2021 => if r.first(&mut seen[3])? { f3 = r.enumeration::<PositionConfidenceCodedErrorEnum>()?; },
                 2018 => if r.first(&mut seen[4])? { f4 = r.number::<u64>()?; },
                 2019 => if r.first(&mut seen[5])? { f5 = r.boolean()?; },
@@ -12620,7 +12620,7 @@ impl PositionConfidenceEllipse {
         }
         if let Some(v) = &self.semi_major_axis_length {
             w.key(2016)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.semi_major_axis_length_coded_error {
             w.key(2017)?;
@@ -12628,7 +12628,7 @@ impl PositionConfidenceEllipse {
         }
         if let Some(v) = &self.semi_minor_axis_length {
             w.key(2020)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.semi_minor_axis_length_coded_error {
             w.key(2021)?;
@@ -14082,7 +14082,7 @@ impl SupplementaryPositionalDescription {
                     0xe07bd => { let v = r.enumeration::<DirectionPurposeEnum>()?; r.set(&mut e0, v, 1981); }
                     0xe087e => { let v = r.enumeration::<GeographicCharacteristicEnum>()?; r.set(&mut e1, v, 2174); }
                     0xe08c7 => { let v = r.enumeration::<InfrastructureDescriptorEnum>()?; r.set(&mut e2, v, 2247); }
-                    0xe0904 => { let v = r.value::<f32>()?; r.set(&mut e3, v, 2308); }
+                    0xe0904 => { let v = r.value::<f64>()?; r.set(&mut e3, v, 2308); }
                     0xe091f => { let v = r.multilingual()?; r.set(&mut e4, v, 2335); }
                     0xe0a96 => { let v = r.enumeration::<RelativePositionOnCarriagewayEnum>()?; r.set(&mut e5, v, 2710); }
                     0xe0b7c => { let v = r.value::<u64>()?; r.set(&mut e6, v, 2940); }
@@ -14175,7 +14175,7 @@ impl SupplementaryPositionalDescription {
                 566 => if r.first(&mut seen[1])? { f1 = r.enumeration::<DirectionPurposeEnum>()?; },
                 919 => if r.first(&mut seen[2])? { f2 = r.enumeration::<GeographicCharacteristicEnum>()?; },
                 994 => if r.first(&mut seen[3])? { f3 = r.enumeration::<InfrastructureDescriptorEnum>()?; },
-                1055 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
+                1055 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
                 1233 => if r.first(&mut seen[5])? { f5 = r.multilingual()?; },
                 1608 => if r.first(&mut seen[6])? { f6 = r.enumeration::<RelativePositionOnCarriagewayEnum>()?; },
                 2027 => if r.first(&mut seen[7])? { f7 = r.number::<u64>()?; },
@@ -14225,7 +14225,7 @@ impl SupplementaryPositionalDescription {
         }
         if let Some(v) = &self.length_affected {
             w.key(1055)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.location_description {
             w.key(1233)?;
@@ -14831,7 +14831,7 @@ impl TpegHeight {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0xe0897 => { let v = r.value::<f32>()?; r.set(&mut e0, v, 2199); }
+                    0xe0897 => { let v = r.value::<f64>()?; r.set(&mut e0, v, 2199); }
                     0xe089e => { let v = r.enumeration::<TpegLoc04HeightTypeEnum>()?; r.set(&mut e1, v, 2206); }
                     0xe062b => { let v = r.raw()?; r.set(&mut e2, v.map(Box::new), 1579); }
                     _ => match r.fallback(key, Self::FIELDS) {
@@ -14892,7 +14892,7 @@ impl TpegHeight {
                 },
             };
             match key {
-                944 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                944 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 951 => if r.first(&mut seen[1])? { f1 = r.enumeration::<TpegLoc04HeightTypeEnum>()?; },
                 1211 => if r.first(&mut seen[2])? { f2 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -14913,7 +14913,7 @@ impl TpegHeight {
         }
         if let Some(v) = &self.height {
             w.key(944)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         match &self.height_type {
             Some(v) => {
@@ -16830,6 +16830,24 @@ pub enum AlertCLinear {
     AlertCMethod4Linear(Box<AlertCMethod4Linear>),
 }
 
+impl From<AlertCLinearByCode> for AlertCLinear {
+    fn from(v: AlertCLinearByCode) -> Self {
+        Self::AlertCLinearByCode(Box::new(v))
+    }
+}
+
+impl From<AlertCMethod2Linear> for AlertCLinear {
+    fn from(v: AlertCMethod2Linear) -> Self {
+        Self::AlertCMethod2Linear(Box::new(v))
+    }
+}
+
+impl From<AlertCMethod4Linear> for AlertCLinear {
+    fn from(v: AlertCMethod4Linear) -> Self {
+        Self::AlertCMethod4Linear(Box::new(v))
+    }
+}
+
 impl AlertCLinear {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -16845,6 +16863,15 @@ impl AlertCLinear {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::AlertCLinearByCode(_) => "loc:AlertCLinearByCode",
+            Self::AlertCMethod2Linear(_) => "loc:AlertCMethod2Linear",
+            Self::AlertCMethod4Linear(_) => "loc:AlertCMethod4Linear",
+        }
     }
 
     /// XML element `loc:alertCLocationCountryCode`, which every kind has.
@@ -16914,7 +16941,12 @@ impl AlertCLinear {
                 1078 => if r.first(&mut seen)? { value = AlertCLinearByCode::read_json(r)?.map(|v| Self::AlertCLinearByCode(Box::new(v))); },
                 1082 => if r.first(&mut seen)? { value = AlertCMethod2Linear::read_json(r)?.map(|v| Self::AlertCMethod2Linear(Box::new(v))); },
                 1088 => if r.first(&mut seen)? { value = AlertCMethod4Linear::read_json(r)?.map(|v| Self::AlertCMethod4Linear(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1078, 1082, 1088]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -16968,6 +17000,18 @@ pub enum AlertCPoint {
     AlertCMethod4Point(Box<AlertCMethod4Point>),
 }
 
+impl From<AlertCMethod2Point> for AlertCPoint {
+    fn from(v: AlertCMethod2Point) -> Self {
+        Self::AlertCMethod2Point(Box::new(v))
+    }
+}
+
+impl From<AlertCMethod4Point> for AlertCPoint {
+    fn from(v: AlertCMethod4Point) -> Self {
+        Self::AlertCMethod4Point(Box::new(v))
+    }
+}
+
 impl AlertCPoint {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -16982,6 +17026,14 @@ impl AlertCPoint {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::AlertCMethod2Point(_) => "loc:AlertCMethod2Point",
+            Self::AlertCMethod4Point(_) => "loc:AlertCMethod4Point",
+        }
     }
 
     /// XML element `loc:alertCLocationCountryCode`, which every kind has.
@@ -17045,7 +17097,12 @@ impl AlertCPoint {
             match key {
                 1084 => if r.first(&mut seen)? { value = AlertCMethod2Point::read_json(r)?.map(|v| Self::AlertCMethod2Point(Box::new(v))); },
                 1090 => if r.first(&mut seen)? { value = AlertCMethod4Point::read_json(r)?.map(|v| Self::AlertCMethod4Point(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1084, 1090]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -17089,6 +17146,18 @@ pub enum Destination {
     PointDestination(Box<PointDestination>),
 }
 
+impl From<AreaDestination> for Destination {
+    fn from(v: AreaDestination) -> Self {
+        Self::AreaDestination(Box::new(v))
+    }
+}
+
+impl From<PointDestination> for Destination {
+    fn from(v: PointDestination) -> Self {
+        Self::PointDestination(Box::new(v))
+    }
+}
+
 impl Destination {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -17103,6 +17172,14 @@ impl Destination {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::AreaDestination(_) => "loc:AreaDestination",
+            Self::PointDestination(_) => "loc:PointDestination",
+        }
     }
 
     /// XML element `loc:_destinationExtension`, which every kind has.
@@ -17142,7 +17219,12 @@ impl Destination {
             match key {
                 1096 => if r.first(&mut seen)? { value = AreaDestination::read_json(r)?.map(|v| Self::AreaDestination(Box::new(v))); },
                 1183 => if r.first(&mut seen)? { value = PointDestination::read_json(r)?.map(|v| Self::PointDestination(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1096, 1183]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -17188,6 +17270,24 @@ pub enum DistanceAlongLinearElement {
     PercentageDistanceAlongLinearElement(Box<PercentageDistanceAlongLinearElement>),
 }
 
+impl From<DistanceFromLinearElementReferent> for DistanceAlongLinearElement {
+    fn from(v: DistanceFromLinearElementReferent) -> Self {
+        Self::DistanceFromLinearElementReferent(Box::new(v))
+    }
+}
+
+impl From<DistanceFromLinearElementStart> for DistanceAlongLinearElement {
+    fn from(v: DistanceFromLinearElementStart) -> Self {
+        Self::DistanceFromLinearElementStart(Box::new(v))
+    }
+}
+
+impl From<PercentageDistanceAlongLinearElement> for DistanceAlongLinearElement {
+    fn from(v: PercentageDistanceAlongLinearElement) -> Self {
+        Self::PercentageDistanceAlongLinearElement(Box::new(v))
+    }
+}
+
 impl DistanceAlongLinearElement {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -17203,6 +17303,15 @@ impl DistanceAlongLinearElement {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::DistanceFromLinearElementReferent(_) => "loc:DistanceFromLinearElementReferent",
+            Self::DistanceFromLinearElementStart(_) => "loc:DistanceFromLinearElementStart",
+            Self::PercentageDistanceAlongLinearElement(_) => "loc:PercentageDistanceAlongLinearElement",
+        }
     }
 
     /// XML element `loc:_distanceAlongLinearElementExtension`, which every kind has.
@@ -17245,7 +17354,12 @@ impl DistanceAlongLinearElement {
                 1103 => if r.first(&mut seen)? { value = DistanceFromLinearElementReferent::read_json(r)?.map(|v| Self::DistanceFromLinearElementReferent(Box::new(v))); },
                 1105 => if r.first(&mut seen)? { value = DistanceFromLinearElementStart::read_json(r)?.map(|v| Self::DistanceFromLinearElementStart(Box::new(v))); },
                 1178 => if r.first(&mut seen)? { value = PercentageDistanceAlongLinearElement::read_json(r)?.map(|v| Self::PercentageDistanceAlongLinearElement(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1103, 1105, 1178]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -17299,6 +17413,18 @@ pub enum AnyGmlLineString {
     GmlLinearRing(Box<GmlLinearRing>),
 }
 
+impl From<GmlLineString> for AnyGmlLineString {
+    fn from(v: GmlLineString) -> Self {
+        Self::GmlLineString(Box::new(v))
+    }
+}
+
+impl From<GmlLinearRing> for AnyGmlLineString {
+    fn from(v: GmlLinearRing) -> Self {
+        Self::GmlLinearRing(Box::new(v))
+    }
+}
+
 impl AnyGmlLineString {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -17314,6 +17440,14 @@ impl AnyGmlLineString {
                 Self::GmlLineString(Box::new(GmlLineString::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::GmlLineString(_) => "loc:GmlLineString",
+            Self::GmlLinearRing(_) => "loc:GmlLinearRing",
+        }
     }
 
     /// XML attribute `srsDimension`, which every kind has.
@@ -17383,7 +17517,12 @@ impl AnyGmlLineString {
             match key {
                 1108 => if r.first(&mut seen)? { value = GmlLineString::read_json(r)?.map(|v| Self::GmlLineString(Box::new(v))); },
                 1110 => if r.first(&mut seen)? { value = GmlLinearRing::read_json(r)?.map(|v| Self::GmlLinearRing(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1108, 1110]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -17427,6 +17566,18 @@ pub enum Itinerary {
     ItineraryByReference(Box<ItineraryByReference>),
 }
 
+impl From<ItineraryByIndexedLocations> for Itinerary {
+    fn from(v: ItineraryByIndexedLocations) -> Self {
+        Self::ItineraryByIndexedLocations(Box::new(v))
+    }
+}
+
+impl From<ItineraryByReference> for Itinerary {
+    fn from(v: ItineraryByReference) -> Self {
+        Self::ItineraryByReference(Box::new(v))
+    }
+}
+
 impl Itinerary {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -17441,6 +17592,14 @@ impl Itinerary {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::ItineraryByIndexedLocations(_) => "loc:ItineraryByIndexedLocations",
+            Self::ItineraryByReference(_) => "loc:ItineraryByReference",
+        }
     }
 
     /// XML element `loc:_locationReferenceExtension`, which every kind has.
@@ -17496,7 +17655,12 @@ impl Itinerary {
             match key {
                 1117 => if r.first(&mut seen)? { value = ItineraryByIndexedLocations::read_json(r)?.map(|v| Self::ItineraryByIndexedLocations(Box::new(v))); },
                 1119 => if r.first(&mut seen)? { value = ItineraryByReference::read_json(r)?.map(|v| Self::ItineraryByReference(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1117, 1119]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -17544,6 +17708,30 @@ pub enum AnyLinearElement {
     LinearElementByPoints(Box<LinearElementByPoints>),
 }
 
+impl From<LinearElement> for AnyLinearElement {
+    fn from(v: LinearElement) -> Self {
+        Self::LinearElement(Box::new(v))
+    }
+}
+
+impl From<LinearElementByCode> for AnyLinearElement {
+    fn from(v: LinearElementByCode) -> Self {
+        Self::LinearElementByCode(Box::new(v))
+    }
+}
+
+impl From<LinearElementByLineString> for AnyLinearElement {
+    fn from(v: LinearElementByLineString) -> Self {
+        Self::LinearElementByLineString(Box::new(v))
+    }
+}
+
+impl From<LinearElementByPoints> for AnyLinearElement {
+    fn from(v: LinearElementByPoints) -> Self {
+        Self::LinearElementByPoints(Box::new(v))
+    }
+}
+
 impl AnyLinearElement {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -17561,6 +17749,16 @@ impl AnyLinearElement {
                 Self::LinearElement(Box::new(LinearElement::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::LinearElement(_) => "loc:LinearElement",
+            Self::LinearElementByCode(_) => "loc:LinearElementByCode",
+            Self::LinearElementByLineString(_) => "loc:LinearElementByLineString",
+            Self::LinearElementByPoints(_) => "loc:LinearElementByPoints",
+        }
     }
 
     /// XML element `loc:roadName`, which every kind has.
@@ -17662,7 +17860,12 @@ impl AnyLinearElement {
                 1124 => if r.first(&mut seen)? { value = LinearElementByCode::read_json(r)?.map(|v| Self::LinearElementByCode(Box::new(v))); },
                 1126 => if r.first(&mut seen)? { value = LinearElementByLineString::read_json(r)?.map(|v| Self::LinearElementByLineString(Box::new(v))); },
                 1128 => if r.first(&mut seen)? { value = LinearElementByPoints::read_json(r)?.map(|v| Self::LinearElementByPoints(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1123, 1124, 1126, 1128]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -17734,6 +17937,42 @@ pub enum Location {
     PointLocationForParking(Box<prk::PointLocationForParking>),
 }
 
+impl From<AreaLocation> for Location {
+    fn from(v: AreaLocation) -> Self {
+        Self::AreaLocation(Box::new(v))
+    }
+}
+
+impl From<LocationByReference> for Location {
+    fn from(v: LocationByReference) -> Self {
+        Self::LocationByReference(Box::new(v))
+    }
+}
+
+impl From<LinearLocation> for Location {
+    fn from(v: LinearLocation) -> Self {
+        Self::LinearLocation(Box::new(v))
+    }
+}
+
+impl From<SingleRoadLinearLocation> for Location {
+    fn from(v: SingleRoadLinearLocation) -> Self {
+        Self::SingleRoadLinearLocation(Box::new(v))
+    }
+}
+
+impl From<PointLocation> for Location {
+    fn from(v: PointLocation) -> Self {
+        Self::PointLocation(Box::new(v))
+    }
+}
+
+impl From<prk::PointLocationForParking> for Location {
+    fn from(v: prk::PointLocationForParking) -> Self {
+        Self::PointLocationForParking(Box::new(v))
+    }
+}
+
 impl Location {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -17752,6 +17991,18 @@ impl Location {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::AreaLocation(_) => "loc:AreaLocation",
+            Self::LocationByReference(_) => "loc:LocationByReference",
+            Self::LinearLocation(_) => "loc:LinearLocation",
+            Self::SingleRoadLinearLocation(_) => "loc:SingleRoadLinearLocation",
+            Self::PointLocation(_) => "loc:PointLocation",
+            Self::PointLocationForParking(_) => "prk:PointLocationForParking",
+        }
     }
 
     /// XML element `loc:_locationReferenceExtension`, which every kind has.
@@ -17839,7 +18090,12 @@ impl Location {
                 1201 => if r.first(&mut seen)? { value = SingleRoadLinearLocation::read_json(r)?.map(|v| Self::SingleRoadLinearLocation(Box::new(v))); },
                 1185 => if r.first(&mut seen)? { value = PointLocation::read_json(r)?.map(|v| Self::PointLocation(Box::new(v))); },
                 1710 => if r.first(&mut seen)? { value = prk::PointLocationForParking::read_json(r)?.map(|v| Self::PointLocationForParking(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1098, 1134, 1131, 1201, 1185, 1710]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -17923,6 +18179,18 @@ pub enum LocationGroup {
     LocationGroupByReference(Box<LocationGroupByReference>),
 }
 
+impl From<LocationGroupByList> for LocationGroup {
+    fn from(v: LocationGroupByList) -> Self {
+        Self::LocationGroupByList(Box::new(v))
+    }
+}
+
+impl From<LocationGroupByReference> for LocationGroup {
+    fn from(v: LocationGroupByReference) -> Self {
+        Self::LocationGroupByReference(Box::new(v))
+    }
+}
+
 impl LocationGroup {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -17937,6 +18205,14 @@ impl LocationGroup {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::LocationGroupByList(_) => "loc:LocationGroupByList",
+            Self::LocationGroupByReference(_) => "loc:LocationGroupByReference",
+        }
     }
 
     /// XML element `loc:_locationReferenceExtension`, which every kind has.
@@ -17984,7 +18260,12 @@ impl LocationGroup {
             match key {
                 1137 => if r.first(&mut seen)? { value = LocationGroupByList::read_json(r)?.map(|v| Self::LocationGroupByList(Box::new(v))); },
                 1139 => if r.first(&mut seen)? { value = LocationGroupByReference::read_json(r)?.map(|v| Self::LocationGroupByReference(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1137, 1139]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -18044,6 +18325,66 @@ pub enum LocationReference {
     LocationGroupByReference(Box<LocationGroupByReference>),
 }
 
+impl From<ItineraryByIndexedLocations> for LocationReference {
+    fn from(v: ItineraryByIndexedLocations) -> Self {
+        Self::ItineraryByIndexedLocations(Box::new(v))
+    }
+}
+
+impl From<ItineraryByReference> for LocationReference {
+    fn from(v: ItineraryByReference) -> Self {
+        Self::ItineraryByReference(Box::new(v))
+    }
+}
+
+impl From<AreaLocation> for LocationReference {
+    fn from(v: AreaLocation) -> Self {
+        Self::AreaLocation(Box::new(v))
+    }
+}
+
+impl From<LocationByReference> for LocationReference {
+    fn from(v: LocationByReference) -> Self {
+        Self::LocationByReference(Box::new(v))
+    }
+}
+
+impl From<LinearLocation> for LocationReference {
+    fn from(v: LinearLocation) -> Self {
+        Self::LinearLocation(Box::new(v))
+    }
+}
+
+impl From<SingleRoadLinearLocation> for LocationReference {
+    fn from(v: SingleRoadLinearLocation) -> Self {
+        Self::SingleRoadLinearLocation(Box::new(v))
+    }
+}
+
+impl From<PointLocation> for LocationReference {
+    fn from(v: PointLocation) -> Self {
+        Self::PointLocation(Box::new(v))
+    }
+}
+
+impl From<prk::PointLocationForParking> for LocationReference {
+    fn from(v: prk::PointLocationForParking) -> Self {
+        Self::PointLocationForParking(Box::new(v))
+    }
+}
+
+impl From<LocationGroupByList> for LocationReference {
+    fn from(v: LocationGroupByList) -> Self {
+        Self::LocationGroupByList(Box::new(v))
+    }
+}
+
+impl From<LocationGroupByReference> for LocationReference {
+    fn from(v: LocationGroupByReference) -> Self {
+        Self::LocationGroupByReference(Box::new(v))
+    }
+}
+
 impl LocationReference {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -18066,6 +18407,22 @@ impl LocationReference {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::ItineraryByIndexedLocations(_) => "loc:ItineraryByIndexedLocations",
+            Self::ItineraryByReference(_) => "loc:ItineraryByReference",
+            Self::AreaLocation(_) => "loc:AreaLocation",
+            Self::LocationByReference(_) => "loc:LocationByReference",
+            Self::LinearLocation(_) => "loc:LinearLocation",
+            Self::SingleRoadLinearLocation(_) => "loc:SingleRoadLinearLocation",
+            Self::PointLocation(_) => "loc:PointLocation",
+            Self::PointLocationForParking(_) => "prk:PointLocationForParking",
+            Self::LocationGroupByList(_) => "loc:LocationGroupByList",
+            Self::LocationGroupByReference(_) => "loc:LocationGroupByReference",
+        }
     }
 
     /// XML element `loc:_locationReferenceExtension`, which every kind has.
@@ -18119,17 +18476,22 @@ impl LocationReference {
                 },
             };
             match key {
-                1117 => if r.first(&mut seen)? { value = ItineraryByIndexedLocations::read_json(r)?.map(|v| Self::ItineraryByIndexedLocations(Box::new(v))); },
-                1119 => if r.first(&mut seen)? { value = ItineraryByReference::read_json(r)?.map(|v| Self::ItineraryByReference(Box::new(v))); },
-                1098 => if r.first(&mut seen)? { value = AreaLocation::read_json(r)?.map(|v| Self::AreaLocation(Box::new(v))); },
-                1134 => if r.first(&mut seen)? { value = LocationByReference::read_json(r)?.map(|v| Self::LocationByReference(Box::new(v))); },
-                1131 => if r.first(&mut seen)? { value = LinearLocation::read_json(r)?.map(|v| Self::LinearLocation(Box::new(v))); },
-                1201 => if r.first(&mut seen)? { value = SingleRoadLinearLocation::read_json(r)?.map(|v| Self::SingleRoadLinearLocation(Box::new(v))); },
-                1185 => if r.first(&mut seen)? { value = PointLocation::read_json(r)?.map(|v| Self::PointLocation(Box::new(v))); },
-                1710 => if r.first(&mut seen)? { value = prk::PointLocationForParking::read_json(r)?.map(|v| Self::PointLocationForParking(Box::new(v))); },
-                1137 => if r.first(&mut seen)? { value = LocationGroupByList::read_json(r)?.map(|v| Self::LocationGroupByList(Box::new(v))); },
-                1139 => if r.first(&mut seen)? { value = LocationGroupByReference::read_json(r)?.map(|v| Self::LocationGroupByReference(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                1117 => { let next = ItineraryByIndexedLocations::read_json(r)?.map(|v| Self::ItineraryByIndexedLocations(Box::new(v))); value = if seen { Self::join(value, next, r) } else { next }; seen = true; },
+                1119 => { let next = ItineraryByReference::read_json(r)?.map(|v| Self::ItineraryByReference(Box::new(v))); value = if seen { Self::join(value, next, r) } else { next }; seen = true; },
+                1098 => { let next = AreaLocation::read_json(r)?.map(|v| Self::AreaLocation(Box::new(v))); value = if seen { Self::join(value, next, r) } else { next }; seen = true; },
+                1134 => { let next = LocationByReference::read_json(r)?.map(|v| Self::LocationByReference(Box::new(v))); value = if seen { Self::join(value, next, r) } else { next }; seen = true; },
+                1131 => { let next = LinearLocation::read_json(r)?.map(|v| Self::LinearLocation(Box::new(v))); value = if seen { Self::join(value, next, r) } else { next }; seen = true; },
+                1201 => { let next = SingleRoadLinearLocation::read_json(r)?.map(|v| Self::SingleRoadLinearLocation(Box::new(v))); value = if seen { Self::join(value, next, r) } else { next }; seen = true; },
+                1185 => { let next = PointLocation::read_json(r)?.map(|v| Self::PointLocation(Box::new(v))); value = if seen { Self::join(value, next, r) } else { next }; seen = true; },
+                1710 => { let next = prk::PointLocationForParking::read_json(r)?.map(|v| Self::PointLocationForParking(Box::new(v))); value = if seen { Self::join(value, next, r) } else { next }; seen = true; },
+                1137 => { let next = LocationGroupByList::read_json(r)?.map(|v| Self::LocationGroupByList(Box::new(v))); value = if seen { Self::join(value, next, r) } else { next }; seen = true; },
+                1139 => { let next = LocationGroupByReference::read_json(r)?.map(|v| Self::LocationGroupByReference(Box::new(v))); value = if seen { Self::join(value, next, r) } else { next }; seen = true; },
+                _ => {
+                    pending = r.unprefixed(&[1117, 1119, 1098, 1134, 1131, 1201, 1185, 1710, 1137, 1139]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -18255,6 +18617,24 @@ pub enum AnyNamedArea {
     NutsNamedArea(Box<NutsNamedArea>),
 }
 
+impl From<NamedArea> for AnyNamedArea {
+    fn from(v: NamedArea) -> Self {
+        Self::NamedArea(Box::new(v))
+    }
+}
+
+impl From<IsoNamedArea> for AnyNamedArea {
+    fn from(v: IsoNamedArea) -> Self {
+        Self::IsoNamedArea(Box::new(v))
+    }
+}
+
+impl From<NutsNamedArea> for AnyNamedArea {
+    fn from(v: NutsNamedArea) -> Self {
+        Self::NutsNamedArea(Box::new(v))
+    }
+}
+
 impl AnyNamedArea {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -18271,6 +18651,15 @@ impl AnyNamedArea {
                 Self::NamedArea(Box::new(NamedArea::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::NamedArea(_) => "loc:NamedArea",
+            Self::IsoNamedArea(_) => "loc:IsoNamedArea",
+            Self::NutsNamedArea(_) => "loc:NutsNamedArea",
+        }
     }
 
     /// XML element `com:_namedAreaExtension`, which every kind has.
@@ -18355,7 +18744,12 @@ impl AnyNamedArea {
                 1143 => if r.first(&mut seen)? { value = NamedArea::read_json(r)?.map(|v| Self::NamedArea(Box::new(v))); },
                 1115 => if r.first(&mut seen)? { value = IsoNamedArea::read_json(r)?.map(|v| Self::IsoNamedArea(Box::new(v))); },
                 1146 => if r.first(&mut seen)? { value = NutsNamedArea::read_json(r)?.map(|v| Self::NutsNamedArea(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1143, 1115, 1146]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -18413,6 +18807,30 @@ pub enum NetworkLocation {
     PointLocationForParking(Box<prk::PointLocationForParking>),
 }
 
+impl From<LinearLocation> for NetworkLocation {
+    fn from(v: LinearLocation) -> Self {
+        Self::LinearLocation(Box::new(v))
+    }
+}
+
+impl From<SingleRoadLinearLocation> for NetworkLocation {
+    fn from(v: SingleRoadLinearLocation) -> Self {
+        Self::SingleRoadLinearLocation(Box::new(v))
+    }
+}
+
+impl From<PointLocation> for NetworkLocation {
+    fn from(v: PointLocation) -> Self {
+        Self::PointLocation(Box::new(v))
+    }
+}
+
+impl From<prk::PointLocationForParking> for NetworkLocation {
+    fn from(v: prk::PointLocationForParking) -> Self {
+        Self::PointLocationForParking(Box::new(v))
+    }
+}
+
 impl NetworkLocation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -18429,6 +18847,16 @@ impl NetworkLocation {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::LinearLocation(_) => "loc:LinearLocation",
+            Self::SingleRoadLinearLocation(_) => "loc:SingleRoadLinearLocation",
+            Self::PointLocation(_) => "loc:PointLocation",
+            Self::PointLocationForParking(_) => "prk:PointLocationForParking",
+        }
     }
 
     /// XML element `loc:_locationReferenceExtension`, which every kind has.
@@ -18534,7 +18962,12 @@ impl NetworkLocation {
                 1201 => if r.first(&mut seen)? { value = SingleRoadLinearLocation::read_json(r)?.map(|v| Self::SingleRoadLinearLocation(Box::new(v))); },
                 1185 => if r.first(&mut seen)? { value = PointLocation::read_json(r)?.map(|v| Self::PointLocation(Box::new(v))); },
                 1710 => if r.first(&mut seen)? { value = prk::PointLocationForParking::read_json(r)?.map(|v| Self::PointLocationForParking(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1131, 1201, 1185, 1710]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -18604,6 +19037,36 @@ pub enum OpenlrAreaLocationReference {
     OpenlrRectangleLocationReference(Box<OpenlrRectangleLocationReference>),
 }
 
+impl From<OpenlrCircleLocationReference> for OpenlrAreaLocationReference {
+    fn from(v: OpenlrCircleLocationReference) -> Self {
+        Self::OpenlrCircleLocationReference(Box::new(v))
+    }
+}
+
+impl From<OpenlrClosedLineLocationReference> for OpenlrAreaLocationReference {
+    fn from(v: OpenlrClosedLineLocationReference) -> Self {
+        Self::OpenlrClosedLineLocationReference(Box::new(v))
+    }
+}
+
+impl From<OpenlrGridLocationReference> for OpenlrAreaLocationReference {
+    fn from(v: OpenlrGridLocationReference) -> Self {
+        Self::OpenlrGridLocationReference(Box::new(v))
+    }
+}
+
+impl From<OpenlrPolygonLocationReference> for OpenlrAreaLocationReference {
+    fn from(v: OpenlrPolygonLocationReference) -> Self {
+        Self::OpenlrPolygonLocationReference(Box::new(v))
+    }
+}
+
+impl From<OpenlrRectangleLocationReference> for OpenlrAreaLocationReference {
+    fn from(v: OpenlrRectangleLocationReference) -> Self {
+        Self::OpenlrRectangleLocationReference(Box::new(v))
+    }
+}
+
 impl OpenlrAreaLocationReference {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -18621,6 +19084,17 @@ impl OpenlrAreaLocationReference {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::OpenlrCircleLocationReference(_) => "loc:OpenlrCircleLocationReference",
+            Self::OpenlrClosedLineLocationReference(_) => "loc:OpenlrClosedLineLocationReference",
+            Self::OpenlrGridLocationReference(_) => "loc:OpenlrGridLocationReference",
+            Self::OpenlrPolygonLocationReference(_) => "loc:OpenlrPolygonLocationReference",
+            Self::OpenlrRectangleLocationReference(_) => "loc:OpenlrRectangleLocationReference",
+        }
     }
 
     /// XML element `loc:_openlrAreaLocationReferenceExtension`, which every kind has.
@@ -18669,7 +19143,12 @@ impl OpenlrAreaLocationReference {
                 1158 => if r.first(&mut seen)? { value = OpenlrGridLocationReference::read_json(r)?.map(|v| Self::OpenlrGridLocationReference(Box::new(v))); },
                 1173 => if r.first(&mut seen)? { value = OpenlrPolygonLocationReference::read_json(r)?.map(|v| Self::OpenlrPolygonLocationReference(Box::new(v))); },
                 1176 => if r.first(&mut seen)? { value = OpenlrRectangleLocationReference::read_json(r)?.map(|v| Self::OpenlrRectangleLocationReference(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1152, 1154, 1158, 1173, 1176]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -18745,6 +19224,24 @@ pub enum OpenlrPointLocationReference {
     OpenlrGeoCoordinate(Box<OpenlrGeoCoordinate>),
 }
 
+impl From<OpenlrPoiWithAccessPoint> for OpenlrPointLocationReference {
+    fn from(v: OpenlrPoiWithAccessPoint) -> Self {
+        Self::OpenlrPoiWithAccessPoint(Box::new(v))
+    }
+}
+
+impl From<OpenlrPointAlongLine> for OpenlrPointLocationReference {
+    fn from(v: OpenlrPointAlongLine) -> Self {
+        Self::OpenlrPointAlongLine(Box::new(v))
+    }
+}
+
+impl From<OpenlrGeoCoordinate> for OpenlrPointLocationReference {
+    fn from(v: OpenlrGeoCoordinate) -> Self {
+        Self::OpenlrGeoCoordinate(Box::new(v))
+    }
+}
+
 impl OpenlrPointLocationReference {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -18760,6 +19257,15 @@ impl OpenlrPointLocationReference {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::OpenlrPoiWithAccessPoint(_) => "loc:OpenlrPoiWithAccessPoint",
+            Self::OpenlrPointAlongLine(_) => "loc:OpenlrPointAlongLine",
+            Self::OpenlrGeoCoordinate(_) => "loc:OpenlrGeoCoordinate",
+        }
     }
 
     /// XML element `loc:_openlrPointLocationReferenceExtension`, which every kind has.
@@ -18802,7 +19308,12 @@ impl OpenlrPointLocationReference {
                 1167 => if r.first(&mut seen)? { value = OpenlrPoiWithAccessPoint::read_json(r)?.map(|v| Self::OpenlrPoiWithAccessPoint(Box::new(v))); },
                 1169 => if r.first(&mut seen)? { value = OpenlrPointAlongLine::read_json(r)?.map(|v| Self::OpenlrPointAlongLine(Box::new(v))); },
                 1156 => if r.first(&mut seen)? { value = OpenlrGeoCoordinate::read_json(r)?.map(|v| Self::OpenlrGeoCoordinate(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1167, 1169, 1156]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -18856,6 +19367,18 @@ pub enum AnyPointLocation {
     PointLocationForParking(Box<prk::PointLocationForParking>),
 }
 
+impl From<PointLocation> for AnyPointLocation {
+    fn from(v: PointLocation) -> Self {
+        Self::PointLocation(Box::new(v))
+    }
+}
+
+impl From<prk::PointLocationForParking> for AnyPointLocation {
+    fn from(v: prk::PointLocationForParking) -> Self {
+        Self::PointLocationForParking(Box::new(v))
+    }
+}
+
 impl AnyPointLocation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -18871,6 +19394,14 @@ impl AnyPointLocation {
                 Self::PointLocation(Box::new(PointLocation::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::PointLocation(_) => "loc:PointLocation",
+            Self::PointLocationForParking(_) => "prk:PointLocationForParking",
+        }
     }
 
     /// XML element `loc:_locationReferenceExtension`, which every kind has.
@@ -19012,7 +19543,12 @@ impl AnyPointLocation {
             match key {
                 1185 => if r.first(&mut seen)? { value = PointLocation::read_json(r)?.map(|v| Self::PointLocation(Box::new(v))); },
                 1710 => if r.first(&mut seen)? { value = prk::PointLocationForParking::read_json(r)?.map(|v| Self::PointLocationForParking(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1185, 1710]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -19058,6 +19594,24 @@ pub enum PredefinedLocationReference {
     PredefinedLocationGroup(Box<PredefinedLocationGroup>),
 }
 
+impl From<PredefinedItinerary> for PredefinedLocationReference {
+    fn from(v: PredefinedItinerary) -> Self {
+        Self::PredefinedItinerary(Box::new(v))
+    }
+}
+
+impl From<PredefinedLocation> for PredefinedLocationReference {
+    fn from(v: PredefinedLocation) -> Self {
+        Self::PredefinedLocation(Box::new(v))
+    }
+}
+
+impl From<PredefinedLocationGroup> for PredefinedLocationReference {
+    fn from(v: PredefinedLocationGroup) -> Self {
+        Self::PredefinedLocationGroup(Box::new(v))
+    }
+}
+
 impl PredefinedLocationReference {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -19073,6 +19627,15 @@ impl PredefinedLocationReference {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::PredefinedItinerary(_) => "loc:PredefinedItinerary",
+            Self::PredefinedLocation(_) => "loc:PredefinedLocation",
+            Self::PredefinedLocationGroup(_) => "loc:PredefinedLocationGroup",
+        }
     }
 
     /// XML element `loc:_predefinedLocationReferenceExtension`, which every kind has.
@@ -19115,7 +19678,12 @@ impl PredefinedLocationReference {
                 1189 => if r.first(&mut seen)? { value = PredefinedItinerary::read_json(r)?.map(|v| Self::PredefinedItinerary(Box::new(v))); },
                 1191 => if r.first(&mut seen)? { value = PredefinedLocation::read_json(r)?.map(|v| Self::PredefinedLocation(Box::new(v))); },
                 1193 => if r.first(&mut seen)? { value = PredefinedLocationGroup::read_json(r)?.map(|v| Self::PredefinedLocationGroup(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1189, 1191, 1193]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -19169,6 +19737,18 @@ pub enum AnyRoadInformation {
     RoadInformationEnhanced(Box<prk::RoadInformationEnhanced>),
 }
 
+impl From<RoadInformation> for AnyRoadInformation {
+    fn from(v: RoadInformation) -> Self {
+        Self::RoadInformation(Box::new(v))
+    }
+}
+
+impl From<prk::RoadInformationEnhanced> for AnyRoadInformation {
+    fn from(v: prk::RoadInformationEnhanced) -> Self {
+        Self::RoadInformationEnhanced(Box::new(v))
+    }
+}
+
 impl AnyRoadInformation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -19184,6 +19764,14 @@ impl AnyRoadInformation {
                 Self::RoadInformation(Box::new(RoadInformation::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::RoadInformation(_) => "loc:RoadInformation",
+            Self::RoadInformationEnhanced(_) => "prk:RoadInformationEnhanced",
+        }
     }
 
     /// XML element `loc:roadDestination`, which every kind has.
@@ -19253,7 +19841,12 @@ impl AnyRoadInformation {
             match key {
                 1199 => if r.first(&mut seen)? { value = RoadInformation::read_json(r)?.map(|v| Self::RoadInformation(Box::new(v))); },
                 1720 => if r.first(&mut seen)? { value = prk::RoadInformationEnhanced::read_json(r)?.map(|v| Self::RoadInformationEnhanced(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1199, 1720]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -19297,6 +19890,18 @@ pub enum TpegAreaLocation {
     TpegNamedOnlyArea(Box<TpegNamedOnlyArea>),
 }
 
+impl From<TpegGeometricArea> for TpegAreaLocation {
+    fn from(v: TpegGeometricArea) -> Self {
+        Self::TpegGeometricArea(Box::new(v))
+    }
+}
+
+impl From<TpegNamedOnlyArea> for TpegAreaLocation {
+    fn from(v: TpegNamedOnlyArea) -> Self {
+        Self::TpegNamedOnlyArea(Box::new(v))
+    }
+}
+
 impl TpegAreaLocation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -19311,6 +19916,14 @@ impl TpegAreaLocation {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::TpegGeometricArea(_) => "loc:TpegGeometricArea",
+            Self::TpegNamedOnlyArea(_) => "loc:TpegNamedOnlyArea",
+        }
     }
 
     /// XML element `loc:tpegAreaLocationType`, which every kind has.
@@ -19366,7 +19979,12 @@ impl TpegAreaLocation {
             match key {
                 1209 => if r.first(&mut seen)? { value = TpegGeometricArea::read_json(r)?.map(|v| Self::TpegGeometricArea(Box::new(v))); },
                 1217 => if r.first(&mut seen)? { value = TpegNamedOnlyArea::read_json(r)?.map(|v| Self::TpegNamedOnlyArea(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1209, 1217]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -19410,6 +20028,18 @@ pub enum TpegPoint {
     TpegNonJunctionPoint(Box<TpegNonJunctionPoint>),
 }
 
+impl From<TpegJunction> for TpegPoint {
+    fn from(v: TpegJunction) -> Self {
+        Self::TpegJunction(Box::new(v))
+    }
+}
+
+impl From<TpegNonJunctionPoint> for TpegPoint {
+    fn from(v: TpegNonJunctionPoint) -> Self {
+        Self::TpegNonJunctionPoint(Box::new(v))
+    }
+}
+
 impl TpegPoint {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -19424,6 +20054,14 @@ impl TpegPoint {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::TpegJunction(_) => "loc:TpegJunction",
+            Self::TpegNonJunctionPoint(_) => "loc:TpegNonJunctionPoint",
+        }
     }
 
     /// XML element `loc:_tpegPointExtension`, which every kind has.
@@ -19463,7 +20101,12 @@ impl TpegPoint {
             match key {
                 1213 => if r.first(&mut seen)? { value = TpegJunction::read_json(r)?.map(|v| Self::TpegJunction(Box::new(v))); },
                 1219 => if r.first(&mut seen)? { value = TpegNonJunctionPoint::read_json(r)?.map(|v| Self::TpegNonJunctionPoint(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1213, 1219]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -19507,6 +20150,18 @@ pub enum TpegPointLocation {
     TpegSimplePoint(Box<TpegSimplePoint>),
 }
 
+impl From<TpegFramedPoint> for TpegPointLocation {
+    fn from(v: TpegFramedPoint) -> Self {
+        Self::TpegFramedPoint(Box::new(v))
+    }
+}
+
+impl From<TpegSimplePoint> for TpegPointLocation {
+    fn from(v: TpegSimplePoint) -> Self {
+        Self::TpegSimplePoint(Box::new(v))
+    }
+}
+
 impl TpegPointLocation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -19521,6 +20176,14 @@ impl TpegPointLocation {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::TpegFramedPoint(_) => "loc:TpegFramedPoint",
+            Self::TpegSimplePoint(_) => "loc:TpegSimplePoint",
+        }
     }
 
     /// XML element `loc:tpegDirection`, which every kind has.
@@ -19568,7 +20231,12 @@ impl TpegPointLocation {
             match key {
                 1207 => if r.first(&mut seen)? { value = TpegFramedPoint::read_json(r)?.map(|v| Self::TpegFramedPoint(Box::new(v))); },
                 1225 => if r.first(&mut seen)? { value = TpegSimplePoint::read_json(r)?.map(|v| Self::TpegSimplePoint(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1207, 1225]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {

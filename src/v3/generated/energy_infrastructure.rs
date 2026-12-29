@@ -1627,9 +1627,9 @@ impl Connector {
                     0x80778 => { let v = r.string()?; e2.extend(v); }
                     0x8073f => { let v = r.enumeration::<ChargingModeEnum>()?; r.set(&mut e3, v, 1855); }
                     0x80765 => { let v = r.enumeration::<ConnectorFormatTypeEnum>()?; r.set(&mut e4, v, 1893); }
-                    0x80940 => { let v = r.value::<f32>()?; r.set(&mut e5, v, 2368); }
-                    0x80ccb => { let v = r.value::<f32>()?; r.set(&mut e6, v, 3275); }
-                    0x80945 => { let v = r.value::<f32>()?; r.set(&mut e7, v, 2373); }
+                    0x80940 => { let v = r.value::<f64>()?; r.set(&mut e5, v, 2368); }
+                    0x80ccb => { let v = r.value::<f64>()?; r.set(&mut e6, v, 3275); }
+                    0x80945 => { let v = r.value::<f64>()?; r.set(&mut e7, v, 2373); }
                     0x80462 => { let v = r.raw()?; r.set(&mut e8, v.map(Box::new), 1122); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -1716,9 +1716,9 @@ impl Connector {
                 470 => if r.first(&mut seen[2])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.string()? { f2.push(v); } } },
                 329 => if r.first(&mut seen[3])? { f3 = r.enumeration::<ChargingModeEnum>()?; },
                 451 => if r.first(&mut seen[4])? { f4 = r.enumeration::<ConnectorFormatTypeEnum>()?; },
-                1269 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
-                2656 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
-                1274 => if r.first(&mut seen[7])? { f7 = r.number::<f32>()?; },
+                1269 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
+                2656 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
+                1274 => if r.first(&mut seen[7])? { f7 = r.number::<f64>()?; },
                 613 => if r.first(&mut seen[8])? { f8 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -1774,17 +1774,17 @@ impl Connector {
         match &self.max_power_at_socket {
             Some(v) => {
                 w.key(1269)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(1269, w.missing("maxPowerAtSocket"))?,
         }
         if let Some(v) = &self.voltage {
             w.key(2656)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.maximum_current {
             w.key(1274)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.connector_extension {
             w.key(613)?;
@@ -1929,8 +1929,8 @@ impl DieselRefillPoint {
                     0xa0bee => { let v = fac::SupplementalFacility::read(r)?; e19.extend(v); }
                     0xa04b6 => { let v = r.raw()?; r.set(&mut e20, v.map(Box::new), 1206); }
                     0x8079d => { let v = r.enumeration::<DeliveryUnitEnum>()?; r.set(&mut e21, v, 1949); }
-                    0x80946 => { let v = r.value::<f32>()?; r.set(&mut e22, v, 2374); }
-                    0x80978 => { let v = r.value::<f32>()?; r.set(&mut e23, v, 2424); }
+                    0x80946 => { let v = r.value::<f64>()?; r.set(&mut e22, v, 2374); }
+                    0x80978 => { let v = r.value::<f64>()?; r.set(&mut e23, v, 2424); }
                     0x80988 => { let v = r.multilingual()?; r.set(&mut e24, v, 2440); }
                     0x80b2e => { let v = r.enumeration::<fac::ReservationTypeEnum>()?; r.set(&mut e25, v, 2862); }
                     0x80b89 => { let v = Some(ServiceType::read(r)?); r.set(&mut e26, v.map(Box::new), 2953); }
@@ -2112,8 +2112,8 @@ impl DieselRefillPoint {
                 2218 => if r.first(&mut seen[21])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = fac::SupplementalFacility::read_json(r)? { f21.push(v); } } },
                 763 => if r.first(&mut seen[22])? { f22 = r.raw_object()?.map(Box::new); },
                 534 => if r.first(&mut seen[23])? { f23 = r.enumeration::<DeliveryUnitEnum>()?; },
-                1275 => if r.first(&mut seen[24])? { f24 = r.number::<f32>()?; },
-                1326 => if r.first(&mut seen[25])? { f25 = r.number::<f32>()?; },
+                1275 => if r.first(&mut seen[24])? { f24 = r.number::<f64>()?; },
+                1326 => if r.first(&mut seen[25])? { f25 = r.number::<f64>()?; },
                 1342 => if r.first(&mut seen[26])? { f26 = r.multilingual()?; },
                 1885 => if r.first(&mut seen[27])? { f27 = r.enumeration::<fac::ReservationTypeEnum>()?; },
                 2040 => if r.first(&mut seen[28])? { f28 = ServiceType::read_json(r)?.map(Box::new); },
@@ -2317,11 +2317,11 @@ impl DieselRefillPoint {
         }
         if let Some(v) = &self.maximum_delivery_amount {
             w.key(1275)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.minimum_delivery_amount {
             w.key(1326)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.model_type {
             w.key(1342)?;
@@ -3014,16 +3014,16 @@ impl ElectricChargingPoint {
                     0xa0bee => { let v = fac::SupplementalFacility::read(r)?; e19.extend(v); }
                     0xa04b6 => { let v = r.raw()?; r.set(&mut e20, v.map(Box::new), 1206); }
                     0x8079d => { let v = r.enumeration::<DeliveryUnitEnum>()?; r.set(&mut e21, v, 1949); }
-                    0x80946 => { let v = r.value::<f32>()?; r.set(&mut e22, v, 2374); }
-                    0x80978 => { let v = r.value::<f32>()?; r.set(&mut e23, v, 2424); }
+                    0x80946 => { let v = r.value::<f64>()?; r.set(&mut e22, v, 2374); }
+                    0x80978 => { let v = r.value::<f64>()?; r.set(&mut e23, v, 2424); }
                     0x80988 => { let v = r.multilingual()?; r.set(&mut e24, v, 2440); }
                     0x80b2e => { let v = r.enumeration::<fac::ReservationTypeEnum>()?; r.set(&mut e25, v, 2862); }
                     0x80b89 => { let v = Some(ServiceType::read(r)?); r.set(&mut e26, v.map(Box::new), 2953); }
                     0x805b5 => { let v = r.raw()?; r.set(&mut e27, v.map(Box::new), 1461); }
                     0x80c7a => { let v = r.enumeration::<ChargingPointUsageTypeEnum>()?; e28.extend(v); }
                     0x80ca8 => { let v = r.enumeration::<VehicleToGridCommunicationTypeEnum>()?; e29.extend(v); }
-                    0x8070b => { let v = r.value::<f32>()?; e30.extend(v); }
-                    0x80708 => { let v = r.value::<f32>()?; e31.extend(v); }
+                    0x8070b => { let v = r.value::<f64>()?; e30.extend(v); }
+                    0x80708 => { let v = r.value::<f64>()?; e31.extend(v); }
                     0x80764 => { let v = Some(Connector::read(r)?); e32.extend(v); }
                     0x807eb => { let v = Some(ElectricEnergyMix::read(r)?); e33.extend(v); }
                     0x80ca6 => { let v = Some(VehicleSpace::read(r)?); e34.extend(v); }
@@ -3217,16 +3217,16 @@ impl ElectricChargingPoint {
                 2218 => if r.first(&mut seen[21])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = fac::SupplementalFacility::read_json(r)? { f21.push(v); } } },
                 763 => if r.first(&mut seen[22])? { f22 = r.raw_object()?.map(Box::new); },
                 534 => if r.first(&mut seen[23])? { f23 = r.enumeration::<DeliveryUnitEnum>()?; },
-                1275 => if r.first(&mut seen[24])? { f24 = r.number::<f32>()?; },
-                1326 => if r.first(&mut seen[25])? { f25 = r.number::<f32>()?; },
+                1275 => if r.first(&mut seen[24])? { f24 = r.number::<f64>()?; },
+                1326 => if r.first(&mut seen[25])? { f25 = r.number::<f64>()?; },
                 1342 => if r.first(&mut seen[26])? { f26 = r.multilingual()?; },
                 1885 => if r.first(&mut seen[27])? { f27 = r.enumeration::<fac::ReservationTypeEnum>()?; },
                 2040 => if r.first(&mut seen[28])? { f28 = ServiceType::read_json(r)?.map(Box::new); },
                 640 => if r.first(&mut seen[29])? { f29 = r.raw_object()?.map(Box::new); },
                 2527 => if r.first(&mut seen[30])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<ChargingPointUsageTypeEnum>()? { f30.push(v); } } },
                 2572 => if r.first(&mut seen[31])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<VehicleToGridCommunicationTypeEnum>()? { f31.push(v); } } },
-                278 => if r.first(&mut seen[32])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.number::<f32>()? { f32.push(v); } } },
-                275 => if r.first(&mut seen[33])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.number::<f32>()? { f33.push(v); } } },
+                278 => if r.first(&mut seen[32])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.number::<f64>()? { f32.push(v); } } },
+                275 => if r.first(&mut seen[33])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.number::<f64>()? { f33.push(v); } } },
                 450 => if r.first(&mut seen[34])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = Connector::read_json(r)? { f34.push(v); } } },
                 647 => if r.first(&mut seen[35])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = ElectricEnergyMix::read_json(r)? { f35.push(v); } } },
                 2570 => if r.first(&mut seen[36])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = VehicleSpace::read_json(r)? { f36.push(v); } } },
@@ -3432,11 +3432,11 @@ impl ElectricChargingPoint {
         }
         if let Some(v) = &self.maximum_delivery_amount {
             w.key(1275)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.minimum_delivery_amount {
             w.key(1326)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.model_type {
             w.key(1342)?;
@@ -3477,7 +3477,7 @@ impl ElectricChargingPoint {
             w.begin_array()?;
             for v in &self.available_voltage {
                 w.item()?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             w.end_array()?;
         }
@@ -3486,7 +3486,7 @@ impl ElectricChargingPoint {
             w.begin_array()?;
             for v in &self.available_charging_power {
                 w.item()?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             w.end_array()?;
         }
@@ -3614,12 +3614,12 @@ impl ElectricChargingPointStatus {
                     0xa0bef => { let v = Some(fac::SupplementalFacilityStatus::read(r)?); e9.extend(v); }
                     0xa04b9 => { let v = r.raw()?; r.set(&mut e10, v.map(Box::new), 1209); }
                     0x80bce => { let v = r.enumeration::<RefillPointStatusEnum>()?; r.set(&mut e11, v, 3022); }
-                    0x80c69 => { let v = r.value::<f32>()?; r.set(&mut e12, v, 3177); }
+                    0x80c69 => { let v = r.value::<f64>()?; r.set(&mut e12, v, 3177); }
                     0x80ccd => { let v = Some(fac::DurationValue::read(r)?); r.set(&mut e13, v.map(Box::new), 3277); }
                     0x805b6 => { let v = r.raw()?; r.set(&mut e14, v.map(Box::new), 1462); }
-                    0x80b22 => { let v = r.value::<f32>()?; r.set(&mut e15, v, 2850); }
-                    0x80783 => { let v = r.value::<f32>()?; r.set(&mut e16, v, 1923); }
-                    0x80781 => { let v = r.value::<f32>()?; r.set(&mut e17, v, 1921); }
+                    0x80b22 => { let v = r.value::<f64>()?; r.set(&mut e15, v, 2850); }
+                    0x80783 => { let v = r.value::<f64>()?; r.set(&mut e16, v, 1923); }
+                    0x80781 => { let v = r.value::<f64>()?; r.set(&mut e17, v, 1921); }
                     0x8099c => { let v = r.date_time()?; e18.extend(v); }
                     0x807ec => { let v = Some(ElectricEnergyMix::read(r)?); e19.extend(v); }
                     0x8049a => { let v = r.raw()?; r.set(&mut e20, v.map(Box::new), 1178); }
@@ -3751,12 +3751,12 @@ impl ElectricChargingPointStatus {
                 2219 => if r.first(&mut seen[9])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = fac::SupplementalFacilityStatus::read_json(r)? { f9.push(v); } } },
                 766 => if r.first(&mut seen[10])? { f10 = r.raw_object()?.map(Box::new); },
                 2187 => if r.first(&mut seen[11])? { f11 = r.enumeration::<RefillPointStatusEnum>()?; },
-                2510 => if r.first(&mut seen[12])? { f12 = r.number::<f32>()?; },
+                2510 => if r.first(&mut seen[12])? { f12 = r.number::<f64>()?; },
                 2658 => if r.first(&mut seen[13])? { f13 = fac::DurationValue::read_json(r)?.map(Box::new); },
                 642 => if r.first(&mut seen[14])? { f14 = r.raw_object()?.map(Box::new); },
-                1850 => if r.first(&mut seen[15])? { f15 = r.number::<f32>()?; },
-                481 => if r.first(&mut seen[16])? { f16 = r.number::<f32>()?; },
-                479 => if r.first(&mut seen[17])? { f17 = r.number::<f32>()?; },
+                1850 => if r.first(&mut seen[15])? { f15 = r.number::<f64>()?; },
+                481 => if r.first(&mut seen[16])? { f16 = r.number::<f64>()?; },
+                479 => if r.first(&mut seen[17])? { f17 = r.number::<f64>()?; },
                 1360 => if r.first(&mut seen[18])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.date_time()? { f18.push(v); } } },
                 648 => if r.first(&mut seen[19])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = ElectricEnergyMix::read_json(r)? { f19.push(v); } } },
                 621 => if r.first(&mut seen[20])? { f20 = r.raw_object()?.map(Box::new); },
@@ -3856,7 +3856,7 @@ impl ElectricChargingPointStatus {
         }
         if let Some(v) = &self.units_in_stock {
             w.key(2510)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.waiting_time {
             w.key(2658)?;
@@ -3868,15 +3868,15 @@ impl ElectricChargingPointStatus {
         }
         if let Some(v) = &self.remaining_charging_time {
             w.key(1850)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.current_voltage {
             w.key(481)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.current_charging_power {
             w.key(479)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if !self.next_available_charging_slots.is_empty() {
             w.key(1360)?;
@@ -3950,8 +3950,8 @@ impl ElectricEnergyMix {
                 match key {
                     0x8080c => { let v = r.multilingual()?; r.set(&mut e0, v, 2060); }
                     0x808d9 => { let v = r.value::<bool>()?; r.set(&mut e1, v, 2265); }
-                    0x80732 => { let v = r.value::<f32>()?; r.set(&mut e2, v, 1842); }
-                    0x809b3 => { let v = r.value::<f32>()?; r.set(&mut e3, v, 2483); }
+                    0x80732 => { let v = r.value::<f64>()?; r.set(&mut e2, v, 1842); }
+                    0x809b3 => { let v = r.value::<f64>()?; r.set(&mut e3, v, 2483); }
                     0x809b0 => { let v = r.value::<bool>()?; r.set(&mut e4, v, 2480); }
                     0x807ed => { let v = Some(ElectricEnergySourceRatio::read(r)?); e5.extend(v); }
                     0x8080d => { let v = fac::Organisation::read(r)?; r.set(&mut e6, v, 2061); }
@@ -4038,8 +4038,8 @@ impl ElectricEnergyMix {
                 674 => if r.first(&mut seen[0])? { f0 = r.number::<i64>()?; },
                 679 => if r.first(&mut seen[1])? { f1 = r.multilingual()?; },
                 1012 => if r.first(&mut seen[2])? { f2 = r.boolean()?; },
-                316 => if r.first(&mut seen[3])? { f3 = r.number::<f32>()?; },
-                1383 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
+                316 => if r.first(&mut seen[3])? { f3 = r.number::<f64>()?; },
+                1383 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
                 1380 => if r.first(&mut seen[5])? { f5 = r.boolean()?; },
                 649 => if r.first(&mut seen[6])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = ElectricEnergySourceRatio::read_json(r)? { f6.push(v); } } },
                 680 => if r.first(&mut seen[7])? { f7 = fac::Organisation::read_json(r)?; },
@@ -4085,11 +4085,11 @@ impl ElectricEnergyMix {
         }
         if let Some(v) = &self.carbon_dioxide_impact {
             w.key(316)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.nuclear_waste_impact {
             w.key(1383)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.not_available {
             w.key(1380)?;
@@ -6668,7 +6668,7 @@ impl EnergyPricingPolicy {
                 match key {
                     0x80abc => { let v = r.enumeration::<PricingPolicyEnum>()?; e0.extend(v); }
                     0x80752 => { let v = r.value::<bool>()?; r.set(&mut e1, v, 1874); }
-                    0x807c3 => { let v = r.value::<f32>()?; r.set(&mut e2, v, 1987); }
+                    0x807c3 => { let v = r.value::<f64>()?; r.set(&mut e2, v, 1987); }
                     0x80947 => { let v = r.value::<Decimal>()?; r.set(&mut e3, v, 2375); }
                     0x80979 => { let v = r.value::<Decimal>()?; r.set(&mut e4, v, 2425); }
                     0x806b9 => { let v = r.multilingual()?; r.set(&mut e5, v, 1721); }
@@ -6741,7 +6741,7 @@ impl EnergyPricingPolicy {
             match key {
                 1646 => if r.first(&mut seen[0])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<PricingPolicyEnum>()? { f0.push(v); } } },
                 416 => if r.first(&mut seen[1])? { f1 = r.boolean()?; },
-                572 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
+                572 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
                 1276 => if r.first(&mut seen[3])? { f3 = r.number::<Decimal>()?; },
                 1327 => if r.first(&mut seen[4])? { f4 = r.number::<Decimal>()?; },
                 61 => if r.first(&mut seen[5])? { f5 = r.multilingual()?; },
@@ -6780,15 +6780,15 @@ impl EnergyPricingPolicy {
         }
         if let Some(v) = &self.discount {
             w.key(572)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.maximum_delivery_fee {
             w.key(1276)?;
-            w.digits("maximumDeliveryFee", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.minimum_delivery_fee {
             w.key(1327)?;
-            w.digits("minimumDeliveryFee", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.additional_information {
             w.key(61)?;
@@ -6940,15 +6940,15 @@ impl HydrogenRefillPoint {
                     0xa0bee => { let v = fac::SupplementalFacility::read(r)?; e19.extend(v); }
                     0xa04b6 => { let v = r.raw()?; r.set(&mut e20, v.map(Box::new), 1206); }
                     0x8079d => { let v = r.enumeration::<DeliveryUnitEnum>()?; r.set(&mut e21, v, 1949); }
-                    0x80946 => { let v = r.value::<f32>()?; r.set(&mut e22, v, 2374); }
-                    0x80978 => { let v = r.value::<f32>()?; r.set(&mut e23, v, 2424); }
+                    0x80946 => { let v = r.value::<f64>()?; r.set(&mut e22, v, 2374); }
+                    0x80978 => { let v = r.value::<f64>()?; r.set(&mut e23, v, 2424); }
                     0x80988 => { let v = r.multilingual()?; r.set(&mut e24, v, 2440); }
                     0x80b2e => { let v = r.enumeration::<fac::ReservationTypeEnum>()?; r.set(&mut e25, v, 2862); }
                     0x80b89 => { let v = Some(ServiceType::read(r)?); r.set(&mut e26, v.map(Box::new), 2953); }
                     0x805b5 => { let v = r.raw()?; r.set(&mut e27, v.map(Box::new), 1461); }
                     0x80b0f => { let v = r.enumeration::<RefillSolutionHydrogenEnum>()?; r.set(&mut e28, v, 2831); }
                     0x80ac6 => { let v = r.enumeration::<HydrogenFuellingProcessProtocolEnum>()?; r.set(&mut e29, v, 2758); }
-                    0x80b26 => { let v = r.value::<f32>()?; r.set(&mut e30, v, 2854); }
+                    0x80b26 => { let v = r.value::<f64>()?; r.set(&mut e30, v, 2854); }
                     0x804e2 => { let v = r.raw()?; r.set(&mut e31, v.map(Box::new), 1250); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -7131,15 +7131,15 @@ impl HydrogenRefillPoint {
                 2218 => if r.first(&mut seen[21])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = fac::SupplementalFacility::read_json(r)? { f21.push(v); } } },
                 763 => if r.first(&mut seen[22])? { f22 = r.raw_object()?.map(Box::new); },
                 534 => if r.first(&mut seen[23])? { f23 = r.enumeration::<DeliveryUnitEnum>()?; },
-                1275 => if r.first(&mut seen[24])? { f24 = r.number::<f32>()?; },
-                1326 => if r.first(&mut seen[25])? { f25 = r.number::<f32>()?; },
+                1275 => if r.first(&mut seen[24])? { f24 = r.number::<f64>()?; },
+                1326 => if r.first(&mut seen[25])? { f25 = r.number::<f64>()?; },
                 1342 => if r.first(&mut seen[26])? { f26 = r.multilingual()?; },
                 1885 => if r.first(&mut seen[27])? { f27 = r.enumeration::<fac::ReservationTypeEnum>()?; },
                 2040 => if r.first(&mut seen[28])? { f28 = ServiceType::read_json(r)?.map(Box::new); },
                 640 => if r.first(&mut seen[29])? { f29 = r.raw_object()?.map(Box::new); },
                 1831 => if r.first(&mut seen[30])? { f30 = r.enumeration::<RefillSolutionHydrogenEnum>()?; },
                 1758 => if r.first(&mut seen[31])? { f31 = r.enumeration::<HydrogenFuellingProcessProtocolEnum>()?; },
-                1854 => if r.first(&mut seen[32])? { f32 = r.number::<f32>()?; },
+                1854 => if r.first(&mut seen[32])? { f32 = r.number::<f64>()?; },
                 635 => if r.first(&mut seen[33])? { f33 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -7339,11 +7339,11 @@ impl HydrogenRefillPoint {
         }
         if let Some(v) = &self.maximum_delivery_amount {
             w.key(1275)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.minimum_delivery_amount {
             w.key(1326)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.model_type {
             w.key(1342)?;
@@ -7374,7 +7374,7 @@ impl HydrogenRefillPoint {
         }
         if let Some(v) = &self.renewable_sources_ratio {
             w.key(1854)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.hydrogen_refill_point_extension {
             w.key(635)?;
@@ -7516,8 +7516,8 @@ impl OrganicGasRefillPoint {
                     0xa0bee => { let v = fac::SupplementalFacility::read(r)?; e19.extend(v); }
                     0xa04b6 => { let v = r.raw()?; r.set(&mut e20, v.map(Box::new), 1206); }
                     0x8079d => { let v = r.enumeration::<DeliveryUnitEnum>()?; r.set(&mut e21, v, 1949); }
-                    0x80946 => { let v = r.value::<f32>()?; r.set(&mut e22, v, 2374); }
-                    0x80978 => { let v = r.value::<f32>()?; r.set(&mut e23, v, 2424); }
+                    0x80946 => { let v = r.value::<f64>()?; r.set(&mut e22, v, 2374); }
+                    0x80978 => { let v = r.value::<f64>()?; r.set(&mut e23, v, 2424); }
                     0x80988 => { let v = r.multilingual()?; r.set(&mut e24, v, 2440); }
                     0x80b2e => { let v = r.enumeration::<fac::ReservationTypeEnum>()?; r.set(&mut e25, v, 2862); }
                     0x80b89 => { let v = Some(ServiceType::read(r)?); r.set(&mut e26, v.map(Box::new), 2953); }
@@ -7695,8 +7695,8 @@ impl OrganicGasRefillPoint {
                 2218 => if r.first(&mut seen[21])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = fac::SupplementalFacility::read_json(r)? { f21.push(v); } } },
                 763 => if r.first(&mut seen[22])? { f22 = r.raw_object()?.map(Box::new); },
                 534 => if r.first(&mut seen[23])? { f23 = r.enumeration::<DeliveryUnitEnum>()?; },
-                1275 => if r.first(&mut seen[24])? { f24 = r.number::<f32>()?; },
-                1326 => if r.first(&mut seen[25])? { f25 = r.number::<f32>()?; },
+                1275 => if r.first(&mut seen[24])? { f24 = r.number::<f64>()?; },
+                1326 => if r.first(&mut seen[25])? { f25 = r.number::<f64>()?; },
                 1342 => if r.first(&mut seen[26])? { f26 = r.multilingual()?; },
                 1885 => if r.first(&mut seen[27])? { f27 = r.enumeration::<fac::ReservationTypeEnum>()?; },
                 2040 => if r.first(&mut seen[28])? { f28 = ServiceType::read_json(r)?.map(Box::new); },
@@ -7898,11 +7898,11 @@ impl OrganicGasRefillPoint {
         }
         if let Some(v) = &self.maximum_delivery_amount {
             w.key(1275)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.minimum_delivery_amount {
             w.key(1326)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.model_type {
             w.key(1342)?;
@@ -8078,15 +8078,15 @@ impl PetrolRefillPoint {
                     0xa0bee => { let v = fac::SupplementalFacility::read(r)?; e19.extend(v); }
                     0xa04b6 => { let v = r.raw()?; r.set(&mut e20, v.map(Box::new), 1206); }
                     0x8079d => { let v = r.enumeration::<DeliveryUnitEnum>()?; r.set(&mut e21, v, 1949); }
-                    0x80946 => { let v = r.value::<f32>()?; r.set(&mut e22, v, 2374); }
-                    0x80978 => { let v = r.value::<f32>()?; r.set(&mut e23, v, 2424); }
+                    0x80946 => { let v = r.value::<f64>()?; r.set(&mut e22, v, 2374); }
+                    0x80978 => { let v = r.value::<f64>()?; r.set(&mut e23, v, 2424); }
                     0x80988 => { let v = r.multilingual()?; r.set(&mut e24, v, 2440); }
                     0x80b2e => { let v = r.enumeration::<fac::ReservationTypeEnum>()?; r.set(&mut e25, v, 2862); }
                     0x80b89 => { let v = Some(ServiceType::read(r)?); r.set(&mut e26, v.map(Box::new), 2953); }
                     0x805b5 => { let v = r.raw()?; r.set(&mut e27, v.map(Box::new), 1461); }
                     0x80a71 => { let v = r.enumeration::<PetrolTypeEnum>()?; e28.extend(v); }
                     0x809e6 => { let v = r.value::<u64>()?; r.set(&mut e29, v, 2534); }
-                    0x80720 => { let v = r.value::<f32>()?; r.set(&mut e30, v, 1824); }
+                    0x80720 => { let v = r.value::<f64>()?; r.set(&mut e30, v, 1824); }
                     0x80722 => { let v = r.enumeration::<BioethanolTypeEnum>()?; r.set(&mut e31, v, 1826); }
                     0x80577 => { let v = r.raw()?; r.set(&mut e32, v.map(Box::new), 1399); }
                     _ => match r.fallback(key, Self::FIELDS) {
@@ -8269,15 +8269,15 @@ impl PetrolRefillPoint {
                 2218 => if r.first(&mut seen[21])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = fac::SupplementalFacility::read_json(r)? { f21.push(v); } } },
                 763 => if r.first(&mut seen[22])? { f22 = r.raw_object()?.map(Box::new); },
                 534 => if r.first(&mut seen[23])? { f23 = r.enumeration::<DeliveryUnitEnum>()?; },
-                1275 => if r.first(&mut seen[24])? { f24 = r.number::<f32>()?; },
-                1326 => if r.first(&mut seen[25])? { f25 = r.number::<f32>()?; },
+                1275 => if r.first(&mut seen[24])? { f24 = r.number::<f64>()?; },
+                1326 => if r.first(&mut seen[25])? { f25 = r.number::<f64>()?; },
                 1342 => if r.first(&mut seen[26])? { f26 = r.multilingual()?; },
                 1885 => if r.first(&mut seen[27])? { f27 = r.enumeration::<fac::ReservationTypeEnum>()?; },
                 2040 => if r.first(&mut seen[28])? { f28 = ServiceType::read_json(r)?.map(Box::new); },
                 640 => if r.first(&mut seen[29])? { f29 = r.raw_object()?.map(Box::new); },
                 1571 => if r.first(&mut seen[30])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.enumeration::<PetrolTypeEnum>()? { f30.push(v); } } },
                 1434 => if r.first(&mut seen[31])? { f31 = r.number::<u64>()?; },
-                299 => if r.first(&mut seen[32])? { f32 = r.number::<f32>()?; },
+                299 => if r.first(&mut seen[32])? { f32 = r.number::<f64>()?; },
                 301 => if r.first(&mut seen[33])? { f33 = r.enumeration::<BioethanolTypeEnum>()?; },
                 639 => if r.first(&mut seen[34])? { f34 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -8478,11 +8478,11 @@ impl PetrolRefillPoint {
         }
         if let Some(v) = &self.maximum_delivery_amount {
             w.key(1275)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.minimum_delivery_amount {
             w.key(1326)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.model_type {
             w.key(1342)?;
@@ -8515,7 +8515,7 @@ impl PetrolRefillPoint {
         }
         if let Some(v) = &self.bioethanol_percentage {
             w.key(299)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.bioethanol_type {
             w.key(301)?;
@@ -8600,7 +8600,7 @@ impl RefillPointStatus {
                     0xa0bef => { let v = Some(fac::SupplementalFacilityStatus::read(r)?); e9.extend(v); }
                     0xa04b9 => { let v = r.raw()?; r.set(&mut e10, v.map(Box::new), 1209); }
                     0x80bce => { let v = r.enumeration::<RefillPointStatusEnum>()?; r.set(&mut e11, v, 3022); }
-                    0x80c69 => { let v = r.value::<f32>()?; r.set(&mut e12, v, 3177); }
+                    0x80c69 => { let v = r.value::<f64>()?; r.set(&mut e12, v, 3177); }
                     0x80ccd => { let v = Some(fac::DurationValue::read(r)?); r.set(&mut e13, v.map(Box::new), 3277); }
                     0x805b6 => { let v = r.raw()?; r.set(&mut e14, v.map(Box::new), 1462); }
                     _ => match r.fallback(key, Self::FIELDS) {
@@ -8713,7 +8713,7 @@ impl RefillPointStatus {
                 2219 => if r.first(&mut seen[9])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = fac::SupplementalFacilityStatus::read_json(r)? { f9.push(v); } } },
                 766 => if r.first(&mut seen[10])? { f10 = r.raw_object()?.map(Box::new); },
                 2187 => if r.first(&mut seen[11])? { f11 = r.enumeration::<RefillPointStatusEnum>()?; },
-                2510 => if r.first(&mut seen[12])? { f12 = r.number::<f32>()?; },
+                2510 => if r.first(&mut seen[12])? { f12 = r.number::<f64>()?; },
                 2658 => if r.first(&mut seen[13])? { f13 = fac::DurationValue::read_json(r)?.map(Box::new); },
                 642 => if r.first(&mut seen[14])? { f14 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -8806,7 +8806,7 @@ impl RefillPointStatus {
         }
         if let Some(v) = &self.units_in_stock {
             w.key(2510)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.waiting_time {
             w.key(2658)?;
@@ -9398,6 +9398,36 @@ pub enum RefillPoint {
     PetrolRefillPoint(Box<PetrolRefillPoint>),
 }
 
+impl From<DieselRefillPoint> for RefillPoint {
+    fn from(v: DieselRefillPoint) -> Self {
+        Self::DieselRefillPoint(Box::new(v))
+    }
+}
+
+impl From<ElectricChargingPoint> for RefillPoint {
+    fn from(v: ElectricChargingPoint) -> Self {
+        Self::ElectricChargingPoint(Box::new(v))
+    }
+}
+
+impl From<HydrogenRefillPoint> for RefillPoint {
+    fn from(v: HydrogenRefillPoint) -> Self {
+        Self::HydrogenRefillPoint(Box::new(v))
+    }
+}
+
+impl From<OrganicGasRefillPoint> for RefillPoint {
+    fn from(v: OrganicGasRefillPoint) -> Self {
+        Self::OrganicGasRefillPoint(Box::new(v))
+    }
+}
+
+impl From<PetrolRefillPoint> for RefillPoint {
+    fn from(v: PetrolRefillPoint) -> Self {
+        Self::PetrolRefillPoint(Box::new(v))
+    }
+}
+
 impl RefillPoint {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -9415,6 +9445,17 @@ impl RefillPoint {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::DieselRefillPoint(_) => "egi:DieselRefillPoint",
+            Self::ElectricChargingPoint(_) => "egi:ElectricChargingPoint",
+            Self::HydrogenRefillPoint(_) => "egi:HydrogenRefillPoint",
+            Self::OrganicGasRefillPoint(_) => "egi:OrganicGasRefillPoint",
+            Self::PetrolRefillPoint(_) => "egi:PetrolRefillPoint",
+        }
     }
 
     /// XML attribute `id`, which every kind has.
@@ -9782,7 +9823,12 @@ impl RefillPoint {
                 634 => if r.first(&mut seen)? { value = HydrogenRefillPoint::read_json(r)?.map(|v| Self::HydrogenRefillPoint(Box::new(v))); },
                 636 => if r.first(&mut seen)? { value = OrganicGasRefillPoint::read_json(r)?.map(|v| Self::OrganicGasRefillPoint(Box::new(v))); },
                 638 => if r.first(&mut seen)? { value = PetrolRefillPoint::read_json(r)?.map(|v| Self::PetrolRefillPoint(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[614, 618, 634, 636, 638]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -9856,6 +9902,18 @@ pub enum AnyRefillPointStatus {
     ElectricChargingPointStatus(Box<ElectricChargingPointStatus>),
 }
 
+impl From<RefillPointStatus> for AnyRefillPointStatus {
+    fn from(v: RefillPointStatus) -> Self {
+        Self::RefillPointStatus(Box::new(v))
+    }
+}
+
+impl From<ElectricChargingPointStatus> for AnyRefillPointStatus {
+    fn from(v: ElectricChargingPointStatus) -> Self {
+        Self::ElectricChargingPointStatus(Box::new(v))
+    }
+}
+
 impl AnyRefillPointStatus {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -9871,6 +9929,14 @@ impl AnyRefillPointStatus {
                 Self::RefillPointStatus(Box::new(RefillPointStatus::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::RefillPointStatus(_) => "egi:RefillPointStatus",
+            Self::ElectricChargingPointStatus(_) => "egi:ElectricChargingPointStatus",
+        }
     }
 
     /// XML element `fac:reference`, which every kind has.
@@ -10028,7 +10094,12 @@ impl AnyRefillPointStatus {
             match key {
                 641 => if r.first(&mut seen)? { value = RefillPointStatus::read_json(r)?.map(|v| Self::RefillPointStatus(Box::new(v))); },
                 620 => if r.first(&mut seen)? { value = ElectricChargingPointStatus::read_json(r)?.map(|v| Self::ElectricChargingPointStatus(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[641, 620]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {

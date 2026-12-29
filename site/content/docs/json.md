@@ -1,6 +1,6 @@
 +++
 title = "JSON and the Mobilithek"
-description = "Read and write DATEX II v3 JSON in Rust: the official 3.7 mapping and the German AFIR Recharging profile the Mobilithek requires, validated against both schema sets, with exact numbers and no JSON dependency."
+description = "Read and write DATEX II v3 JSON in Rust: the official 3.7 mapping and the AFIR Recharging profile for Germany's Mobilithek, valid against both schemas."
 weight = 55
 
 [extra]
@@ -19,11 +19,11 @@ the same typed structs, in two spellings:
 The reader takes both without a setting. The writer produces the one you call.
 
 ```rust,no_run
-use datex2::v3::json;
+use datex2::v3::{self, json};
 use std::{fs::File, io::BufReader};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let doc = json::read(BufReader::new(File::open("charging-points.json")?))?;
+    let doc = v3::read(BufReader::new(File::open("charging-points.json")?))?;
     for warning in &doc.warnings {
         eprintln!("{warning}");
     }
@@ -32,12 +32,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-XML in, JSON out, and the reverse, work the same way: read with `v3::read` or `json::read`, write
-with `v3::write`, `json::write` or `json::mobilithek::write`.
+`v3::read` and [`v3::stream`](@/docs/streaming.md) take JSON as they take XML. So XML in, JSON out,
+and the reverse, work the same way: write with `v3::write`, `json::write` or
+`json::mobilithek::write`.
 
 ## Reading
 
-`json::read` accepts:
+The reader accepts:
 
 - `{"payload": …}` with one publication or an array of them;
 - `{"messageContainer": …}` with publications and exchange information, which lands in
@@ -64,8 +65,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 **When `json::write` returns `Ok`, the official 3.7 JSON schemas accept the output.** The rules
-are those of the [XML writer](@/docs/writing.md), plus two that only the JSON schemas have: a
-language code is two lowercase letters, and a date and time carries a time zone. The tests
+are those of the [XML writer](@/docs/writing.md) with three differences the schemas have: a language
+code is two lowercase letters, a date and time carries a time zone, and a price may have
+[more than two decimals](#prices). The tests
 check every document they write with Python `jsonschema`, a validator this project did not write.
 
 Pass a message container instead and they write `{"messageContainer": …}`. 3.7 has no JSON
@@ -96,6 +98,21 @@ A complete, runnable site with an AC point of 22 kW and a DC point of 150 kW is
 [`examples/mobilithek.rs`](https://github.com/hupe1980/datex2/blob/main/examples/mobilithek.rs);
 its test validates both files against the profile's schemas.
 
+### Two deliveries the profile forbids
+
+A status publication without a container, and a table inside one, both occur in production, and
+the profile's schemas do not catch the first. The profile's maintainers have
+[ruled both out](https://github.com/MobilithekDE/AFIR-DATEX-II-Recharging-Profil/issues/15), so the
+writer refuses them before it writes a byte. The reader takes them.
+
+### Rules of the delivery the crate cannot see
+
+- A snapshot at the latest after 3,500 deltas or 6 hours; at most one delta per second.
+- `versionG` of an object is either a counter or a timestamp, never mixed for one id.
+- The `Z` on a time of day is part of the profile's format and does not mean UTC.
+
+### What the writer guarantees
+
 **When `json::mobilithek::write` returns `Ok`, the profile's JSON schemas accept the output**,
 for a container its container schema too.
 The profile is 3.7 cut down to the AFIR content, but taken from an earlier stage of the model, so
@@ -120,31 +137,56 @@ value not allowed by the schema: expected content the AFIR Energy Infrastructure
 required content missing: expected member "numberOfRefillPoints" that the AFIR Energy Infrastructure profile requires, found none at payload/aegiEnergyInfrastructureTablePublication/energyInfrastructureTable/energyInfrastructureSite/energyInfrastructureStation (byte 2589)
 ```
 
-### Rules the profile's schemas do not show
+### Prices
 
-The writer applies these value rules of the model although the profile's JSON schemas leave them
-out:
+Prices are written with exactly the digits you give, never rounded or padded: `0.159333` per minute
+is `0.159333`. The XML schema limits `AmountOfMoney` to 8 digits, 2 of them after the point; the JSON
+schemas, official and profile, do not, and national feeds use more. So the JSON writers accept
+such a price, and the [XML writer](@/docs/writing.md) refuses it and names the rule. A publication you
+deliver in both encodings needs prices that fit the XML rule.
 
-| Rule | Accepted | Refused |
-|---|---|---|
-| **`AmountOfMoney`**: every price, fee and cap, at most 8 digits, 2 of them after the point | `0.59`, `0.590`, `-1.5`, `12345678` | `0.589`, `123456789` |
-| A time zone is an offset | `+01:00`, `Z` | `Europe/Berlin` |
-
-The writer **refuses, never rounds**: round a computed price yourself, by your tariff's rule.
-The error names the type:
-
-```text
-value not allowed by the schema: expected at most 8 digits, 2 of them after the point, in "value" of type AmountOfMoney, found "0.589" at payload/aegiEnergyInfrastructureTablePublication/energyInfrastructureTable/energyInfrastructureSite/energyInfrastructureStation/refillPoint/aegiElectricChargingPoint/electricEnergy/energyRate/energyPrice/value (byte 2300)
-```
+A time zone is an offset, `+01:00` or `Z`; `Europe/Berlin` is refused.
 
 When the publication does not set a profile name and version, the writer puts the profile's.
 One member, `refillPointByReference` on a station, exists only in the profile; the 3.7 model
 cannot hold it, so it is read as an unknown member with a warning.
 
+## Does the status match its table?
+
+A status that names a charging point its table does not contain, or another version of it, is
+valid against every schema and dropped by consumers without a word. Compare the two before you
+send them, or after you receive them:
+
+```rust
+use datex2::v3::{self, Publication};
+
+fn compare(table: &Publication, status: &Publication) -> Result<(), datex2::Error> {
+    for mismatch in v3::check_status(table, status)? {
+        eprintln!("{mismatch}");
+    }
+    Ok(())
+}
+```
+
+```text
+refill point "DE*ABC*E1" version "2" is version "1" in the table
+refill point "DE*ABC*E7" version "1" is not in the table
+refill point "DE*ABC*E9" version "1" has no status
+```
+
+The last kind, `MismatchKind::WithoutStatus`, is expected in a delta. In a snapshot, consumers take
+the point as gone. It works for the AFIR model and for the 2022 model, read from XML or JSON.
+
+## Reading charging data: two traps
+
+- The EVSE ID is in a point's `external_identifier`, not in its `id`, which only links table and
+  status.
+- Current prices can stand on the station's status (`energy_rate_update`) as well as on the point's.
+
 ## Numbers are exact
 
 A [`Decimal`](https://docs.rs/datex2/latest/datex2/struct.Decimal.html), used for money, keeps
-the digits it was given: `0.590` is written as `0.590`, never as `0.59000000000000004`. An `f32`
+the digits it was given: `0.590` is written as `0.590`, never as `0.59000000000000004`. An `f64`
 is written as the shortest text that reads back to the same value: `22000`, `52.520008`. No
 global JSON setting is involved, and the crate does not depend on a JSON library.
 

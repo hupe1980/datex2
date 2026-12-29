@@ -450,8 +450,8 @@ impl AxleCharacteristics {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0x12094e => { let v = r.value::<f32>()?; r.set(&mut e0, v, 2382); }
-                    0x120980 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 2432); }
+                    0x12094e => { let v = r.value::<f64>()?; r.set(&mut e0, v, 2382); }
+                    0x120980 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 2432); }
                     0x120444 => { let v = r.raw()?; r.set(&mut e2, v.map(Box::new), 1092); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -507,8 +507,8 @@ impl AxleCharacteristics {
                 },
             };
             match key {
-                1283 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
-                1334 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                1283 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
+                1334 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 1903 => if r.first(&mut seen[2])? { f2 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -527,11 +527,11 @@ impl AxleCharacteristics {
         }
         if let Some(v) = &self.maximum_weight {
             w.key(1283)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.minimum_weight {
             w.key(1334)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.axle_characteristics_extension {
             w.key(1903)?;
@@ -575,13 +575,13 @@ impl AxleFlowValue {
 
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Self, Error> {
         r.expect_type(0x12003e);
-        let a0 = r.attr_value::<f32>(1689)?;
+        let a0 = r.attr_value::<f64>(1689)?;
         let a1 = r.attr_enum::<com::ComputationMethodEnum>(1886);
         let a2 = r.attr_value::<u64>(2489)?;
         let a3 = r.attr_value::<u64>(2490)?;
-        let a4 = r.attr_value::<f32>(2981)?;
-        let a5 = r.attr_value::<f32>(3012)?;
-        let a6 = r.attr_value::<f32>(3060)?;
+        let a4 = r.attr_value::<f64>(2981)?;
+        let a5 = r.attr_value::<f64>(3012)?;
+        let a6 = r.attr_value::<f64>(3060)?;
         r.attrs_done();
         let mut e0 = None;
         let mut e1 = None;
@@ -681,13 +681,13 @@ impl AxleFlowValue {
                 },
             };
             match key {
-                29 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                29 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 428 => if r.first(&mut seen[1])? { f1 = r.enumeration::<com::ComputationMethodEnum>()?; },
                 1389 => if r.first(&mut seen[2])? { f2 = r.number::<u64>()?; },
                 1390 => if r.first(&mut seen[3])? { f3 = r.number::<u64>()?; },
-                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
-                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
+                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
+                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
                 515 => if r.first(&mut seen[7])? { f7 = r.boolean()?; },
                 1809 => if r.first(&mut seen[8])? { f8 = r.multilingual()?; },
                 356 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
@@ -720,7 +720,7 @@ impl AxleFlowValue {
         }
         if let Some(v) = &self.accuracy {
             w.key(29)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.computational_method {
             w.key(428)?;
@@ -736,15 +736,15 @@ impl AxleFlowValue {
         }
         if let Some(v) = &self.smoothing_factor {
             w.key(2146)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.standard_deviation {
             w.key(2177)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.supplier_calculated_data_quality {
             w.key(2223)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.data_error {
             w.key(515)?;
@@ -807,13 +807,13 @@ impl DailyTrafficFlowValue {
 
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Self, Error> {
         r.expect_type(0x120068);
-        let a0 = r.attr_value::<f32>(1689)?;
+        let a0 = r.attr_value::<f64>(1689)?;
         let a1 = r.attr_enum::<com::ComputationMethodEnum>(1886);
         let a2 = r.attr_value::<u64>(2489)?;
         let a3 = r.attr_value::<u64>(2490)?;
-        let a4 = r.attr_value::<f32>(2981)?;
-        let a5 = r.attr_value::<f32>(3012)?;
-        let a6 = r.attr_value::<f32>(3060)?;
+        let a4 = r.attr_value::<f64>(2981)?;
+        let a5 = r.attr_value::<f64>(3012)?;
+        let a6 = r.attr_value::<f64>(3060)?;
         r.attrs_done();
         let mut e0 = None;
         let mut e1 = None;
@@ -913,13 +913,13 @@ impl DailyTrafficFlowValue {
                 },
             };
             match key {
-                29 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                29 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 428 => if r.first(&mut seen[1])? { f1 = r.enumeration::<com::ComputationMethodEnum>()?; },
                 1389 => if r.first(&mut seen[2])? { f2 = r.number::<u64>()?; },
                 1390 => if r.first(&mut seen[3])? { f3 = r.number::<u64>()?; },
-                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
-                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
+                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
+                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
                 515 => if r.first(&mut seen[7])? { f7 = r.boolean()?; },
                 1809 => if r.first(&mut seen[8])? { f8 = r.multilingual()?; },
                 356 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
@@ -952,7 +952,7 @@ impl DailyTrafficFlowValue {
         }
         if let Some(v) = &self.accuracy {
             w.key(29)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.computational_method {
             w.key(428)?;
@@ -968,15 +968,15 @@ impl DailyTrafficFlowValue {
         }
         if let Some(v) = &self.smoothing_factor {
             w.key(2146)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.standard_deviation {
             w.key(2177)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.supplier_calculated_data_quality {
             w.key(2223)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.data_error {
             w.key(515)?;
@@ -1039,13 +1039,13 @@ impl DateTimeValue {
 
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Self, Error> {
         r.expect_type(0x12006b);
-        let a0 = r.attr_value::<f32>(1689)?;
+        let a0 = r.attr_value::<f64>(1689)?;
         let a1 = r.attr_enum::<com::ComputationMethodEnum>(1886);
         let a2 = r.attr_value::<u64>(2489)?;
         let a3 = r.attr_value::<u64>(2490)?;
-        let a4 = r.attr_value::<f32>(2981)?;
-        let a5 = r.attr_value::<f32>(3012)?;
-        let a6 = r.attr_value::<f32>(3060)?;
+        let a4 = r.attr_value::<f64>(2981)?;
+        let a5 = r.attr_value::<f64>(3012)?;
+        let a6 = r.attr_value::<f64>(3060)?;
         r.attrs_done();
         let mut e0 = None;
         let mut e1 = None;
@@ -1145,13 +1145,13 @@ impl DateTimeValue {
                 },
             };
             match key {
-                29 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                29 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 428 => if r.first(&mut seen[1])? { f1 = r.enumeration::<com::ComputationMethodEnum>()?; },
                 1389 => if r.first(&mut seen[2])? { f2 = r.number::<u64>()?; },
                 1390 => if r.first(&mut seen[3])? { f3 = r.number::<u64>()?; },
-                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
-                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
+                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
+                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
                 515 => if r.first(&mut seen[7])? { f7 = r.boolean()?; },
                 1809 => if r.first(&mut seen[8])? { f8 = r.multilingual()?; },
                 356 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
@@ -1184,7 +1184,7 @@ impl DateTimeValue {
         }
         if let Some(v) = &self.accuracy {
             w.key(29)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.computational_method {
             w.key(428)?;
@@ -1200,15 +1200,15 @@ impl DateTimeValue {
         }
         if let Some(v) = &self.smoothing_factor {
             w.key(2146)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.standard_deviation {
             w.key(2177)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.supplier_calculated_data_quality {
             w.key(2223)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.data_error {
             w.key(515)?;
@@ -1271,13 +1271,13 @@ impl DurationValue {
 
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Self, Error> {
         r.expect_type(0x12008c);
-        let a0 = r.attr_value::<f32>(1689)?;
+        let a0 = r.attr_value::<f64>(1689)?;
         let a1 = r.attr_enum::<com::ComputationMethodEnum>(1886);
         let a2 = r.attr_value::<u64>(2489)?;
         let a3 = r.attr_value::<u64>(2490)?;
-        let a4 = r.attr_value::<f32>(2981)?;
-        let a5 = r.attr_value::<f32>(3012)?;
-        let a6 = r.attr_value::<f32>(3060)?;
+        let a4 = r.attr_value::<f64>(2981)?;
+        let a5 = r.attr_value::<f64>(3012)?;
+        let a6 = r.attr_value::<f64>(3060)?;
         r.attrs_done();
         let mut e0 = None;
         let mut e1 = None;
@@ -1290,7 +1290,7 @@ impl DurationValue {
                     0x40789 => { let v = r.value::<bool>()?; r.set(&mut e0, v, 1929); }
                     0x40af9 => { let v = r.multilingual()?; r.set(&mut e1, v, 2809); }
                     0x40470 => { let v = r.raw()?; r.set(&mut e2, v.map(Box::new), 1136); }
-                    0x1207db => { let v = r.value::<f32>()?; r.set(&mut e3, v, 2011); }
+                    0x1207db => { let v = r.value::<f64>()?; r.set(&mut e3, v, 2011); }
                     0x120491 => { let v = r.raw()?; r.set(&mut e4, v.map(Box::new), 1169); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -1377,17 +1377,17 @@ impl DurationValue {
                 },
             };
             match key {
-                29 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                29 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 428 => if r.first(&mut seen[1])? { f1 = r.enumeration::<com::ComputationMethodEnum>()?; },
                 1389 => if r.first(&mut seen[2])? { f2 = r.number::<u64>()?; },
                 1390 => if r.first(&mut seen[3])? { f3 = r.number::<u64>()?; },
-                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
-                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
+                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
+                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
                 515 => if r.first(&mut seen[7])? { f7 = r.boolean()?; },
                 1809 => if r.first(&mut seen[8])? { f8 = r.multilingual()?; },
                 356 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
-                596 => if r.first(&mut seen[10])? { f10 = r.number::<f32>()?; },
+                596 => if r.first(&mut seen[10])? { f10 = r.number::<f64>()?; },
                 1908 => if r.first(&mut seen[11])? { f11 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
             }
@@ -1416,7 +1416,7 @@ impl DurationValue {
         }
         if let Some(v) = &self.accuracy {
             w.key(29)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.computational_method {
             w.key(428)?;
@@ -1432,15 +1432,15 @@ impl DurationValue {
         }
         if let Some(v) = &self.smoothing_factor {
             w.key(2146)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.standard_deviation {
             w.key(2177)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.supplier_calculated_data_quality {
             w.key(2223)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.data_error {
             w.key(515)?;
@@ -1457,7 +1457,7 @@ impl DurationValue {
         match &self.duration {
             Some(v) => {
                 w.key(596)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(596, w.missing("duration"))?,
         }
@@ -1544,7 +1544,7 @@ impl ElaboratedDataPublication {
                     0x40ada => { let v = Some(com::InternationalIdentifier::read(r)?); r.set(&mut e3, v.map(Box::new), 2778); }
                     0x4056a => { let v = r.raw()?; r.set(&mut e4, v.map(Box::new), 1386); }
                     0x120865 => { let v = r.value::<bool>()?; r.set(&mut e5, v, 2149); }
-                    0x120a63 => { let v = r.value::<f32>()?; r.set(&mut e6, v, 2659); }
+                    0x120a63 => { let v = r.value::<f64>()?; r.set(&mut e6, v, 2659); }
                     0x120c14 => { let v = r.date_time()?; r.set(&mut e7, v, 3092); }
                     0x120893 => { let v = Some(com::HeaderInformation::read(r)?); r.set(&mut e8, v.map(Box::new), 2195); }
                     0x120b03 => { let v = Some(ReferenceSettings::read(r)?); r.set(&mut e9, v.map(Box::new), 2819); }
@@ -1674,7 +1674,7 @@ impl ElaboratedDataPublication {
                 1778 => if r.first(&mut seen[8])? { f8 = com::InternationalIdentifier::read_json(r)?.map(Box::new); },
                 387 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
                 859 => if r.first(&mut seen[10])? { f10 = r.boolean()?; },
-                1558 => if r.first(&mut seen[11])? { f11 = r.number::<f32>()?; },
+                1558 => if r.first(&mut seen[11])? { f11 = r.number::<f64>()?; },
                 2255 => if r.first(&mut seen[12])? { f12 = r.date_time()?; },
                 940 => if r.first(&mut seen[13])? { f13 = com::HeaderInformation::read_json(r)?.map(Box::new); },
                 1819 => if r.first(&mut seen[14])? { f14 = ReferenceSettings::read_json(r)?.map(Box::new); },
@@ -1754,7 +1754,7 @@ impl ElaboratedDataPublication {
         }
         if let Some(v) = &self.period_default {
             w.key(1558)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.time_default {
             w.key(2255)?;
@@ -2005,14 +2005,14 @@ impl IndividualVehicleDataValues {
                     0x120863 => { let v = Some(com::VehicleCharacteristics::read(r)?); r.set(&mut e2, v.map(Box::new), 2147); }
                     0x120639 => { let v = r.raw()?; r.set(&mut e3, v.map(Box::new), 1593); }
                     0x1206f8 => { let v = r.date_time()?; r.set(&mut e4, v, 1784); }
-                    0x1207d5 => { let v = r.value::<f32>()?; r.set(&mut e5, v, 2005); }
-                    0x1207d6 => { let v = r.value::<f32>()?; r.set(&mut e6, v, 2006); }
+                    0x1207d5 => { let v = r.value::<f64>()?; r.set(&mut e5, v, 2005); }
+                    0x1207d6 => { let v = r.value::<f64>()?; r.set(&mut e6, v, 2006); }
                     0x120835 => { let v = r.date_time()?; r.set(&mut e7, v, 2101); }
-                    0x120a54 => { let v = r.value::<f32>()?; r.set(&mut e8, v, 2644); }
-                    0x120ab4 => { let v = r.value::<f32>()?; r.set(&mut e9, v, 2740); }
-                    0x120bbc => { let v = r.value::<f32>()?; r.set(&mut e10, v, 3004); }
-                    0x120c16 => { let v = r.value::<f32>()?; r.set(&mut e11, v, 3094); }
-                    0x120c17 => { let v = r.value::<f32>()?; r.set(&mut e12, v, 3095); }
+                    0x120a54 => { let v = r.value::<f64>()?; r.set(&mut e8, v, 2644); }
+                    0x120ab4 => { let v = r.value::<f64>()?; r.set(&mut e9, v, 2740); }
+                    0x120bbc => { let v = r.value::<f64>()?; r.set(&mut e10, v, 3004); }
+                    0x120c16 => { let v = r.value::<f64>()?; r.set(&mut e11, v, 3094); }
+                    0x120c17 => { let v = r.value::<f64>()?; r.set(&mut e12, v, 3095); }
                     0x1208be => { let v = Some(com::Vehicle::read(r)?); r.set(&mut e13, v.map(Box::new), 2238); }
                     0x1204e8 => { let v = r.raw()?; r.set(&mut e14, v.map(Box::new), 1256); }
                     _ => match r.fallback(key, Self::FIELDS) {
@@ -2110,14 +2110,14 @@ impl IndividualVehicleDataValues {
                 857 => if r.first(&mut seen[2])? { f2 = com::VehicleCharacteristics::read_json(r)?.map(Box::new); },
                 1946 => if r.first(&mut seen[3])? { f3 = r.raw_object()?.map(Box::new); },
                 259 => if r.first(&mut seen[4])? { f4 = r.date_time()?; },
-                590 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
-                591 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
+                590 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
+                591 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
                 727 => if r.first(&mut seen[7])? { f7 = r.date_time()?; },
-                1543 => if r.first(&mut seen[8])? { f8 = r.number::<f32>()?; },
-                1638 => if r.first(&mut seen[9])? { f9 = r.number::<f32>()?; },
-                2169 => if r.first(&mut seen[10])? { f10 = r.number::<f32>()?; },
-                2257 => if r.first(&mut seen[11])? { f11 = r.number::<f32>()?; },
-                2258 => if r.first(&mut seen[12])? { f12 = r.number::<f32>()?; },
+                1543 => if r.first(&mut seen[8])? { f8 = r.number::<f64>()?; },
+                1638 => if r.first(&mut seen[9])? { f9 = r.number::<f64>()?; },
+                2169 => if r.first(&mut seen[10])? { f10 = r.number::<f64>()?; },
+                2257 => if r.first(&mut seen[11])? { f11 = r.number::<f64>()?; },
+                2258 => if r.first(&mut seen[12])? { f12 = r.number::<f64>()?; },
                 982 => if r.first(&mut seen[13])? { f13 = com::Vehicle::read_json(r)?.map(Box::new); },
                 1914 => if r.first(&mut seen[14])? { f14 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -2169,11 +2169,11 @@ impl IndividualVehicleDataValues {
         }
         if let Some(v) = &self.distance_gap {
             w.key(590)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.distance_headway {
             w.key(591)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.exit_time {
             w.key(727)?;
@@ -2181,23 +2181,23 @@ impl IndividualVehicleDataValues {
         }
         if let Some(v) = &self.passage_duration {
             w.key(1543)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.presence_duration {
             w.key(1638)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.speed {
             w.key(2169)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.time_gap {
             w.key(2257)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.time_headway {
             w.key(2258)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.individual_vehicle {
             w.key(982)?;
@@ -3363,12 +3363,12 @@ impl MeasurementSpecificCharacteristics {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0x120699 => { let v = r.value::<f32>()?; r.set(&mut e0, v, 1689); }
+                    0x120699 => { let v = r.value::<f64>()?; r.set(&mut e0, v, 1689); }
                     0x12075d => { let v = r.enumeration::<com::ComputationMethodEnum>()?; r.set(&mut e1, v, 1885); }
-                    0x120798 => { let v = r.value::<f32>()?; r.set(&mut e2, v, 1944); }
+                    0x120798 => { let v = r.value::<f64>()?; r.set(&mut e2, v, 1944); }
                     0x12095a => { let v = r.enumeration::<loc::DirectionEnum>()?; r.set(&mut e3, v, 2394); }
-                    0x120a62 => { let v = r.value::<f32>()?; r.set(&mut e4, v, 2658); }
-                    0x120ba5 => { let v = r.value::<f32>()?; r.set(&mut e5, v, 2981); }
+                    0x120a62 => { let v = r.value::<f64>()?; r.set(&mut e4, v, 2658); }
+                    0x120ba5 => { let v = r.value::<f64>()?; r.set(&mut e5, v, 2981); }
                     0x120bba => { let v = r.enumeration::<MeasuredOrDerivedDataTypeEnum>()?; r.set(&mut e6, v, 3002); }
                     0x120bbb => { let v = Some(com::VehicleCharacteristics::read(r)?); r.set(&mut e7, v.map(Box::new), 3003); }
                     0x120bb8 => { let v = Some(loc::Lane::read(r)?); e8.extend(v); }
@@ -3456,12 +3456,12 @@ impl MeasurementSpecificCharacteristics {
                 },
             };
             match key {
-                29 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                29 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 427 => if r.first(&mut seen[1])? { f1 = r.enumeration::<com::ComputationMethodEnum>()?; },
-                529 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
+                529 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
                 1295 => if r.first(&mut seen[3])? { f3 = r.enumeration::<loc::DirectionEnum>()?; },
-                1557 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                2146 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
+                1557 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                2146 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
                 2167 => if r.first(&mut seen[6])? { f6 = r.enumeration::<MeasuredOrDerivedDataTypeEnum>()?; },
                 2168 => if r.first(&mut seen[7])? { f7 = com::VehicleCharacteristics::read_json(r)?.map(Box::new); },
                 2165 => if r.first(&mut seen[8])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = loc::Lane::read_json(r)? { f8.push(v); } } },
@@ -3493,7 +3493,7 @@ impl MeasurementSpecificCharacteristics {
         }
         if let Some(v) = &self.accuracy {
             w.key(29)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.computation_method {
             w.key(427)?;
@@ -3501,7 +3501,7 @@ impl MeasurementSpecificCharacteristics {
         }
         if let Some(v) = &self.default_measurement_height {
             w.key(529)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.measurement_side {
             w.key(1295)?;
@@ -3509,11 +3509,11 @@ impl MeasurementSpecificCharacteristics {
         }
         if let Some(v) = &self.period {
             w.key(1557)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.smoothing_factor {
             w.key(2146)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         match &self.specific_measurement_value_type {
             Some(v) => {
@@ -3581,13 +3581,13 @@ impl PcuFlowValue {
 
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Self, Error> {
         r.expect_type(0x12016f);
-        let a0 = r.attr_value::<f32>(1689)?;
+        let a0 = r.attr_value::<f64>(1689)?;
         let a1 = r.attr_enum::<com::ComputationMethodEnum>(1886);
         let a2 = r.attr_value::<u64>(2489)?;
         let a3 = r.attr_value::<u64>(2490)?;
-        let a4 = r.attr_value::<f32>(2981)?;
-        let a5 = r.attr_value::<f32>(3012)?;
-        let a6 = r.attr_value::<f32>(3060)?;
+        let a4 = r.attr_value::<f64>(2981)?;
+        let a5 = r.attr_value::<f64>(3012)?;
+        let a6 = r.attr_value::<f64>(3060)?;
         r.attrs_done();
         let mut e0 = None;
         let mut e1 = None;
@@ -3687,13 +3687,13 @@ impl PcuFlowValue {
                 },
             };
             match key {
-                29 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                29 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 428 => if r.first(&mut seen[1])? { f1 = r.enumeration::<com::ComputationMethodEnum>()?; },
                 1389 => if r.first(&mut seen[2])? { f2 = r.number::<u64>()?; },
                 1390 => if r.first(&mut seen[3])? { f3 = r.number::<u64>()?; },
-                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
-                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
+                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
+                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
                 515 => if r.first(&mut seen[7])? { f7 = r.boolean()?; },
                 1809 => if r.first(&mut seen[8])? { f8 = r.multilingual()?; },
                 356 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
@@ -3726,7 +3726,7 @@ impl PcuFlowValue {
         }
         if let Some(v) = &self.accuracy {
             w.key(29)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.computational_method {
             w.key(428)?;
@@ -3742,15 +3742,15 @@ impl PcuFlowValue {
         }
         if let Some(v) = &self.smoothing_factor {
             w.key(2146)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.standard_deviation {
             w.key(2177)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.supplier_calculated_data_quality {
             w.key(2223)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.data_error {
             w.key(515)?;
@@ -5761,13 +5761,13 @@ impl TrafficDensityValue {
 
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Self, Error> {
         r.expect_type(0x120242);
-        let a0 = r.attr_value::<f32>(1689)?;
+        let a0 = r.attr_value::<f64>(1689)?;
         let a1 = r.attr_enum::<com::ComputationMethodEnum>(1886);
         let a2 = r.attr_value::<u64>(2489)?;
         let a3 = r.attr_value::<u64>(2490)?;
-        let a4 = r.attr_value::<f32>(2981)?;
-        let a5 = r.attr_value::<f32>(3012)?;
-        let a6 = r.attr_value::<f32>(3060)?;
+        let a4 = r.attr_value::<f64>(2981)?;
+        let a5 = r.attr_value::<f64>(3012)?;
+        let a6 = r.attr_value::<f64>(3060)?;
         r.attrs_done();
         let mut e0 = None;
         let mut e1 = None;
@@ -5867,13 +5867,13 @@ impl TrafficDensityValue {
                 },
             };
             match key {
-                29 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                29 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 428 => if r.first(&mut seen[1])? { f1 = r.enumeration::<com::ComputationMethodEnum>()?; },
                 1389 => if r.first(&mut seen[2])? { f2 = r.number::<u64>()?; },
                 1390 => if r.first(&mut seen[3])? { f3 = r.number::<u64>()?; },
-                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
-                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
+                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
+                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
                 515 => if r.first(&mut seen[7])? { f7 = r.boolean()?; },
                 1809 => if r.first(&mut seen[8])? { f8 = r.multilingual()?; },
                 356 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
@@ -5906,7 +5906,7 @@ impl TrafficDensityValue {
         }
         if let Some(v) = &self.accuracy {
             w.key(29)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.computational_method {
             w.key(428)?;
@@ -5922,15 +5922,15 @@ impl TrafficDensityValue {
         }
         if let Some(v) = &self.smoothing_factor {
             w.key(2146)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.standard_deviation {
             w.key(2177)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.supplier_calculated_data_quality {
             w.key(2223)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.data_error {
             w.key(515)?;
@@ -6919,13 +6919,13 @@ impl TrafficStatusValue {
 
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Self, Error> {
         r.expect_type(0x120253);
-        let a0 = r.attr_value::<f32>(1689)?;
+        let a0 = r.attr_value::<f64>(1689)?;
         let a1 = r.attr_enum::<com::ComputationMethodEnum>(1886);
         let a2 = r.attr_value::<u64>(2489)?;
         let a3 = r.attr_value::<u64>(2490)?;
-        let a4 = r.attr_value::<f32>(2981)?;
-        let a5 = r.attr_value::<f32>(3012)?;
-        let a6 = r.attr_value::<f32>(3060)?;
+        let a4 = r.attr_value::<f64>(2981)?;
+        let a5 = r.attr_value::<f64>(3012)?;
+        let a6 = r.attr_value::<f64>(3060)?;
         r.attrs_done();
         let mut e0 = None;
         let mut e1 = None;
@@ -7025,13 +7025,13 @@ impl TrafficStatusValue {
                 },
             };
             match key {
-                29 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                29 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 428 => if r.first(&mut seen[1])? { f1 = r.enumeration::<com::ComputationMethodEnum>()?; },
                 1389 => if r.first(&mut seen[2])? { f2 = r.number::<u64>()?; },
                 1390 => if r.first(&mut seen[3])? { f3 = r.number::<u64>()?; },
-                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
-                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
+                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
+                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
                 515 => if r.first(&mut seen[7])? { f7 = r.boolean()?; },
                 1809 => if r.first(&mut seen[8])? { f8 = r.multilingual()?; },
                 356 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
@@ -7064,7 +7064,7 @@ impl TrafficStatusValue {
         }
         if let Some(v) = &self.accuracy {
             w.key(29)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.computational_method {
             w.key(428)?;
@@ -7080,15 +7080,15 @@ impl TrafficStatusValue {
         }
         if let Some(v) = &self.smoothing_factor {
             w.key(2146)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.standard_deviation {
             w.key(2177)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.supplier_calculated_data_quality {
             w.key(2223)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.data_error {
             w.key(515)?;
@@ -7903,6 +7903,102 @@ pub enum BasicData {
     WindInformation(Box<WindInformation>),
 }
 
+impl From<IndividualVehicleDataValues> for BasicData {
+    fn from(v: IndividualVehicleDataValues) -> Self {
+        Self::IndividualVehicleDataValues(Box::new(v))
+    }
+}
+
+impl From<TrafficConcentration> for BasicData {
+    fn from(v: TrafficConcentration) -> Self {
+        Self::TrafficConcentration(Box::new(v))
+    }
+}
+
+impl From<TrafficFlow> for BasicData {
+    fn from(v: TrafficFlow) -> Self {
+        Self::TrafficFlow(Box::new(v))
+    }
+}
+
+impl From<TrafficGap> for BasicData {
+    fn from(v: TrafficGap) -> Self {
+        Self::TrafficGap(Box::new(v))
+    }
+}
+
+impl From<TrafficHeadway> for BasicData {
+    fn from(v: TrafficHeadway) -> Self {
+        Self::TrafficHeadway(Box::new(v))
+    }
+}
+
+impl From<TrafficSpeed> for BasicData {
+    fn from(v: TrafficSpeed) -> Self {
+        Self::TrafficSpeed(Box::new(v))
+    }
+}
+
+impl From<TrafficStatus> for BasicData {
+    fn from(v: TrafficStatus) -> Self {
+        Self::TrafficStatus(Box::new(v))
+    }
+}
+
+impl From<TravelTimeData> for BasicData {
+    fn from(v: TravelTimeData) -> Self {
+        Self::TravelTimeData(Box::new(v))
+    }
+}
+
+impl From<HumidityInformation> for BasicData {
+    fn from(v: HumidityInformation) -> Self {
+        Self::HumidityInformation(Box::new(v))
+    }
+}
+
+impl From<PollutionInformation> for BasicData {
+    fn from(v: PollutionInformation) -> Self {
+        Self::PollutionInformation(Box::new(v))
+    }
+}
+
+impl From<PrecipitationInformation> for BasicData {
+    fn from(v: PrecipitationInformation) -> Self {
+        Self::PrecipitationInformation(Box::new(v))
+    }
+}
+
+impl From<PressureInformation> for BasicData {
+    fn from(v: PressureInformation) -> Self {
+        Self::PressureInformation(Box::new(v))
+    }
+}
+
+impl From<RoadSurfaceConditionInformation> for BasicData {
+    fn from(v: RoadSurfaceConditionInformation) -> Self {
+        Self::RoadSurfaceConditionInformation(Box::new(v))
+    }
+}
+
+impl From<TemperatureInformation> for BasicData {
+    fn from(v: TemperatureInformation) -> Self {
+        Self::TemperatureInformation(Box::new(v))
+    }
+}
+
+impl From<VisibilityInformation> for BasicData {
+    fn from(v: VisibilityInformation) -> Self {
+        Self::VisibilityInformation(Box::new(v))
+    }
+}
+
+impl From<WindInformation> for BasicData {
+    fn from(v: WindInformation) -> Self {
+        Self::WindInformation(Box::new(v))
+    }
+}
+
 impl BasicData {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -7931,6 +8027,28 @@ impl BasicData {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::IndividualVehicleDataValues(_) => "roa:IndividualVehicleDataValues",
+            Self::TrafficConcentration(_) => "roa:TrafficConcentration",
+            Self::TrafficFlow(_) => "roa:TrafficFlow",
+            Self::TrafficGap(_) => "roa:TrafficGap",
+            Self::TrafficHeadway(_) => "roa:TrafficHeadway",
+            Self::TrafficSpeed(_) => "roa:TrafficSpeed",
+            Self::TrafficStatus(_) => "roa:TrafficStatus",
+            Self::TravelTimeData(_) => "roa:TravelTimeData",
+            Self::HumidityInformation(_) => "roa:HumidityInformation",
+            Self::PollutionInformation(_) => "roa:PollutionInformation",
+            Self::PrecipitationInformation(_) => "roa:PrecipitationInformation",
+            Self::PressureInformation(_) => "roa:PressureInformation",
+            Self::RoadSurfaceConditionInformation(_) => "roa:RoadSurfaceConditionInformation",
+            Self::TemperatureInformation(_) => "roa:TemperatureInformation",
+            Self::VisibilityInformation(_) => "roa:VisibilityInformation",
+            Self::WindInformation(_) => "roa:WindInformation",
+        }
     }
 
     /// XML element `roa:measurementOrCalculationTime`, which every kind has.
@@ -8034,7 +8152,12 @@ impl BasicData {
                 1940 => if r.first(&mut seen)? { value = TemperatureInformation::read_json(r)?.map(|v| Self::TemperatureInformation(Box::new(v))); },
                 1961 => if r.first(&mut seen)? { value = VisibilityInformation::read_json(r)?.map(|v| Self::VisibilityInformation(Box::new(v))); },
                 1964 => if r.first(&mut seen)? { value = WindInformation::read_json(r)?.map(|v| Self::WindInformation(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1913, 1944, 1948, 1950, 1952, 1954, 1956, 1959, 1911, 1927, 1929, 1931, 1934, 1940, 1961, 1964]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -8218,6 +8341,18 @@ pub enum PhysicalQuantity {
     TimeProfiledPhysicalQuantity(Box<TimeProfiledPhysicalQuantity>),
 }
 
+impl From<SinglePhysicalQuantity> for PhysicalQuantity {
+    fn from(v: SinglePhysicalQuantity) -> Self {
+        Self::SinglePhysicalQuantity(Box::new(v))
+    }
+}
+
+impl From<TimeProfiledPhysicalQuantity> for PhysicalQuantity {
+    fn from(v: TimeProfiledPhysicalQuantity) -> Self {
+        Self::TimeProfiledPhysicalQuantity(Box::new(v))
+    }
+}
+
 impl PhysicalQuantity {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -8232,6 +8367,14 @@ impl PhysicalQuantity {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::SinglePhysicalQuantity(_) => "roa:SinglePhysicalQuantity",
+            Self::TimeProfiledPhysicalQuantity(_) => "roa:TimeProfiledPhysicalQuantity",
+        }
     }
 
     /// XML element `roa:forecast`, which every kind has.
@@ -8319,7 +8462,12 @@ impl PhysicalQuantity {
             match key {
                 1936 => if r.first(&mut seen)? { value = SinglePhysicalQuantity::read_json(r)?.map(|v| Self::SinglePhysicalQuantity(Box::new(v))); },
                 1942 => if r.first(&mut seen)? { value = TimeProfiledPhysicalQuantity::read_json(r)?.map(|v| Self::TimeProfiledPhysicalQuantity(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[1936, 1942]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {

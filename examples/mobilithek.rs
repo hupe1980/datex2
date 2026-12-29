@@ -119,7 +119,7 @@ fn site(now: DateTime) -> Result<aegi::EnergyInfrastructureSite> {
 fn charging_point(
     id: &str,
     current: aegi::CurrentTypeEnum,
-    watt: f32,
+    watt: f64,
     connector: aegi::ConnectorTypeEnum,
     euro_per_kwh: &str,
     now: DateTime,
@@ -178,7 +178,7 @@ fn point_status(
     ))
 }
 
-fn location(latitude: f32, longitude: f32) -> loc::LocationReference {
+fn location(latitude: f64, longitude: f64) -> loc::LocationReference {
     let coordinates = loc::PointCoordinates {
         latitude: Some(latitude),
         longitude: Some(longitude),

@@ -7619,3 +7619,6 @@ pub(crate) static MOBILITHEK: Profile = Profile {
         (8, "domesticOType", "domesticO"),
     ],
 };
+
+/// The JSON members that hold a publication.
+pub(crate) const PUBLICATION_MEMBERS: &[u32] = &[91, 94, 146, 154, 174, 366, 494, 496, 628, 631, 777, 785, 805, 880, 885, 900, 1196, 1697, 1700, 1909, 1915, 1920, 2115, 2317, 2320, 2436, 2474, 2487, 2651, 2654];

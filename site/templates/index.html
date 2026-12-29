@@ -17,10 +17,9 @@
           <strong>datex2</strong> reads, streams and writes
           <a href="{{ get_url(path='@/docs/datex2.md') | safe }}">DATEX II</a>,
           the European standard for road traffic and travel information.
-          One call turns a national feed, XML or JSON, into typed data. The
-          reader tolerates what real feeds send and tells you what it
-          tolerated; the writer produces only documents the official schemas
-          accept, including AFIR charging data for Germany's Mobilithek.
+          One call turns a national feed, XML or JSON, into typed data. What
+          it writes, the official schemas accept, including AFIR charging
+          data for Germany's Mobilithek.
         </p>
 
         <div class="hero-actions">
@@ -71,9 +70,8 @@
     <div class="band-head">
       <h2>Four rules it keeps</h2>
       <p>
-        Road operators, access points and charging operators across Europe
-        publish DATEX II. The standard is large and real feeds bend it. These
-        rules are what makes the data usable anyway.
+        The standard is large and real feeds bend it. These rules make the
+        data usable anyway.
       </p>
     </div>
 
@@ -162,11 +160,12 @@
               <tr><th scope="col">You want to</th><th scope="col">Call</th></tr>
             </thead>
             <tbody>
-              <tr><td>Read a document</td><td><code>v3::read(input)</code></td></tr>
+              <tr><td>Read a document, XML or JSON</td><td><code>v3::read(input)</code></td></tr>
               <tr><td>Process a large feed record by record</td><td><code>v3::stream::&lt;T&gt;(input)</code></td></tr>
               <tr><td>Publish a publication or a message container</td><td><code>v3::write(sink, &amp;publication)</code>, <code>v3::write(sink, &amp;container)</code></td></tr>
-              <tr><td>Read or write JSON</td><td><code>v3::json::read(input)</code>, <code>v3::json::write(…)</code></td></tr>
+              <tr><td>Write JSON</td><td><code>v3::json::write(sink, &amp;publication)</code></td></tr>
               <tr><td>Publish charging data for the Mobilithek</td><td><code>mobilithek::write(sink, &amp;table)</code>, <code>mobilithek::snapshot(status, at)</code></td></tr>
+              <tr><td>Compare a status with its table</td><td><code>v3::check_status(&amp;table, &amp;status)</code></td></tr>
               <tr><td>See what a file contains</td><td><code>cargo run --example inspect</code></td></tr>
             </tbody>
           </table>
@@ -196,7 +195,7 @@
           <tr><td><strong>Variable message signs</strong> (EN 16157-4)</td>
               <td>VMS publications and tables</td></tr>
           <tr><td><strong>Parking</strong> (CEN/TS 16157-6)</td>
-              <td>Parking tables and status</td></tr>
+              <td>Car parks, tariffs and free spaces</td></tr>
           <tr><td><strong>Energy infrastructure</strong> (CEN/TS 16157-10)</td>
               <td>Charging and refuelling points: the 2022 namespaces and the AFIR namespaces of 3.7</td></tr>
           <tr><td><strong>Traffic regulations and controlled zones</strong> (CEN/TS 16157-11)</td>
@@ -220,16 +219,15 @@
 <section class="band band-elev">
   <div class="wrap">
     <div class="band-head">
-      <h2>And what is not</h2>
-      <p>Named, so that you do not have to find out.</p>
+      <h2>What is not</h2>
     </div>
 
     <div class="cards">
       <article class="card">
         <h3>DATEX II version 2</h3>
         <p>
-          This release handles version 3. The version 2 model, which several
-          countries still publish, is not read yet.
+          The crate handles version 3. Version 2 is a different model, which
+          several countries still publish; the reader names it in the error.
         </p>
       </article>
       <article class="card">

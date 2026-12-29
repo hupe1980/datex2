@@ -24,8 +24,18 @@ type Key = (String, String);
 /// Per field (attribute or not, declaring namespace, name): declared type, least and most occurrences.
 type Declared = BTreeMap<(bool, String, String), (TypeRef, u32, u32)>;
 
-/// Per record type (polymorphic or not, and its key): publication type key and element keys.
-type Routes = BTreeMap<(bool, Key), Vec<(u32, Vec<u32>)>>;
+/// Per record type (polymorphic or not, and its key): the ways to it.
+type Routes = BTreeMap<(bool, Key), Vec<Route>>;
+
+/// A publication and the way from it to a record, by XML keys and by JSON member ids.
+#[derive(PartialEq, Eq, PartialOrd, Ord, Clone)]
+struct Route {
+    publication: u32,
+    keys: Vec<u32>,
+    json_publication: u32,
+    /// One chain, or several where a profile spells a member differently.
+    members: Vec<Vec<String>>,
+}
 
 /// The Exchange 2020 namespaces; the envelope reader needs constants for their ids.
 pub const EXCHANGE_NAMESPACES: [&str; 4] = [
@@ -75,7 +85,6 @@ const KEYWORDS: &[&str] = &[
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Prim {
     Str,
-    F32,
     F64,
     Dec,
     I64,
@@ -92,7 +101,6 @@ impl Prim {
     fn rust(self) -> &'static str {
         match self {
             Prim::Str => "String",
-            Prim::F32 => "f32",
             Prim::F64 => "f64",
             Prim::Dec => "Decimal",
             Prim::I64 => "i64",
@@ -109,8 +117,9 @@ impl Prim {
     fn of_xs(name: &str) -> Result<Self, String> {
         Ok(match name {
             "string" | "language" | "anyURI" | "duration" => Prim::Str,
-            "float" => Prim::F32,
-            "double" => Prim::F64,
+            // `xs:float` too: a coordinate such as 52.5200081 has more digits than an `f32` holds, and
+            // widening a value read as `f32` shows digits nobody wrote.
+            "float" | "double" => Prim::F64,
             "decimal" => Prim::Dec,
             "integer" => Prim::I64,
             "nonNegativeInteger" | "positiveInteger" => Prim::U64,
@@ -749,7 +758,12 @@ impl<'a> Emitter<'a> {
             )
             .unwrap();
         }
-        writeln!(out, "}}\n\nimpl {name} {{").unwrap();
+        writeln!(out, "}}\n").unwrap();
+        for (v, n) in variants.iter().zip(&names) {
+            let ty = self.path(ns, v, &type_name(&v.1));
+            writeln!(out, "impl From<{ty}> for {name} {{\n    fn from(v: {ty}) -> Self {{\n        Self::{n}(Box::new(v))\n    }}\n}}\n").unwrap();
+        }
+        writeln!(out, "impl {name} {{").unwrap();
         writeln!(out, "    pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {{\n        Self::read_as(r, r.xsi_type())\n    }}\n").unwrap();
         writeln!(out, "    pub(crate) fn read_as(r: &mut Xml<'_>, kind: Option<u32>) -> Result<Option<Self>, Error> {{\n        Ok(Some(match kind {{").unwrap();
         for (v, n) in variants.iter().zip(&names) {
@@ -775,6 +789,17 @@ impl<'a> Emitter<'a> {
         } else {
             writeln!(out, "            _ => {{\n                r.unknown_type(\"{}\")?;\n                return Ok(None);\n            }}\n        }}))\n    }}", key.1).unwrap();
         }
+        writeln!(out, "\n    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.\n    pub fn type_name(&self) -> &'static str {{\n        match self {{").unwrap();
+        for (v, n) in variants.iter().zip(&names) {
+            writeln!(
+                out,
+                "            Self::{n}(_) => \"{}:{}\",",
+                alias(&v.0),
+                v.1
+            )
+            .unwrap();
+        }
+        writeln!(out, "        }}\n    }}").unwrap();
         for f in self.fields(key)?.iter().filter(|f| !f.fixed) {
             let what = if f.is_attr {
                 format!("XML attribute `{}`", f.xml)
@@ -913,13 +938,14 @@ impl<'a> Emitter<'a> {
     }
 
     /// Statements that check `value` (an expression of the primitive's reference type) against the
-    /// facets of `ty`.
+    /// facets of `ty` that the encoding's schemas have.
     fn facet_checks(
         &self,
         ty: &TypeRef,
         prim: Prim,
         name: &str,
         value: &str,
+        json: bool,
     ) -> Result<String, String> {
         let facets = self.facets(ty);
         // The declared type names the rule in an error: `"value" of type AmountOfMoney`.
@@ -973,13 +999,16 @@ impl<'a> Emitter<'a> {
                     "{name}: digit facets on a type that is not a decimal"
                 ));
             }
-            write!(
-                out,
-                "w.digits(\"{name}\", \"{ty_name}\", {value}, {}, {})?; ",
-                number(total)?,
-                number(fraction)?
-            )
-            .unwrap();
+            // Only the XML schemas limit digits; the JSON schemas accept the prices feeds have.
+            if !json {
+                write!(
+                    out,
+                    "w.digits(\"{name}\", \"{ty_name}\", {value}, {}, {})?; ",
+                    number(total)?,
+                    number(fraction)?
+                )
+                .unwrap();
+            }
         }
         // Built-in types with a lexical form of their own that the model keeps as text.
         match self.builtin(ty) {
@@ -1094,12 +1123,12 @@ impl<'a> Emitter<'a> {
                 let write = match &f.kind {
                     Kind::Prim(Prim::Str, _) => format!(
                         "{}w.attr(\"{}\", v)?;",
-                        self.facet_checks(&ty, Prim::Str, &f.xml, "v")?,
+                        self.facet_checks(&ty, Prim::Str, &f.xml, "v", false)?,
                         f.xml
                     ),
                     Kind::Prim(p, _) => format!(
                         "{}w.attr_value(\"{}\", v)?;",
-                        self.facet_checks(&ty, *p, &f.xml, "v")?,
+                        self.facet_checks(&ty, *p, &f.xml, "v", false)?,
                         f.xml
                     ),
                     Kind::Enum(_) => format!("w.attr(\"{}\", v.as_str())?;", f.xml),
@@ -1124,7 +1153,7 @@ impl<'a> Emitter<'a> {
                 Kind::Enum(_) => format!("w.enumeration(\"{tag}\", v.literal())?;"),
                 Kind::Prim(p, _) => format!(
                     "{}w.leaf(\"{tag}\", v)?;",
-                    self.facet_checks(&ty, *p, &f.xml, "v")?
+                    self.facet_checks(&ty, *p, &f.xml, "v", false)?
                 ),
                 Kind::Struct(_) => format!(
                     "v.write(w, \"{tag}\", \"\", \"{}\")?;",
@@ -1235,12 +1264,18 @@ impl<'a> Emitter<'a> {
 
     /// Where each record type sits under each publication type: the chain of element keys from
     /// the publication to a repeated element, through at most two levels of containers.
-    fn routes(&self, publications: &[Key]) -> Result<Routes, String> {
+    fn routes(&self, publications: &[Key], plan: &json::JsonPlan) -> Result<Routes, String> {
         let mut out = Routes::new();
         for publication in publications {
             let publication_key = self.key(&publication.0, &publication.1);
-            let mut stack = vec![(publication.clone(), Vec::<u32>::new())];
-            while let Some((container, path)) = stack.pop() {
+            let json_publication = plan.name(&Self::json_wrapper_key(publication));
+            let mut stack = vec![(
+                publication.clone(),
+                Vec::<u32>::new(),
+                vec![Vec::<String>::new()],
+            )];
+            while let Some((container, path, json_path)) = stack.pop() {
+                let label = json::def_label(&container.0, &Self::json_struct_def(&container));
                 for f in self
                     .fields(&container)?
                     .iter()
@@ -1248,19 +1283,46 @@ impl<'a> Emitter<'a> {
                 {
                     let mut here = path.clone();
                     here.push(self.key(&f.decl_ns, &f.xml));
+                    let member = self
+                        .json_member(&container, f)?
+                        .ok_or_else(|| format!("{label}: no JSON member for {}", f.xml))?;
+                    let mut spellings = vec![plan.name(&member)];
+                    for (alias, variant) in plan.aliases(&label, &member) {
+                        if variant.is_some() {
+                            return Err(format!(
+                                "{label}.{member}: a profile leaves out the wrapper of a member \
+                                 on the way to a record, which streaming does not handle"
+                            ));
+                        }
+                        spellings.push(plan.name(&alias));
+                    }
+                    let many = if f.card == Card::Many { " | MANY" } else { "" };
+                    let members: Vec<Vec<String>> = json_path
+                        .iter()
+                        .flat_map(|chain| {
+                            spellings.iter().map(move |id| {
+                                let mut chain = chain.clone();
+                                chain.push(format!("{id}{many}"));
+                                chain
+                            })
+                        })
+                        .collect();
                     let target = match &f.kind {
                         Kind::Struct(k) => (false, k.clone()),
                         Kind::Poly(k) => (true, k.clone()),
                         _ => continue,
                     };
                     if f.card == Card::Many {
-                        out.entry(target.clone())
-                            .or_default()
-                            .push((publication_key, here.clone()));
+                        out.entry(target.clone()).or_default().push(Route {
+                            publication: publication_key,
+                            keys: here.clone(),
+                            json_publication,
+                            members: members.clone(),
+                        });
                     }
                     // Only a plain struct can be a container: its children do not depend on xsi:type.
                     if !target.0 && here.len() < MAX_ROUTE_LEN {
-                        stack.push((target.1, here));
+                        stack.push((target.1, here, members));
                     }
                 }
             }
@@ -1276,17 +1338,22 @@ impl<'a> Emitter<'a> {
         header: &str,
         root: &Key,
         publications: &[Key],
+        plan: &json::JsonPlan,
     ) -> Result<String, String> {
         let mut out = header.to_owned();
-        out.push_str("//! Which types can be streamed as records, and where they sit under each publication.\n\nuse crate::Error;\nuse crate::v3::record::{Record, Sealed};\nuse crate::xml::Xml;\n\n");
+        out.push_str("//! Which types can be streamed as records, and where they sit under each publication.\n\nuse crate::Error;\nuse crate::json::JsonReader;\nuse crate::v3::record::{MANY, Record, Sealed};\nuse crate::xml::Xml;\n\n");
         let full = |key: &Key, name: &str| format!("super::{}::{name}", snake(&key.0));
         let name = self.poly_name(root)?;
         writeln!(out, "impl Sealed for {} {{\n    const NAME: &'static str = \"Publication\";\n    const ROUTES: &'static [(u32, &'static [u32])] = &[", full(root, &name)).unwrap();
         for p in publications {
             writeln!(out, "        ({:#x}, &[]),", self.key(&p.0, &p.1)).unwrap();
         }
-        writeln!(out, "    ];\n\n    fn read_record(r: &mut Xml<'_>, kind: Option<u32>) -> Result<Option<Self>, Error> {{\n        Self::read_as(r, kind)\n    }}\n}}\nimpl Record for {} {{}}\n", full(root, &name)).unwrap();
-        for ((poly, key), routes) in self.routes(publications)? {
+        let json: String = publications
+            .iter()
+            .map(|p| format!("({}, &[]), ", plan.name(&Self::json_wrapper_key(p))))
+            .collect();
+        writeln!(out, "    ];\n    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[{json}    ];\n\n    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {{\n        Self::read_json(r)\n    }}\n\n    fn read_record(r: &mut Xml<'_>, kind: Option<u32>) -> Result<Option<Self>, Error> {{\n        Self::read_as(r, kind)\n    }}\n}}\nimpl Record for {} {{}}\n", full(root, &name)).unwrap();
+        for ((poly, key), routes) in self.routes(publications, plan)? {
             let name = if poly {
                 self.poly_name(&key)?
             } else {
@@ -1294,16 +1361,32 @@ impl<'a> Emitter<'a> {
             };
             let path = full(&key, &name);
             writeln!(out, "impl Sealed for {path} {{\n    const NAME: &'static str = \"{name}\";\n    const ROUTES: &'static [(u32, &'static [u32])] = &[").unwrap();
-            for (publication, route) in &routes {
-                let keys: Vec<String> = route.iter().map(|k| format!("{k:#x}")).collect();
-                writeln!(out, "        ({publication:#x}, &[{}]),", keys.join(", ")).unwrap();
+            let mut json = String::new();
+            for route in &routes {
+                let keys: Vec<String> = route.keys.iter().map(|k| format!("{k:#x}")).collect();
+                writeln!(
+                    out,
+                    "        ({:#x}, &[{}]),",
+                    route.publication,
+                    keys.join(", ")
+                )
+                .unwrap();
+                for chain in &route.members {
+                    writeln!(
+                        json,
+                        "        ({}, &[{}]),",
+                        route.json_publication,
+                        chain.join(", ")
+                    )
+                    .unwrap();
+                }
             }
             let read = if poly {
                 "Self::read(r)"
             } else {
                 "Ok(Some(Self::read(r)?))"
             };
-            writeln!(out, "    ];\n\n    fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {{\n        {read}\n    }}\n}}\nimpl Record for {path} {{}}\n").unwrap();
+            writeln!(out, "    ];\n    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[\n{json}    ];\n\n    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {{\n        Self::read_json(r)\n    }}\n\n    fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {{\n        {read}\n    }}\n}}\nimpl Record for {path} {{}}\n").unwrap();
         }
         Ok(out)
     }
@@ -1508,9 +1591,19 @@ impl<'a> Emitter<'a> {
         writeln!(m, "    ],\n}};").unwrap();
         files.insert(
             "records.rs".into(),
-            self.emit_records(&file_header, &root, &publications)?,
+            self.emit_records(&file_header, &root, &publications, &plan)?,
         );
         self.emit_json_tables(&mut m, &plan)?;
+        let members: Vec<String> = publications
+            .iter()
+            .map(|p| plan.name(&Self::json_wrapper_key(p)).to_string())
+            .collect();
+        writeln!(
+            m,
+            "\n/// The JSON members that hold a publication.\npub(crate) const PUBLICATION_MEMBERS: &[u32] = &[{}];",
+            members.join(", ")
+        )
+        .unwrap();
         let _ = &summary;
         files.insert("mod.rs".into(), m);
         Ok(files)

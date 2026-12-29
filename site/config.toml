@@ -5,18 +5,18 @@
 base_url = "https://hupe1980.github.io/datex2"
 
 title = "datex2"
-description = "DATEX II for Rust: read, stream and write European road traffic and travel information (DATEX II v3, XML and JSON) as typed data, including AFIR charging data for the Mobilithek. Tolerant reader, strict writer, tested on national feeds."
+description = "Read, stream and write DATEX II v3 road traffic data in Rust, XML and JSON, with AFIR charging data for the Mobilithek. Tolerant reader, strict writer."
 default_language = "en"
 author = "hupe1980"
 
 compile_sass = true
 minify_html = true
 
-# Not a feed: `feed_filenames` is the hook Zola offers for emitting a generated
-# file that is not a page. Ours emits the search index, see
-# templates/search-index.json.
+# Not feeds: `feed_filenames` is the hook Zola offers for emitting a generated
+# file that is not a page. Ours are the search index and `llms.txt`, an outline
+# of the documentation for language models; see the templates of those names.
 generate_feeds = true
-feed_filenames = ["search-index.json"]
+feed_filenames = ["search-index.json", "llms.txt"]
 build_search_index = false
 
 [markdown]
@@ -46,14 +46,14 @@ repo = "https://github.com/hupe1980/datex2"
 crate = "https://crates.io/crates/datex2"
 docsrs = "https://docs.rs/datex2"
 tagline = "DATEX II road traffic data for Rust"
-keywords = "DATEX II, DATEX2, datex2 rust, road traffic data, traffic information, travel information, National Access Point, NAP, AFIR, charging infrastructure data, Mobilithek, AFIR Recharging profile, DATEX II JSON, EN 16157, CEN/TS 16157, situation publication, Rust, XML, JSON, parser"
+keywords = "DATEX II, DATEX2, datex2 rust, road traffic data, traffic information, travel information, National Access Point, NAP, AFIR, charging infrastructure data, Mobilithek, AFIR Recharging profile, DATEX II JSON, EN 16157, CEN/TS 16157, situation publication, parking data, Rust, XML, JSON, parser"
 
 # The front page's numbers. Each is measured; the Measurements page says how.
 [extra.numbers]
 namespaces = "19"
 record_types = "96"
-read_speed = "158"
-stream_memory = "8"
+read_speed = "225"
+stream_memory = "6"
 
 # The documentation sidebar, in reading order. The same list drives the
 # previous/next links at the foot of a page.
@@ -71,6 +71,7 @@ items = [
   "docs/streaming.md",
   "docs/writing.md",
   "docs/json.md",
+  "docs/parking.md",
   "docs/model.md",
 ]
 

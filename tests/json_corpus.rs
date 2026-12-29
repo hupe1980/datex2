@@ -83,6 +83,44 @@ fn named(publications: &[Publication]) -> Vec<Publication> {
     publications
 }
 
+/// Streams the charging sites of a document, compares them with the whole read, and counts them.
+fn assert_streams_as_read(name: &str, bytes: &[u8], doc: &v3::Document) -> usize {
+    use v3::afir_energy_infrastructure::{
+        EnergyInfrastructureSite, EnergyInfrastructureSiteStatus,
+    };
+    fn same<T: v3::Record + PartialEq>(name: &str, bytes: &[u8], whole: &[&T]) -> usize {
+        let streamed: Vec<T> = v3::stream::<T>(bytes)
+            .unwrap()
+            .map(|r| r.unwrap_or_else(|e| panic!("{name}: {e}")))
+            .collect();
+        assert_eq!(streamed.len(), whole.len(), "{name}");
+        assert!(streamed.iter().zip(whole).all(|(s, w)| s == *w), "{name}");
+        whole.len()
+    }
+    let (mut sites, mut statuses) = (Vec::new(), Vec::new());
+    for publication in &doc.publications {
+        match publication {
+            Publication::AfirEnergyInfrastructureTable(p) => sites.extend(
+                p.energy_infrastructure_table
+                    .iter()
+                    .flat_map(|t| &t.energy_infrastructure_site),
+            ),
+            Publication::AfirEnergyInfrastructureStatus(p) => {
+                statuses.extend(&p.energy_infrastructure_site_status);
+            }
+            _ => {}
+        }
+    }
+    let mut count = 0;
+    if !sites.is_empty() {
+        count += same::<EnergyInfrastructureSite>(name, bytes, &sites);
+    }
+    if !statuses.is_empty() {
+        count += same::<EnergyInfrastructureSiteStatus>(name, bytes, &statuses);
+    }
+    count
+}
+
 #[test]
 fn mobilithek_feeds_read_and_write_back_for_the_profile() {
     let Some(corpus) = common::corpus_dir() else {
@@ -91,17 +129,17 @@ fn mobilithek_feeds_read_and_write_back_for_the_profile() {
     };
     let mut warnings = BTreeMap::<WarningKind, usize>::new();
     let mut refused = BTreeMap::<String, usize>::new();
-    let (mut read, mut validated, mut invalid) = (0, 0, Vec::new());
+    let (mut read, mut streamed, mut validated, mut invalid) = (0, 0, 0, Vec::new());
     for path in files(&corpus.join("de-mobilithek"), &[".json", ".json.gz"]) {
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
         let bytes = load(&path);
         if name.contains("TRUNCATED") {
             // Cut at 2 MB: everything up to the cut is read, then the end is reported, not a panic.
-            let error = json::read(&bytes[..]).expect_err(&name);
+            let error = v3::read(&bytes[..]).expect_err(&name);
             assert_eq!(error.kind, ErrorKind::Syntax, "{name}: {error}");
             continue;
         }
-        let doc = json::read(&bytes[..]).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let doc = v3::read(&bytes[..]).unwrap_or_else(|e| panic!("{name}: {e}"));
         assert!(
             !doc.publications.is_empty() || doc.exchange_information.is_some(),
             "{name}"
@@ -113,6 +151,7 @@ fn mobilithek_feeds_read_and_write_back_for_the_profile() {
             }
             *warnings.entry(w.kind).or_default() += 1;
         }
+        streamed += assert_streams_as_read(&name, &bytes, &doc);
         if doc.publications.is_empty() {
             continue;
         }
@@ -125,12 +164,17 @@ fn mobilithek_feeds_read_and_write_back_for_the_profile() {
                 *refused.entry(reason).or_default() += 1;
             }
             Ok((text, schema)) => {
-                let again = json::read(text.as_bytes())
+                let again = v3::read(text.as_bytes())
                     .unwrap_or_else(|e| panic!("{name}: written output does not read: {e}"));
                 assert!(again.warnings.is_empty(), "{name}: {:#?}", again.warnings);
                 assert!(
                     again.publications == named(&doc.publications),
                     "{name}: the written document reads back different"
+                );
+                assert_eq!(
+                    common::coordinates(&text),
+                    common::coordinates(str::from_utf8(&bytes).unwrap()),
+                    "{name}: coordinates changed"
                 );
                 if text.len() <= VALIDATE_UP_TO {
                     match jsonschema(&text, schema) {
@@ -143,7 +187,7 @@ fn mobilithek_feeds_read_and_write_back_for_the_profile() {
         }
     }
     eprintln!(
-        "Mobilithek: {read} read, warnings {warnings:?}, {validated} written and validated, refused {refused:?}"
+        "Mobilithek: {read} read, {streamed} sites streamed as read, warnings {warnings:?}, {validated} written and validated, refused {refused:?}"
     );
     assert!(
         invalid.is_empty(),
@@ -190,7 +234,7 @@ fn xml_corpus_converts_to_valid_3_7_json_and_back() {
                     }
                     Ok(text) => {
                         written += 1;
-                        let again = json::read(text.as_bytes())
+                        let again = v3::read(text.as_bytes())
                             .unwrap_or_else(|e| panic!("{name}: written JSON does not read: {e}"));
                         assert!(
                             again.warnings.is_empty(),
@@ -201,6 +245,13 @@ fn xml_corpus_converts_to_valid_3_7_json_and_back() {
                             again.publications.len() == 1 && again.publications[0] == *publication,
                             "{name}: JSON reads back different"
                         );
+                        if doc.publications.len() == 1 {
+                            assert_eq!(
+                                common::coordinates(&text),
+                                common::coordinates(&String::from_utf8_lossy(&bytes)),
+                                "{name}: coordinates changed"
+                            );
+                        }
                         if text.len() <= VALIDATE_UP_TO {
                             match jsonschema(&text, JsonSchema::Official) {
                                 Some(Ok(())) => validated += 1,
@@ -219,4 +270,91 @@ fn xml_corpus_converts_to_valid_3_7_json_and_back() {
         "the official JSON schema rejects written output:\n{}",
         invalid.join("\n")
     );
+}
+
+/// Finland's national charging feed: every site has coordinates and an address, the prices have
+/// more digits than the XML schema allows, and streaming gives what the whole read gives.
+#[test]
+fn finnish_charging_feed_reads_streams_and_writes() {
+    use v3::afir_energy_infrastructure::EnergyInfrastructureSite;
+    use v3::location_referencing::LocationReference;
+    let Some(corpus) = common::corpus_dir() else {
+        common::notice("corpus tests skipped: DATEX2_CORPUS_DIR is not set");
+        return;
+    };
+    let bytes = load(&corpus.join("fi-digitraffic/afir-locations-3.7.json"));
+    let doc = v3::read(&bytes[..]).unwrap();
+    let Publication::AfirEnergyInfrastructureTable(table) = &doc.publications[0] else {
+        panic!("a table")
+    };
+    let sites: Vec<&EnergyInfrastructureSite> = table
+        .energy_infrastructure_table
+        .iter()
+        .flat_map(|t| &t.energy_infrastructure_site)
+        .collect();
+    let complete = sites.iter().filter(|site| {
+        let Some(LocationReference::PointLocation(point)) = &site.location_reference else {
+            return false;
+        };
+        let address = point
+            .location_extension
+            .as_deref()
+            .and_then(|e| e.afir_facility_location.as_deref())
+            .and_then(|f| f.address.as_deref());
+        let coordinates = point
+            .point_by_coordinates
+            .as_deref()
+            .and_then(|p| p.point_coordinates.as_deref());
+        address.is_some_and(|a| a.city.is_some())
+            && coordinates.is_some_and(|c| c.latitude.is_some() && c.longitude.is_some())
+    });
+    assert_eq!(complete.count(), sites.len());
+    assert!(sites.len() > 5_000, "{}", sites.len());
+    let kinds: BTreeMap<WarningKind, usize> =
+        doc.warnings.iter().fold(BTreeMap::new(), |mut m, w| {
+            *m.entry(w.kind).or_default() += 1;
+            m
+        });
+    eprintln!(
+        "{} sites, warnings {kinds:?}, {} more",
+        sites.len(),
+        doc.suppressed_warnings
+    );
+
+    let mut streamed = 0;
+    for (record, whole) in v3::stream::<EnergyInfrastructureSite>(&bytes[..])
+        .unwrap()
+        .zip(&sites)
+    {
+        assert!(record.unwrap() == **whole);
+        streamed += 1;
+    }
+    assert_eq!(streamed, sites.len());
+
+    // Coordinates are the numbers the feed sent, in what is read and in what is written.
+    match json::to_string(&doc.publications[0]) {
+        Ok(text) => assert_eq!(
+            common::coordinates(&text),
+            common::coordinates(str::from_utf8(&bytes).unwrap())
+        ),
+        Err(e) => eprintln!("the locations are not written: {e}"),
+    }
+
+    for name in ["afir-statuses-3.7.json", "afir-tariffs-3.7.json"] {
+        let doc = v3::read(&load(&corpus.join("fi-digitraffic").join(name))[..]).unwrap();
+        eprintln!(
+            "{name}: {} warnings, first {:?}",
+            doc.warnings.len(),
+            doc.warnings.first()
+        );
+        match json::to_string(&doc.publications[0]) {
+            Ok(text) => {
+                assert_eq!(
+                    v3::read(text.as_bytes()).unwrap().publications,
+                    doc.publications[..1]
+                );
+            }
+            Err(e) => eprintln!("{name} is not written: {e}"),
+        }
+    }
 }

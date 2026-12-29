@@ -2,7 +2,8 @@
 //! Which types can be streamed as records, and where they sit under each publication.
 
 use crate::Error;
-use crate::v3::record::{Record, Sealed};
+use crate::json::JsonReader;
+use crate::v3::record::{MANY, Record, Sealed};
 use crate::xml::Xml;
 
 impl Sealed for super::common::PayloadPublication {
@@ -39,6 +40,11 @@ impl Sealed for super::common::PayloadPublication {
         (0x170283, &[]),
         (0x170285, &[]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[(91, &[]), (94, &[]), (146, &[]), (154, &[]), (174, &[]), (366, &[]), (494, &[]), (496, &[]), (628, &[]), (631, &[]), (777, &[]), (785, &[]), (805, &[]), (880, &[]), (885, &[]), (900, &[]), (1196, &[]), (1697, &[]), (1700, &[]), (1909, &[]), (1915, &[]), (1920, &[]), (2115, &[]), (2317, &[]), (2320, &[]), (2436, &[]), (2474, &[]), (2487, &[]), (2651, &[]), (2654, &[]),     ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read_as(r, kind)
@@ -51,6 +57,13 @@ impl Sealed for super::afir_energy_infrastructure::DedicatedParkingSpaces {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100a4, &[0x10806, 0x10802, 0x20794]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (94, &[673 | MANY, 669 | MANY, 525 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -63,6 +76,13 @@ impl Sealed for super::afir_energy_infrastructure::EnergyInfrastructureSite {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100a4, &[0x10806, 0x10802]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (94, &[673 | MANY, 669 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -75,6 +95,13 @@ impl Sealed for super::afir_energy_infrastructure::EnergyInfrastructureSiteStatu
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100a2, &[0x10803]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (91, &[670 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -87,6 +114,13 @@ impl Sealed for super::afir_energy_infrastructure::EnergyInfrastructureStation {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100a4, &[0x10806, 0x10802, 0x10804]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (94, &[673 | MANY, 669 | MANY, 671 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -99,6 +133,13 @@ impl Sealed for super::afir_energy_infrastructure::EnergyInfrastructureStationSt
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100a2, &[0x10803, 0x10805]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (91, &[670 | MANY, 672 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -111,6 +152,13 @@ impl Sealed for super::afir_energy_infrastructure::EnergyInfrastructureTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100a4, &[0x10806]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (94, &[673 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -123,6 +171,13 @@ impl Sealed for super::afir_energy_infrastructure::EnergyRateUpdate {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100a2, &[0x10803, 0x10805, 0x10811]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (91, &[670 | MANY, 672 | MANY, 684 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -137,6 +192,15 @@ impl Sealed for super::afir_energy_infrastructure::ServiceType {
         (0x100a2, &[0x10803, 0x10b89]),
         (0x100a4, &[0x10806, 0x10802, 0x10b89]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (91, &[670 | MANY, 672 | MANY, 2040 | MANY]),
+        (91, &[670 | MANY, 2040 | MANY]),
+        (94, &[673 | MANY, 669 | MANY, 2040 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -149,6 +213,13 @@ impl Sealed for super::afir_facilities::ExternalIdentifier {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100a4, &[0x10806, 0x10802, 0x20840]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (94, &[673 | MANY, 669 | MANY, 739 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -161,6 +232,13 @@ impl Sealed for super::afir_facilities::Image {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100a4, &[0x10806, 0x10802, 0x20a72]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (94, &[673 | MANY, 669 | MANY, 1572 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -173,6 +251,13 @@ impl Sealed for super::afir_facilities::OperatingHoursSpecification {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x2014f, &[0x20a0c, 0x20a0b]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (146, &[1472 | MANY, 1471 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -185,6 +270,13 @@ impl Sealed for super::afir_facilities::OperatingHoursTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x2014f, &[0x20a0c]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (146, &[1472 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -197,6 +289,13 @@ impl Sealed for super::afir_facilities::OrganisationTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x2015d, &[0x20a23]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (154, &[1494 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -209,6 +308,13 @@ impl Sealed for super::afir_facilities::RateMatrix {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x201b4, &[0x20aeb]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (174, &[1795 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -221,6 +327,13 @@ impl Sealed for super::afir_facilities::RateTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x201b4, &[0x20aeb, 0x20af2]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (174, &[1795 | MANY, 1802 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -234,6 +347,14 @@ impl Sealed for super::afir_facilities::SupplementalFacilityStatus {
         (0x100a2, &[0x10803, 0x10805, 0x20bef]),
         (0x100a2, &[0x10803, 0x20bef]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (91, &[670 | MANY, 672 | MANY, 2219 | MANY]),
+        (91, &[670 | MANY, 2219 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -247,6 +368,14 @@ impl Sealed for super::common::Period {
         (0x201b4, &[0x20aeb, 0x20a36, 0x40828]),
         (0x201b4, &[0x20aeb, 0x20a36, 0x40c83]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (174, &[1795 | MANY, 1513, 714 | MANY]),
+        (174, &[1795 | MANY, 1513, 2536 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -262,6 +391,16 @@ impl Sealed for super::common::UrlLink {
         (0x800a4, &[0x80806, 0x80802, 0xa08c5]),
         (0x800a4, &[0x80806, 0x80802, 0xa0a73]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (94, &[673 | MANY, 669 | MANY, 992 | MANY]),
+        (94, &[673 | MANY, 669 | MANY, 1573 | MANY]),
+        (631, &[673 | MANY, 669 | MANY, 992 | MANY]),
+        (631, &[673 | MANY, 669 | MANY, 1573 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -275,6 +414,14 @@ impl Sealed for super::common::VehicleCharacteristics {
         (0x100a4, &[0x10806, 0x10802, 0x206ef]),
         (0x800a4, &[0x80806, 0x80802, 0xa06ef]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (94, &[673 | MANY, 669 | MANY, 250 | MANY]),
+        (631, &[673 | MANY, 669 | MANY, 250 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -295,6 +442,21 @@ impl Sealed for super::common::VersionedReference {
         (0x12010d, &[0x120964]),
         (0x15024a, &[0x150aa5]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (91, &[2229 | MANY]),
+        (494, &[1623 | MANY]),
+        (496, &[1623 | MANY]),
+        (628, &[2229 | MANY]),
+        (900, &[2187 | MANY, 1841 | MANY]),
+        (900, &[2192 | MANY, 2187 | MANY, 1841 | MANY]),
+        (1697, &[1541 | MANY]),
+        (1915, &[1305 | MANY]),
+        (2474, &[1623 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -308,6 +470,14 @@ impl Sealed for super::controlled_zone::AlternativeMobilityOptions {
         (0x60065, &[0x6076f, 0x6076b, 0x606da]),
         (0x60065, &[0x6076f, 0x60c80, 0x606da]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (494, &[461 | MANY, 457 | MANY, 229 | MANY]),
+        (494, &[461 | MANY, 2533 | MANY, 229 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -321,6 +491,14 @@ impl Sealed for super::controlled_zone::ControlledZone {
         (0x60065, &[0x6076f, 0x6076b]),
         (0x60065, &[0x6076f, 0x60c80]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (494, &[461 | MANY, 457 | MANY]),
+        (494, &[461 | MANY, 2533 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -334,6 +512,14 @@ impl Sealed for super::controlled_zone::ControlledZoneRegulation {
         (0x60065, &[0x6076f, 0x6076b, 0x6076d]),
         (0x60065, &[0x6076f, 0x60c80, 0x6076d]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (494, &[461 | MANY, 457 | MANY, 459 | MANY]),
+        (494, &[461 | MANY, 2533 | MANY, 459 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -346,6 +532,13 @@ impl Sealed for super::controlled_zone::ControlledZoneTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x60065, &[0x6076f]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (494, &[461 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -358,6 +551,13 @@ impl Sealed for super::energy_infrastructure::EnergyInfrastructureSite {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x800a4, &[0x80806, 0x80802]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (631, &[673 | MANY, 669 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -370,6 +570,13 @@ impl Sealed for super::energy_infrastructure::EnergyInfrastructureSiteStatus {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x800a2, &[0x80803]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (628, &[670 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -382,6 +589,13 @@ impl Sealed for super::energy_infrastructure::EnergyInfrastructureStation {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x800a4, &[0x80806, 0x80802, 0x80804]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (631, &[673 | MANY, 669 | MANY, 671 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -394,6 +608,13 @@ impl Sealed for super::energy_infrastructure::EnergyInfrastructureStationStatus 
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x800a2, &[0x80803, 0x80805]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (628, &[670 | MANY, 672 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -406,6 +627,13 @@ impl Sealed for super::energy_infrastructure::EnergyInfrastructureTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x800a4, &[0x80806]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (631, &[673 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -418,6 +646,13 @@ impl Sealed for super::facilities::Image {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x800a4, &[0x80806, 0x80802, 0xa0a72]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (631, &[673 | MANY, 669 | MANY, 1572 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -430,6 +665,13 @@ impl Sealed for super::facilities::OperatingHoursSpecification {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xa014f, &[0xa0a0c, 0xa0a0b]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (777, &[1472 | MANY, 1471 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -442,6 +684,13 @@ impl Sealed for super::facilities::OperatingHoursTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xa014f, &[0xa0a0c]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (777, &[1472 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -454,6 +703,13 @@ impl Sealed for super::facilities::OrganisationSpecification {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xa015d, &[0xa0a23, 0xa0a22]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (785, &[1494 | MANY, 1493 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -466,6 +722,13 @@ impl Sealed for super::facilities::OrganisationTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xa015d, &[0xa0a23]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (785, &[1494 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -478,6 +741,13 @@ impl Sealed for super::facilities::OrganisationUnit {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xa015d, &[0xa0a23, 0xa0a22, 0xa0a25]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (785, &[1494 | MANY, 1493 | MANY, 1496 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -490,6 +760,13 @@ impl Sealed for super::facilities::RateMatrix {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xa01b4, &[0xa0aeb]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (805, &[1795 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -502,6 +779,13 @@ impl Sealed for super::facilities::RateTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xa01b4, &[0xa0aeb, 0xa0af2]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (805, &[1795 | MANY, 1802 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -515,6 +799,14 @@ impl Sealed for super::facilities::SupplementalFacilityStatus {
         (0x800a2, &[0x80803, 0x80805, 0xa0bef]),
         (0x800a2, &[0x80803, 0xa0bef]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (628, &[670 | MANY, 672 | MANY, 2219 | MANY]),
+        (628, &[670 | MANY, 2219 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -528,6 +820,14 @@ impl Sealed for super::fault_and_status::AllFaultsOfSingleDevice {
         (0xb00b7, &[0xb06d8]),
         (0xb00b7, &[0xb0856, 0xb06d8]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (885, &[227 | MANY]),
+        (885, &[844 | MANY, 227 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -541,6 +841,14 @@ impl Sealed for super::fault_and_status::DeviceFault {
         (0xb00b7, &[0xb06d8, 0xb07ae]),
         (0xb00b7, &[0xb0856, 0xb06d8, 0xb07ae]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (885, &[227 | MANY, 551 | MANY]),
+        (885, &[844 | MANY, 227 | MANY, 551 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -554,6 +862,14 @@ impl Sealed for super::fault_and_status::DevicePower {
         (0xb0200, &[0xb0bce, 0xb07af]),
         (0xb0200, &[0xb0bd3, 0xb0bce, 0xb07af]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (900, &[2187 | MANY, 552 | MANY]),
+        (900, &[2192 | MANY, 2187 | MANY, 552 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -566,6 +882,13 @@ impl Sealed for super::fault_and_status::DeviceTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xb007a, &[0xb07b1]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (880, &[554 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -578,6 +901,13 @@ impl Sealed for super::fault_and_status::FaultsOfAllDevicesFromTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xb00b7, &[0xb0856]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (885, &[844 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -591,6 +921,14 @@ impl Sealed for super::fault_and_status::Status {
         (0xb0200, &[0xb0bce]),
         (0xb0200, &[0xb0bd3, 0xb0bce]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (900, &[2187 | MANY]),
+        (900, &[2192 | MANY, 2187 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -603,6 +941,13 @@ impl Sealed for super::fault_and_status::StatusOfAllDevicesFromTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xb0200, &[0xb0bd3]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (900, &[2192 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -615,6 +960,13 @@ impl Sealed for super::parking::ParkingTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x10016a, &[0x100a51]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (1700, &[1540 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -627,6 +979,13 @@ impl Sealed for super::road_traffic_data::MeasurementSite {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x120112, &[0x120962, 0x12095b]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (1920, &[1303 | MANY, 1296 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -639,6 +998,13 @@ impl Sealed for super::road_traffic_data::MeasurementSiteTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x120112, &[0x120962]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (1920, &[1303 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -651,6 +1017,13 @@ impl Sealed for super::road_traffic_data::SiteMeasurements {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x12010d, &[0x120b97]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (1915, &[2132 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -663,6 +1036,13 @@ impl Sealed for super::road_traffic_data::MeasurementSiteIndexMeasurementSpecifi
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x120112, &[0x120962, 0x12095b, 0x120965]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (1920, &[1303 | MANY, 1296 | MANY, 1306 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -675,6 +1055,13 @@ impl Sealed for super::road_traffic_data::SiteMeasurementsIndexPhysicalQuantity 
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x12010d, &[0x120b97, 0x120a75]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (1915, &[2132 | MANY, 1575 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -687,6 +1074,13 @@ impl Sealed for super::situation::DetailedCauseType {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x14022d, &[0x140c21, 0x140b68, 0x140ba2]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2320, &[2330 | MANY, 2007 | MANY, 2143 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -699,6 +1093,13 @@ impl Sealed for super::situation::Situation {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x1301eb, &[0x130b98]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2115, &[2133 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -711,6 +1112,13 @@ impl Sealed for super::situation::SituationReference {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x1301eb, &[0x130b98, 0x130b1c]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2115, &[2133 | MANY, 1844 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -723,6 +1131,13 @@ impl Sealed for super::traffic_management_plan::Scenario {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x14022d, &[0x140c21, 0x140b68]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2320, &[2330 | MANY, 2007 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -735,6 +1150,13 @@ impl Sealed for super::traffic_management_plan::TmplanTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x14022d, &[0x140c21]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2320, &[2330 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -747,6 +1169,13 @@ impl Sealed for super::traffic_regulation::ActivatedRegulation {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x15024a, &[0x150c42, 0x1506a3]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2474, &[2363, 39 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -759,6 +1188,13 @@ impl Sealed for super::traffic_regulation::AdHocTrafficRegulation {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x15024a, &[0x1506b4, 0x1506b3]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2474, &[56, 55 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -771,6 +1207,13 @@ impl Sealed for super::traffic_regulation::PredefinedCondition {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x150196, &[0x150aa4]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2436, &[1622 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -783,6 +1226,13 @@ impl Sealed for super::traffic_regulation::WarningWithoutRegulation {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x15028a, &[0x150cce]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2487, &[2659 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -795,6 +1245,13 @@ impl Sealed for super::vms::VmsController {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x170285, &[0x170cbb, 0x170cb7]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2654, &[2594 | MANY, 2590 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -807,6 +1264,13 @@ impl Sealed for super::vms::VmsControllerFault {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x170283, &[0x170cba, 0x170cb8]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2651, &[2593 | MANY, 2591 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -819,6 +1283,13 @@ impl Sealed for super::vms::VmsControllerStatus {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x170283, &[0x170cba]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2651, &[2593 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -831,6 +1302,13 @@ impl Sealed for super::vms::VmsControllerTable {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x170285, &[0x170cbb]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2654, &[2594 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -843,6 +1321,13 @@ impl Sealed for super::vms::VmsControllerStatusVmsIndexVmsStatus {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x170283, &[0x170cba, 0x170cc5]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2651, &[2593 | MANY, 2623 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -855,6 +1340,13 @@ impl Sealed for super::vms::VmsControllerVmsIndexVms {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x170285, &[0x170cbb, 0x170cb7, 0x170cb5]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2654, &[2594 | MANY, 2590 | MANY, 2586 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Ok(Some(Self::read(r)?))
@@ -867,6 +1359,13 @@ impl Sealed for super::afir_energy_infrastructure::AnyRefillPointStatus {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100a2, &[0x10803, 0x10805, 0x10b0e]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (91, &[670 | MANY, 672 | MANY, 1830 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -879,6 +1378,13 @@ impl Sealed for super::afir_facilities::AnyAnOrganisation {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x2015d, &[0x20a23, 0x206e3]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (154, &[1494 | MANY, 238 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -891,6 +1397,13 @@ impl Sealed for super::afir_facilities::AnyAssociatedFacility {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100a4, &[0x10806, 0x10802, 0x206fc]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (94, &[673 | MANY, 669 | MANY, 263 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -904,6 +1417,15 @@ impl Sealed for super::afir_facilities::Organisation {
         (0x100a4, &[0x10806, 0x10802, 0x10984]),
         (0x100a4, &[0x10806, 0x10802, 0x10b56]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (94, &[673 | MANY, 669 | MANY, 1338 | MANY]),
+        (94, &[673 | MANY, 669 | MANY, 1989 | MANY]),
+        (94, &[673 | MANY, 669 | MANY, 1988 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -916,6 +1438,13 @@ impl Sealed for super::afir_facilities::AnyRateLineCollection {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x201b4, &[0x20aeb, 0x20af2, 0x20ae8]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (174, &[1795 | MANY, 1802 | MANY, 1792 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -928,6 +1457,13 @@ impl Sealed for super::afir_facilities::SupplementalFacility {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100a4, &[0x10806, 0x10802, 0x20bee]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (94, &[673 | MANY, 669 | MANY, 2218 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -940,6 +1476,13 @@ impl Sealed for super::controlled_zone::ActivationStatus {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x6008d, &[0x606a7]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (496, &[43 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -952,6 +1495,13 @@ impl Sealed for super::energy_infrastructure::AnyRefillPointStatus {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x800a2, &[0x80803, 0x80805, 0x80b0e]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (628, &[670 | MANY, 672 | MANY, 1830 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -964,6 +1514,13 @@ impl Sealed for super::facilities::AnyAssociatedFacility {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x800a4, &[0x80806, 0x80802, 0xa06fc]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (631, &[673 | MANY, 669 | MANY, 263 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -976,6 +1533,13 @@ impl Sealed for super::facilities::Organisation {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xa015d, &[0xa0a23, 0xa0a22, 0xa0be4]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (785, &[1494 | MANY, 1493 | MANY, 2208 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -988,6 +1552,13 @@ impl Sealed for super::facilities::AnyRateLineCollection {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xa01b4, &[0xa0aeb, 0xa0af2, 0xa0ae8]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (805, &[1795 | MANY, 1802 | MANY, 1792 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1001,6 +1572,14 @@ impl Sealed for super::facilities::Rates {
         (0x60065, &[0x6076f, 0x6076b, 0x60bfe]),
         (0x60065, &[0x6076f, 0x60c80, 0x60bfe]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (494, &[461 | MANY, 457 | MANY, 2233 | MANY]),
+        (494, &[461 | MANY, 2533 | MANY, 2233 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1013,6 +1592,13 @@ impl Sealed for super::facilities::SupplementalFacility {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x800a4, &[0x80806, 0x80802, 0xa0bee]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (631, &[673 | MANY, 669 | MANY, 2218 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1026,6 +1612,14 @@ impl Sealed for super::fault_and_status::AnyDevice {
         (0xb007a, &[0xb07ad]),
         (0xb007a, &[0xb07b1, 0xb07ad]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (880, &[550 | MANY]),
+        (880, &[554 | MANY, 550 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1041,6 +1635,16 @@ impl Sealed for super::location_referencing::Location {
         (0x800a4, &[0x80806, 0x80802, 0x80817]),
         (0x800a4, &[0x80806, 0x80802, 0x80831]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (94, &[673 | MANY, 669 | MANY, 690 | MANY]),
+        (94, &[673 | MANY, 669 | MANY, 723 | MANY]),
+        (631, &[673 | MANY, 669 | MANY, 690 | MANY]),
+        (631, &[673 | MANY, 669 | MANY, 723 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1053,6 +1657,13 @@ impl Sealed for super::location_referencing::PredefinedLocationReference {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0xe019b, &[0xe0aad]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (1196, &[1631 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1065,6 +1676,13 @@ impl Sealed for super::parking::HierarchyElementGeneral {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x10016a, &[0x100a51, 0x1008a1]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (1700, &[1540 | MANY, 954 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1077,6 +1695,13 @@ impl Sealed for super::parking::AnyParkingStatusInformation {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x100168, &[0x100a50]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (1697, &[1539 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1089,6 +1714,13 @@ impl Sealed for super::road_traffic_data::PhysicalQuantity {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x120092, &[0x120a75]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (1909, &[1575 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1101,6 +1733,13 @@ impl Sealed for super::situation::SituationRecord {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x1301eb, &[0x130b98, 0x130b9a]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2115, &[2133 | MANY, 2135 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1113,6 +1752,13 @@ impl Sealed for super::traffic_management_plan::Action {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x14022d, &[0x140c21, 0x14069d]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2320, &[2330 | MANY, 33 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1125,6 +1771,13 @@ impl Sealed for super::traffic_management_plan::Measure {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x14022d, &[0x140c21, 0x140952]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2320, &[2330 | MANY, 1287 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1137,6 +1790,13 @@ impl Sealed for super::traffic_management_plan::Strategy {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x14022d, &[0x140c21, 0x140b68, 0x140bdb]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2320, &[2330 | MANY, 2007 | MANY, 2200 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1149,6 +1809,13 @@ impl Sealed for super::traffic_management_plan::TmplanOperation {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x14022b, &[0x140c20]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2317, &[2329 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1161,6 +1828,13 @@ impl Sealed for super::traffic_regulation::DynamicTrafficRegulation {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x15024a, &[0x1507e2, 0x1507e1]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2474, &[603, 602 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1173,6 +1847,13 @@ impl Sealed for super::traffic_regulation::RoadSign {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x15028a, &[0x150cce, 0x150b4c]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2487, &[2659 | MANY, 1978 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1187,6 +1868,15 @@ impl Sealed for super::traffic_regulation::AnyTrafficRegulation {
         (0x15024a, &[0x150c42, 0x1506a3, 0x150c3f]),
         (0x15024a, &[0x150c44, 0x150c3f]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2474, &[56, 55 | MANY, 2360 | MANY]),
+        (2474, &[2363, 39 | MANY, 2360 | MANY]),
+        (2474, &[2365, 2360 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1201,6 +1891,15 @@ impl Sealed for super::traffic_regulation::AnyTrafficRegulationOrder {
         (0x60065, &[0x6076f, 0x60c80, 0x60c40]),
         (0x15024a, &[0x150c43, 0x150c40]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (494, &[461 | MANY, 457 | MANY, 2361 | MANY]),
+        (494, &[461 | MANY, 2533 | MANY, 2361 | MANY]),
+        (2474, &[2364, 2361 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)
@@ -1213,6 +1912,13 @@ impl Sealed for super::traffic_regulation::Warning {
     const ROUTES: &'static [(u32, &'static [u32])] = &[
         (0x15028a, &[0x150cce, 0x150c64]),
     ];
+    const JSON_ROUTES: &'static [(u32, &'static [u32])] = &[
+        (2487, &[2659 | MANY, 2502 | MANY]),
+    ];
+
+    fn read_json_record(r: &mut JsonReader<'_>) -> Result<Option<Self>, Error> {
+        Self::read_json(r)
+    }
 
     fn read_record(r: &mut Xml<'_>, _kind: Option<u32>) -> Result<Option<Self>, Error> {
         Self::read(r)

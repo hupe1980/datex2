@@ -40,3 +40,9 @@ __pycache__/
 
 # Zola build output
 /site/public/
+
+# Feedback for sibling projects and other crates, kept until it is dealt with.
+/FEEDBACK_*.md
+
+# Bill of materials, written by the release job
+*.cdx.json

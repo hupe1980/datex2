@@ -5,306 +5,14 @@
 
 mod common;
 
+use common::afir::*;
 use common::{JsonSchema, assert_json_valid};
 use datex2::v3::afir_energy_infrastructure as aegi;
-use datex2::v3::afir_facilities as afac;
 use datex2::v3::common as com;
 use datex2::v3::exchange_information as ex;
-use datex2::v3::location_extension as locx;
-use datex2::v3::location_referencing as loc;
 use datex2::v3::message_container::MessageContainer;
 use datex2::v3::{self, Publication, json};
-use datex2::{DateTime, Decimal, ErrorKind, LangString, MultilingualString, WarningKind};
-
-fn time(text: &str) -> Option<DateTime> {
-    Some(text.parse().unwrap())
-}
-
-fn money(text: &str) -> Option<Decimal> {
-    Some(text.parse().unwrap())
-}
-
-fn german(text: &str) -> MultilingualString {
-    MultilingualString {
-        values: vec![LangString {
-            lang: "de".into(),
-            text: text.into(),
-        }],
-    }
-}
-
-fn point(latitude: f32, longitude: f32) -> loc::LocationReference {
-    let coordinates = loc::PointCoordinates {
-        latitude: Some(latitude),
-        longitude: Some(longitude),
-        ..Default::default()
-    };
-    loc::LocationReference::PointLocation(Box::new(loc::PointLocation {
-        coordinates_for_display: Some(Box::new(coordinates.clone())),
-        location_extension: Some(Box::new(loc::LocationExtensionType {
-            afir_facility_location: Some(Box::new(afac::AfirFacilityLocation {
-                address: Some(Box::new(locx::Address {
-                    postcode: Some("10117".into()),
-                    city: Some(german("Berlin")),
-                    country_code: Some("DE".into()),
-                    address_line: vec![locx::AddressLine {
-                        order: Some(0),
-                        r#type: Some(locx::AddressLineTypeEnum::Street),
-                        text: Some(german("Unter den Linden 1")),
-                        ..Default::default()
-                    }],
-                    ..Default::default()
-                })),
-                ..Default::default()
-            })),
-            ..Default::default()
-        })),
-        point_by_coordinates: Some(Box::new(loc::PointByCoordinates {
-            point_coordinates: Some(Box::new(coordinates)),
-            ..Default::default()
-        })),
-        ..Default::default()
-    }))
-}
-
-/// A price list of one energy rate, ad hoc, per kWh plus a session fee.
-fn ad_hoc_rate(id: &str, per_kwh: &str) -> aegi::AnyEnergyProduct {
-    aegi::AnyEnergyProduct::ElectricEnergy(Box::new(aegi::ElectricEnergy {
-        energy_rate: vec![aegi::EnergyRate {
-            id: Some(id.into()),
-            rate_policy: Some(aegi::RatePolicyEnum::AdHoc),
-            last_updated: time("2026-11-20T08:00:00+01:00"),
-            applicable_currency: vec!["EUR".into()],
-            energy_price: vec![
-                aegi::EnergyPrice {
-                    price_type: Some(aegi::PriceTypeEnum::PricePerKWh),
-                    value: money(per_kwh),
-                    tax_included: Some(true),
-                    ..Default::default()
-                },
-                aegi::EnergyPrice {
-                    price_type: Some(aegi::PriceTypeEnum::BasePrice),
-                    value: money("0.00"),
-                    tax_included: Some(true),
-                    ..Default::default()
-                },
-            ],
-            ..Default::default()
-        }],
-        ..Default::default()
-    }))
-}
-
-fn charging_point(
-    id: &str,
-    current: aegi::CurrentTypeEnum,
-    watt: f32,
-    connector: aegi::ConnectorTypeEnum,
-    rate: &str,
-    per_kwh: &str,
-) -> aegi::RefillPoint {
-    aegi::RefillPoint::ElectricChargingPoint(Box::new(aegi::ElectricChargingPoint {
-        id: Some(id.into()),
-        version: Some("1".into()),
-        last_updated: time("2026-11-20T08:00:00+01:00"),
-        delivery_unit: Some(aegi::DeliveryUnitEnum::KWh),
-        energy_product: vec![ad_hoc_rate(rate, per_kwh)],
-        current_type: Some(current),
-        number_of_connectors: Some(1),
-        available_charging_power: vec![watt],
-        connector: vec![aegi::Connector {
-            connector_type: Some(connector),
-            connector_format: Some(aegi::ConnectorFormatTypeEnum::CableMode3),
-            max_power_at_socket: Some(watt),
-            ..Default::default()
-        }],
-        ..Default::default()
-    }))
-}
-
-fn operator() -> afac::Organisation {
-    afac::Organisation::AnOrganisation(Box::new(afac::AnOrganisation {
-        name: Some(german("Beispiel Laden GmbH")),
-        ..Default::default()
-    }))
-}
-
-/// A site with one station: an AC point of 22 kW and a DC point of 150 kW, ad-hoc prices.
-fn table() -> Publication {
-    let station = aegi::EnergyInfrastructureStation {
-        id: Some("STATION-1".into()),
-        version: Some("1".into()),
-        last_updated: time("2026-11-20T08:00:00+01:00"),
-        operating_hours: Some(afac::OperatingHours::OpenAllHours(Box::default())),
-        location_reference: Some(point(52.520008, 13.404954)),
-        total_maximum_power: Some(172_000.0),
-        authentication_and_identification_methods: vec![
-            aegi::AuthenticationAndIdentificationEnum::CreditCard,
-        ],
-        number_of_refill_points: Some(2),
-        service_type: vec![aegi::ServiceType {
-            service_type: Some(aegi::ServiceTypeEnum::Unattended),
-            ..Default::default()
-        }],
-        refill_point: vec![
-            charging_point(
-                "POINT-AC",
-                aegi::CurrentTypeEnum::Ac,
-                22_000.0,
-                aegi::ConnectorTypeEnum::Iec62196T2,
-                "RATE-AC",
-                "0.59",
-            ),
-            charging_point(
-                "POINT-DC",
-                aegi::CurrentTypeEnum::Dc,
-                150_000.0,
-                aegi::ConnectorTypeEnum::Iec62196T2COMBO,
-                "RATE-DC",
-                "0.690",
-            ),
-        ],
-        ..Default::default()
-    };
-    let site = aegi::EnergyInfrastructureSite {
-        id: Some("SITE-1".into()),
-        version: Some("1".into()),
-        last_updated: time("2026-11-20T08:00:00+01:00"),
-        operating_hours: Some(afac::OperatingHours::OpenAllHours(Box::default())),
-        location_reference: Some(point(52.520008, 13.404954)),
-        operator: Some(operator()),
-        energy_infrastructure_station: vec![station],
-        ..Default::default()
-    };
-    Publication::AfirEnergyInfrastructureTable(Box::new(
-        aegi::EnergyInfrastructureTablePublication {
-            lang: Some("de".into()),
-            publication_time: time("2026-11-20T08:00:00+01:00"),
-            publication_creator: Some(Box::new(com::InternationalIdentifier {
-                country: Some("DE".into()),
-                national_identifier: Some("DE-EXAMPLE".into()),
-                ..Default::default()
-            })),
-            header_information: Some(Box::new(com::HeaderInformation {
-                confidentiality: Some(com::ConfidentialityValueEnum::NoRestriction),
-                information_status: Some(com::InformationStatusEnum::Real),
-                ..Default::default()
-            })),
-            energy_infrastructure_table: vec![aegi::EnergyInfrastructureTable {
-                id: Some("TABLE-1".into()),
-                version: Some("1".into()),
-                energy_infrastructure_site: vec![site],
-                ..Default::default()
-            }],
-            ..Default::default()
-        },
-    ))
-}
-
-/// The table as 3.7 wants it: every energy price carries its price group index.
-fn table_for_3_7() -> Publication {
-    let mut publication = table();
-    for_each_price(&mut publication, |price| price.price_group_index = Some(0));
-    publication
-}
-
-fn for_each_price(publication: &mut Publication, mut f: impl FnMut(&mut aegi::EnergyPrice)) {
-    let Publication::AfirEnergyInfrastructureTable(p) = publication else {
-        unreachable!()
-    };
-    for table in &mut p.energy_infrastructure_table {
-        for site in &mut table.energy_infrastructure_site {
-            for station in &mut site.energy_infrastructure_station {
-                for refill in &mut station.refill_point {
-                    let aegi::RefillPoint::ElectricChargingPoint(point) = refill else {
-                        continue;
-                    };
-                    for product in &mut point.energy_product {
-                        let aegi::AnyEnergyProduct::ElectricEnergy(energy) = product else {
-                            continue;
-                        };
-                        energy
-                            .energy_rate
-                            .iter_mut()
-                            .flat_map(|r| &mut r.energy_price)
-                            .for_each(&mut f);
-                    }
-                }
-            }
-        }
-    }
-}
-
-fn reference(id: &str) -> Option<Box<com::VersionedReference>> {
-    Some(Box::new(com::VersionedReference {
-        id: Some(id.into()),
-        version: Some("1".into()),
-    }))
-}
-
-/// A status publication: the DC point is charging.
-fn status() -> Publication {
-    let point = aegi::ElectricChargingPointStatus {
-        reference: reference("POINT-DC"),
-        last_updated: time("2026-11-20T08:05:00+01:00"),
-        status: Some(aegi::RefillPointStatusEnum::Charging),
-        ..Default::default()
-    };
-    let station = aegi::EnergyInfrastructureStationStatus {
-        reference: reference("STATION-1"),
-        last_updated: time("2026-11-20T08:05:00+01:00"),
-        refill_point_status: vec![aegi::AnyRefillPointStatus::ElectricChargingPointStatus(
-            Box::new(point),
-        )],
-        ..Default::default()
-    };
-    let site = aegi::EnergyInfrastructureSiteStatus {
-        reference: reference("SITE-1"),
-        last_updated: time("2026-11-20T08:05:00+01:00"),
-        energy_infrastructure_station_status: vec![station],
-        ..Default::default()
-    };
-    Publication::AfirEnergyInfrastructureStatus(Box::new(
-        aegi::EnergyInfrastructureStatusPublication {
-            lang: Some("de".into()),
-            publication_time: time("2026-11-20T08:05:00+01:00"),
-            publication_creator: Some(Box::new(com::InternationalIdentifier {
-                country: Some("DE".into()),
-                national_identifier: Some("DE-EXAMPLE".into()),
-                ..Default::default()
-            })),
-            table_reference: vec![*reference("TABLE-1").unwrap()],
-            header_information: Some(Box::new(com::HeaderInformation {
-                confidentiality: Some(com::ConfidentialityValueEnum::NoRestriction),
-                information_status: Some(com::InformationStatusEnum::Real),
-                ..Default::default()
-            })),
-            energy_infrastructure_site_status: vec![site],
-            ..Default::default()
-        },
-    ))
-}
-
-fn container(protocol: ex::ProtocolTypeEnum) -> MessageContainer {
-    MessageContainer {
-        payload: vec![status()],
-        exchange_information: Some(Box::new(ex::ExchangeInformation {
-            exchange_context: Some(Box::new(ex::ExchangeContext {
-                coded_exchange_protocol: Some(protocol),
-                exchange_specification_version: Some("3.0".into()),
-                supplier_or_cis_requester: Some(Box::default()),
-                ..Default::default()
-            })),
-            dynamic_information: Some(Box::new(ex::DynamicInformation {
-                exchange_status: Some(ex::ExchangeStatusEnum::Online),
-                message_generation_timestamp: time("2026-11-20T08:05:00+01:00"),
-                ..Default::default()
-            })),
-            ..Default::default()
-        })),
-        ..Default::default()
-    }
-}
+use datex2::{DateTime, ErrorKind, LangString, MultilingualString, WarningKind};
 
 fn mobilithek_container(protocol: ex::ProtocolTypeEnum) -> String {
     let mut bytes = Vec::new();
@@ -329,7 +37,7 @@ fn with_profile(mut publication: Publication) -> Publication {
 }
 
 fn read(text: &str) -> v3::Document {
-    json::read(text.as_bytes()).unwrap_or_else(|e| panic!("{e}\n{text}"))
+    v3::read(text.as_bytes()).unwrap_or_else(|e| panic!("{e}\n{text}"))
 }
 
 /// json-v3/SR-005: what the profile writer writes passes an independent validator.
@@ -446,7 +154,7 @@ fn output_is_deterministic() {
     );
 }
 
-/// json-v3/SR-004: decimals keep their digits, f32 is written shortest.
+/// json-v3/SR-004: decimals keep their digits, f64 is written shortest.
 #[test]
 fn json_sr004_money_and_measurements_keep_their_exact_value() {
     let mut publication = table();
@@ -463,7 +171,7 @@ fn json_sr004_money_and_measurements_keep_their_exact_value() {
             "{price} in {text}"
         );
     }
-    // f32 values: the shortest text that reads back to the same f32, never 22000.0 or 52.520008087.
+    // f64 values: the shortest text that reads back to the same f64, never 22000.0 or 52.520008087.
     assert!(
         text.contains(r#""availableChargingPower":[22000]"#),
         "{text}"
@@ -670,7 +378,7 @@ fn integer_written_as_22000_0_is_accepted_with_a_warning() {
 
 #[test]
 fn integer_with_a_fraction_is_an_error_or_a_warning_never_a_silent_cut() {
-    let result = json::read(payload(&minimal_status(r#","energyInfrastructureSiteStatus":[{"reference":{"targetClass":"FacilityObject","idG":"S","versionG":"1"},"lastUpdated":"2026-11-20T08:05:00+01:00","availableCarParkingPlaces":2.5}]"#)).as_bytes());
+    let result = v3::read(payload(&minimal_status(r#","energyInfrastructureSiteStatus":[{"reference":{"targetClass":"FacilityObject","idG":"S","versionG":"1"},"lastUpdated":"2026-11-20T08:05:00+01:00","availableCarParkingPlaces":2.5}]"#)).as_bytes());
     match result {
         Err(_) => {}
         Ok(doc) => {
@@ -740,7 +448,7 @@ fn malformed_json_is_an_error_with_a_place() {
         r#"{"other":1}"#,
         "{\"payload\":\"\u{1}\"}",
     ] {
-        let error = json::read(text.as_bytes()).unwrap_err().to_string();
+        let error = v3::read(text.as_bytes()).unwrap_err().to_string();
         assert!(
             !error.contains('\n') && !error.chars().any(char::is_control),
             "{error:?}"
@@ -781,7 +489,7 @@ fn json_sr001_limits_hold_while_reading() {
         r#"{"payload":"#.to_owned() + &"[".repeat(10_000),
         "]".repeat(10_000) + "}"
     );
-    let error = json::read(deep.as_bytes()).unwrap_err();
+    let error = v3::read(deep.as_bytes()).unwrap_err();
     assert_eq!(error.kind, ErrorKind::LimitExceeded, "{error}");
 
     let long = payload(&minimal_status(&format!(
@@ -790,7 +498,7 @@ fn json_sr001_limits_hold_while_reading() {
     )));
     let mut limits = datex2::Limits::default();
     limits.max_text_len = 1_000_000;
-    let error = json::read_with(long.as_bytes(), &limits).unwrap_err();
+    let error = v3::read_with(long.as_bytes(), &limits).unwrap_err();
     assert_eq!(error.kind, ErrorKind::LimitExceeded, "{error}");
 }
 
@@ -968,13 +676,13 @@ fn json_sr001_limits_apply_to_skipped_content_and_warnings() {
     // Nesting inside a member the reader skips counts as well.
     let deep = format!("{}{}", "[".repeat(5_000), "]".repeat(5_000));
     let text = payload(&minimal_status(&format!(r#","unknownMember":{deep}"#)));
-    let error = json::read(text.as_bytes()).unwrap_err();
+    let error = v3::read(text.as_bytes()).unwrap_err();
     assert_eq!(error.kind, ErrorKind::LimitExceeded, "{error}");
 
     let unknown: String = (0..50).map(|i| format!(r#","unknown{i}":1"#)).collect();
     let mut limits = datex2::Limits::default();
     limits.max_warnings = 10;
-    let doc = json::read_with(payload(&minimal_status(&unknown)).as_bytes(), &limits).unwrap();
+    let doc = v3::read_with(payload(&minimal_status(&unknown)).as_bytes(), &limits).unwrap();
     assert_eq!(doc.warnings.len(), 10);
     assert_eq!(doc.suppressed_warnings, 40);
 }
@@ -1148,7 +856,7 @@ fn plain_fault_is_written_without_its_wrapper_for_the_profile() {
 
 #[test]
 fn values_json_cannot_carry_are_refused() {
-    for value in [f32::NAN, f32::INFINITY] {
+    for value in [f64::NAN, f64::INFINITY] {
         let mut publication = table();
         first_point(&mut publication).available_charging_power = vec![value];
         let error = json::mobilithek::to_string(&publication).unwrap_err();
@@ -1180,7 +888,7 @@ fn json_sr001_huge_numbers_and_hostile_member_names_are_bounded() {
     let text = payload(&minimal_status(&format!(
         r#","energyInfrastructureSiteStatus":[{{"availableCarParkingPlaces":{digits}}}]"#
     )));
-    let error = json::read_with(text.as_bytes(), &limits).unwrap_err();
+    let error = v3::read_with(text.as_bytes(), &limits).unwrap_err();
     assert_eq!(error.kind, ErrorKind::LimitExceeded, "{error}");
 
     let hostile = payload(&minimal_status(r#","\u001b[31mred\n\u0000":1"#));
@@ -1274,40 +982,82 @@ fn a_wrapped_container_can_be_changed() {
     );
 }
 
-/// write-roots/SR-004: an amount with a fraction of a cent or nine digits is refused in every encoding,
-/// and the error names AmountOfMoney, its limits, the member and the value. Nothing is rounded.
+/// one-reader/SR-005: a decimal is written with the digits it holds. The digit limit of
+/// AmountOfMoney is a rule of the XML schema: XML refuses such a price and names the type, the JSON
+/// schemas accept it.
 #[test]
-fn sr004_money_breaking_amount_of_money_is_refused_naming_the_type() {
-    for bad in ["0.589", "123456789"] {
+fn sr005_prices_keep_their_digits_in_json_and_xml_refuses_what_its_schema_refuses() {
+    for price in ["0.589", "0.159333", "123456789"] {
         let mut official = table_for_3_7();
-        for_each_price(&mut official, |price| price.value = money(bad));
+        for_each_price(&mut official, |p| p.value = money(price));
         let mut profile = table();
-        for_each_price(&mut profile, |price| price.value = money(bad));
-        for (encoding, e) in [
-            ("XML", v3::to_string(&official).unwrap_err()),
-            ("JSON", json::to_string(&official).unwrap_err()),
+        for_each_price(&mut profile, |p| p.value = money(price));
+
+        let e = v3::to_string(&official).unwrap_err();
+        assert_eq!(e.kind, ErrorKind::InvalidValue, "{e}");
+        assert_eq!(
+            e.expected,
+            "at most 8 digits, 2 of them after the point, in \"value\" of type AmountOfMoney"
+        );
+        assert_eq!(e.found, format!("\"{price}\""));
+
+        for (text, schema) in [
+            (json::to_string(&official).unwrap(), JsonSchema::Official),
             (
-                "Mobilithek",
-                json::mobilithek::to_string(&profile).unwrap_err(),
+                json::mobilithek::to_string(&profile).unwrap(),
+                JsonSchema::MobilithekTable,
             ),
         ] {
-            assert_eq!(e.kind, ErrorKind::InvalidValue, "{encoding}: {e}");
-            assert_eq!(
-                e.expected,
-                "at most 8 digits, 2 of them after the point, in \"value\" of type AmountOfMoney",
-                "{encoding}"
-            );
-            assert_eq!(e.found, format!("\"{bad}\""), "{encoding}");
+            assert!(text.contains(&format!(r#""value":{price}"#)), "{text}");
+            assert_json_valid(&text, schema);
         }
     }
     // Trailing zeros are not digits of the value, and the type has no minimum.
     for good in ["0.590", "-0.59", "12345678"] {
-        let mut publication = table();
+        let mut publication = table_for_3_7();
         for_each_price(&mut publication, |price| price.value = money(good));
-        let text = json::mobilithek::to_string(&publication).unwrap();
-        assert!(
-            text.contains(&format!(r#""value":{good}"#)),
-            "{good} in {text}"
-        );
+        let text = v3::to_string(&publication).unwrap();
+        assert!(text.contains(&format!(">{good}</")), "{good} in {text}");
     }
+}
+
+/// one-reader/SR-006: a status goes in a container and a table without one; the other two are
+/// refused before a byte is written.
+#[test]
+fn sr006_mobilithek_refuses_the_wrong_delivery_before_it_writes() {
+    let generated = time("2026-11-20T08:05:00+01:00").unwrap();
+    let wrapped_table = json::mobilithek::snapshot(table(), generated);
+    let mut mixed = json::mobilithek::snapshot(status(), generated);
+    mixed.payload.push(table());
+
+    for (root, expected, found) in [
+        (
+            v3::Root::from(&status()),
+            "mobilithek::snapshot",
+            "aegi:EnergyInfrastructureStatusPublication",
+        ),
+        (
+            v3::Root::from(&wrapped_table),
+            "without a container",
+            "aegi:EnergyInfrastructureTablePublication",
+        ),
+        (
+            v3::Root::from(&mixed),
+            "without a container",
+            "aegi:EnergyInfrastructureTablePublication",
+        ),
+    ] {
+        let mut sink = Vec::new();
+        let e = json::mobilithek::write(&mut sink, root).unwrap_err();
+        assert_eq!(e.kind, ErrorKind::UnexpectedPublication, "{e}");
+        assert!(e.expected.contains(expected), "{e}");
+        assert_eq!(e.found, found);
+        assert!(sink.is_empty());
+        assert_eq!(json::mobilithek::to_string(root).unwrap_err(), e);
+    }
+    assert!(json::mobilithek::to_string(&table()).is_ok());
+    let delta = json::mobilithek::delta(status(), generated);
+    assert!(json::mobilithek::to_string(&delta).is_ok());
+    // The official encoding has no such rule.
+    assert!(json::to_string(&status()).is_ok());
 }

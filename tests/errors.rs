@@ -21,7 +21,7 @@ fn truncated_document_names_the_open_element() {
     assert_eq!(
         e.to_string(),
         format!(
-            "malformed XML: expected well-formed XML, found syntax error: tag not closed: `>` not found before end of input at payload/situation/situationRecord/validity (byte {})",
+            "malformed document: expected the end of a tag, `>`, found the end of the input at payload/situation/situationRecord/validity (byte {})",
             e.offset
         )
     );
@@ -31,7 +31,7 @@ fn truncated_document_names_the_open_element() {
     assert_eq!(
         e.to_string(),
         format!(
-            "malformed XML: expected the end tag of \"validity\", found the end of the input at payload/situation/situationRecord/validity (byte {})",
+            "malformed document: expected the end tag of \"validity\", found the end of the input at payload/situation/situationRecord/validity (byte {})",
             cut.len()
         )
     );
@@ -43,7 +43,7 @@ fn mismatched_end_tag() {
     assert_eq!(e.kind, ErrorKind::Syntax);
     assert!(
         e.to_string()
-            .starts_with("malformed XML: expected well-formed XML, found "),
+            .starts_with("malformed document: expected well-formed XML, found "),
         "{e}"
     );
 }
@@ -58,6 +58,16 @@ fn version_2_document_is_named_as_such() {
         e.to_string(),
         "not a DATEX II document of this version: expected a DATEX II v3 payload, messageContainer or publication, found element \"d2LogicalModel\" in namespace \"http://datex2.eu/schema/2/2_0\" (DATEX II version 1 or 2, which this reader does not support) at d2LogicalModel (byte 75)"
     );
+}
+
+#[test]
+fn version_2_document_in_soap_is_named_at_its_start() {
+    // The rest of the document is not read: here it would not even be well formed.
+    let e = error(
+        r#"<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><d2LogicalModel xmlns="http://datex2.eu/schema/2/2_0"><<<"#,
+    );
+    assert_eq!(e.kind, ErrorKind::NotDatex2);
+    assert!(e.found.contains("version 1 or 2"), "{e}");
 }
 
 #[test]
@@ -80,7 +90,7 @@ fn empty_input_and_input_that_ends_in_the_declaration() {
     let e = error("");
     assert_eq!(
         e.to_string(),
-        "malformed XML: expected a root element, found the end of the input at document start (byte 0)"
+        "malformed document: expected a root element, found the end of the input at document start (byte 0)"
     );
     assert_eq!(error("<?xml version=\"1.0\"").kind, ErrorKind::Syntax);
     assert_eq!(error("   \n").kind, ErrorKind::Syntax);

@@ -1101,15 +1101,15 @@ impl DangerousGoodsExtended {
             loop {
                 match key {
                     0x40740 => { let v = r.multilingual()?; r.set(&mut e0, v, 1856); }
-                    0x40787 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 1927); }
+                    0x40787 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 1927); }
                     0x40788 => { let v = r.enumeration::<com::DangerousGoodsRegulationsEnum>()?; r.set(&mut e2, v, 1928); }
                     0x4088e => { let v = r.string()?; r.set(&mut e3, v, 2190); }
                     0x4088f => { let v = r.value::<u64>()?; r.set(&mut e4, v, 2191); }
                     0x40890 => { let v = r.string()?; r.set(&mut e5, v, 2192); }
                     0x40c56 => { let v = r.string()?; r.set(&mut e6, v, 3158); }
                     0x40c67 => { let v = r.string()?; r.set(&mut e7, v, 3175); }
-                    0x40ccc => { let v = r.value::<f32>()?; r.set(&mut e8, v, 3276); }
-                    0x40cd4 => { let v = r.value::<f32>()?; r.set(&mut e9, v, 3284); }
+                    0x40ccc => { let v = r.value::<f64>()?; r.set(&mut e8, v, 3276); }
+                    0x40cd4 => { let v = r.value::<f64>()?; r.set(&mut e9, v, 3284); }
                     0x404d9 => { let v = r.raw()?; r.set(&mut e10, v.map(Box::new), 1241); }
                     0x506c0 => { let v = r.string()?; e11.extend(v); }
                     0x5046f => { let v = r.raw()?; r.set(&mut e12, v.map(Box::new), 1135); }
@@ -1203,15 +1203,15 @@ impl DangerousGoodsExtended {
             };
             match key {
                 330 => if r.first(&mut seen[0])? { f0 = r.multilingual()?; },
-                513 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                513 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 514 => if r.first(&mut seen[2])? { f2 = r.enumeration::<com::DangerousGoodsRegulationsEnum>()?; },
                 935 => if r.first(&mut seen[3])? { f3 = r.string()?; },
                 936 => if r.first(&mut seen[4])? { f4 = r.number::<u64>()?; },
                 937 => if r.first(&mut seen[5])? { f5 = r.string()?; },
                 2383 => if r.first(&mut seen[6])? { f6 = r.string()?; },
                 2508 => if r.first(&mut seen[7])? { f7 = r.string()?; },
-                2657 => if r.first(&mut seen[8])? { f8 = r.number::<f32>()?; },
-                2665 => if r.first(&mut seen[9])? { f9 = r.number::<f32>()?; },
+                2657 => if r.first(&mut seen[8])? { f8 = r.number::<f64>()?; },
+                2665 => if r.first(&mut seen[9])? { f9 = r.number::<f64>()?; },
                 372 => if r.first(&mut seen[10])? { f10 = r.raw_object()?.map(Box::new); },
                 68 => if r.first(&mut seen[11])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = r.string()? { f11.push(v); } } },
                 431 => if r.first(&mut seen[12])? { f12 = r.raw_object()?.map(Box::new); },
@@ -1250,7 +1250,7 @@ impl DangerousGoodsExtended {
         }
         if let Some(v) = &self.dangerous_goods_flash_point {
             w.key(513)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.dangerous_goods_regulations {
             w.key(514)?;
@@ -1278,11 +1278,11 @@ impl DangerousGoodsExtended {
         }
         if let Some(v) = &self.volume_of_dangerous_goods {
             w.key(2657)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.weight_of_dangerous_goods {
             w.key(2665)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.hazardous_materials_extension {
             w.key(372)?;
@@ -1525,7 +1525,7 @@ impl EnginePowerCharacteristics {
             loop {
                 match key {
                     0x50757 => { let v = r.enumeration::<com::ComparisonOperatorEnum>()?; r.set(&mut e0, v, 1879); }
-                    0x50814 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 2068); }
+                    0x50814 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 2068); }
                     0x50c68 => { let v = r.enumeration::<PowerUnitOfMeasureEnum>()?; r.set(&mut e2, v, 3176); }
                     0x504ae => { let v = r.raw()?; r.set(&mut e3, v.map(Box::new), 1198); }
                     _ => match r.fallback(key, Self::FIELDS) {
@@ -1598,7 +1598,7 @@ impl EnginePowerCharacteristics {
             };
             match key {
                 421 => if r.first(&mut seen[0])? { f0 = r.enumeration::<com::ComparisonOperatorEnum>()?; },
-                687 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                687 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 2509 => if r.first(&mut seen[2])? { f2 = r.enumeration::<PowerUnitOfMeasureEnum>()?; },
                 433 => if r.first(&mut seen[3])? { f3 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -1630,7 +1630,7 @@ impl EnginePowerCharacteristics {
         match &self.engine_power {
             Some(v) => {
                 w.key(687)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(687, w.missing("enginePower"))?,
         }
@@ -1790,7 +1790,7 @@ impl GrossTrailerWeightCharacteristics {
             loop {
                 match key {
                     0x50757 => { let v = r.enumeration::<com::ComparisonOperatorEnum>()?; r.set(&mut e0, v, 1879); }
-                    0x50886 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 2182); }
+                    0x50886 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 2182); }
                     0x50c65 => { let v = r.enumeration::<com::WeightTypeEnum>()?; r.set(&mut e2, v, 3173); }
                     0x504d3 => { let v = r.raw()?; r.set(&mut e3, v.map(Box::new), 1235); }
                     _ => match r.fallback(key, Self::FIELDS) {
@@ -1863,7 +1863,7 @@ impl GrossTrailerWeightCharacteristics {
             };
             match key {
                 421 => if r.first(&mut seen[0])? { f0 = r.enumeration::<com::ComparisonOperatorEnum>()?; },
-                927 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                927 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 2503 => if r.first(&mut seen[2])? { f2 = r.enumeration::<com::WeightTypeEnum>()?; },
                 435 => if r.first(&mut seen[3])? { f3 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -1895,7 +1895,7 @@ impl GrossTrailerWeightCharacteristics {
         match &self.gross_trailer_weight {
             Some(v) => {
                 w.key(927)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(927, w.missing("grossTrailerWeight"))?,
         }
@@ -2185,7 +2185,7 @@ impl NumericalEmissionValues {
             loop {
                 match key {
                     0x507f8 => { let v = r.enumeration::<EmissionTypeEnum>()?; r.set(&mut e0, v, 2040); }
-                    0x50c8c => { let v = r.value::<f32>()?; r.set(&mut e1, v, 3212); }
+                    0x50c8c => { let v = r.value::<f64>()?; r.set(&mut e1, v, 3212); }
                     0x50757 => { let v = r.enumeration::<com::ComparisonOperatorEnum>()?; r.set(&mut e2, v, 1879); }
                     0x5052c => { let v = r.raw()?; r.set(&mut e3, v.map(Box::new), 1324); }
                     _ => match r.fallback(key, Self::FIELDS) {
@@ -2246,7 +2246,7 @@ impl NumericalEmissionValues {
             };
             match key {
                 660 => if r.first(&mut seen[0])? { f0 = r.enumeration::<EmissionTypeEnum>()?; },
-                2545 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                2545 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 421 => if r.first(&mut seen[2])? { f2 = r.enumeration::<com::ComparisonOperatorEnum>()?; },
                 438 => if r.first(&mut seen[3])? { f3 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -2271,7 +2271,7 @@ impl NumericalEmissionValues {
         }
         if let Some(v) = &self.value {
             w.key(2545)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.comparison_operator {
             w.key(421)?;

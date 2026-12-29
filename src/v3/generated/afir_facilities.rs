@@ -2396,7 +2396,7 @@ impl AmountInCurrency {
         match &self.currency_value {
             Some(v) => {
                 w.key(478)?;
-                w.digits("currencyValue", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+                w.decimal(v)?;
             }
             None => w.absent(478, w.missing("currencyValue"))?,
         }
@@ -3736,9 +3736,9 @@ impl Dimension {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0x20903 => { let v = r.value::<f32>()?; r.set(&mut e0, v, 2307); }
-                    0x20cd7 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 3287); }
-                    0x20897 => { let v = r.value::<f32>()?; r.set(&mut e2, v, 2199); }
+                    0x20903 => { let v = r.value::<f64>()?; r.set(&mut e0, v, 2307); }
+                    0x20cd7 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 3287); }
+                    0x20897 => { let v = r.value::<f64>()?; r.set(&mut e2, v, 2199); }
                     0x20c75 => { let v = r.value::<u64>()?; r.set(&mut e3, v, 3189); }
                     0x20484 => { let v = r.raw()?; r.set(&mut e4, v.map(Box::new), 1156); }
                     _ => match r.fallback(key, Self::FIELDS) {
@@ -3801,9 +3801,9 @@ impl Dimension {
                 },
             };
             match key {
-                1054 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
-                2668 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
-                944 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
+                1054 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
+                2668 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
+                944 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
                 2522 => if r.first(&mut seen[3])? { f3 = r.number::<u64>()?; },
                 126 => if r.first(&mut seen[4])? { f4 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -3825,15 +3825,15 @@ impl Dimension {
         }
         if let Some(v) = &self.length {
             w.key(1054)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.width {
             w.key(2668)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.height {
             w.key(944)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.usable_area {
             w.key(2522)?;
@@ -3881,13 +3881,13 @@ impl DurationValue {
 
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Self, Error> {
         r.expect_type(0x2008c);
-        let a0 = r.attr_value::<f32>(1689)?;
+        let a0 = r.attr_value::<f64>(1689)?;
         let a1 = r.attr_enum::<com::ComputationMethodEnum>(1886);
         let a2 = r.attr_value::<u64>(2489)?;
         let a3 = r.attr_value::<u64>(2490)?;
-        let a4 = r.attr_value::<f32>(2981)?;
-        let a5 = r.attr_value::<f32>(3012)?;
-        let a6 = r.attr_value::<f32>(3060)?;
+        let a4 = r.attr_value::<f64>(2981)?;
+        let a5 = r.attr_value::<f64>(3012)?;
+        let a6 = r.attr_value::<f64>(3060)?;
         r.attrs_done();
         let mut e0 = None;
         let mut e1 = None;
@@ -3900,7 +3900,7 @@ impl DurationValue {
                     0x40789 => { let v = r.value::<bool>()?; r.set(&mut e0, v, 1929); }
                     0x40af9 => { let v = r.multilingual()?; r.set(&mut e1, v, 2809); }
                     0x40470 => { let v = r.raw()?; r.set(&mut e2, v.map(Box::new), 1136); }
-                    0x207db => { let v = r.value::<f32>()?; r.set(&mut e3, v, 2011); }
+                    0x207db => { let v = r.value::<f64>()?; r.set(&mut e3, v, 2011); }
                     0x20491 => { let v = r.raw()?; r.set(&mut e4, v.map(Box::new), 1169); }
                     _ => match r.fallback(key, Self::FIELDS) {
                         Some(k) => { key = k; continue; }
@@ -3987,17 +3987,17 @@ impl DurationValue {
                 },
             };
             match key {
-                29 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                29 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 428 => if r.first(&mut seen[1])? { f1 = r.enumeration::<com::ComputationMethodEnum>()?; },
                 1389 => if r.first(&mut seen[2])? { f2 = r.number::<u64>()?; },
                 1390 => if r.first(&mut seen[3])? { f3 = r.number::<u64>()?; },
-                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f32>()?; },
-                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f32>()?; },
-                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f32>()?; },
+                2146 => if r.first(&mut seen[4])? { f4 = r.number::<f64>()?; },
+                2177 => if r.first(&mut seen[5])? { f5 = r.number::<f64>()?; },
+                2223 => if r.first(&mut seen[6])? { f6 = r.number::<f64>()?; },
                 515 => if r.first(&mut seen[7])? { f7 = r.boolean()?; },
                 1809 => if r.first(&mut seen[8])? { f8 = r.multilingual()?; },
                 356 => if r.first(&mut seen[9])? { f9 = r.raw_object()?.map(Box::new); },
-                596 => if r.first(&mut seen[10])? { f10 = r.number::<f32>()?; },
+                596 => if r.first(&mut seen[10])? { f10 = r.number::<f64>()?; },
                 127 => if r.first(&mut seen[11])? { f11 = r.raw_object()?.map(Box::new); },
                 432 => if r.first(&mut seen[11])? { f11 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -4027,7 +4027,7 @@ impl DurationValue {
         }
         if let Some(v) = &self.accuracy {
             w.key(29)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.computational_method {
             w.key(428)?;
@@ -4043,15 +4043,15 @@ impl DurationValue {
         }
         if let Some(v) = &self.smoothing_factor {
             w.key(2146)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.standard_deviation {
             w.key(2177)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.supplier_calculated_data_quality {
             w.key(2223)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.data_error {
             w.key(515)?;
@@ -4068,7 +4068,7 @@ impl DurationValue {
         match &self.duration {
             Some(v) => {
                 w.key(596)?;
-                w.float32(*v)?;
+                w.float64(*v)?;
             }
             None => w.absent(596, w.missing("duration"))?,
         }
@@ -7700,7 +7700,7 @@ impl RateDiscount {
         while let Some(mut key) = r.next_child()? {
             loop {
                 match key {
-                    0x207c4 => { let v = r.value::<f32>()?; r.set(&mut e0, v, 1988); }
+                    0x207c4 => { let v = r.value::<f64>()?; r.set(&mut e0, v, 1988); }
                     0x2085f => { let v = Some(AmountInCurrency::read(r)?); r.set(&mut e1, v.map(Box::new), 2143); }
                     0x205a6 => { let v = r.raw()?; r.set(&mut e2, v.map(Box::new), 1446); }
                     _ => match r.fallback(key, Self::FIELDS) {
@@ -7757,7 +7757,7 @@ impl RateDiscount {
                 },
             };
             match key {
-                573 => if r.first(&mut seen[0])? { f0 = r.number::<f32>()?; },
+                573 => if r.first(&mut seen[0])? { f0 = r.number::<f64>()?; },
                 853 => if r.first(&mut seen[1])? { f1 = AmountInCurrency::read_json(r)?.map(Box::new); },
                 160 => if r.first(&mut seen[2])? { f2 = r.raw_object()?.map(Box::new); },
                 _ => r.skip_unknown()?,
@@ -7777,7 +7777,7 @@ impl RateDiscount {
         }
         if let Some(v) = &self.discount_rate {
             w.key(573)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.fixed_value {
             w.key(853)?;
@@ -8043,17 +8043,17 @@ impl RateLine {
         match &self.value {
             Some(v) => {
                 w.key(2545)?;
-                w.digits("value", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+                w.decimal(v)?;
             }
             None => w.absent(2545, w.missing("value"))?,
         }
         if let Some(v) = &self.min_value {
             w.key(1323)?;
-            w.digits("minValue", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.max_value {
             w.key(1271)?;
-            w.digits("maxValue", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.usage_condition {
             w.key(2524)?;
@@ -8161,7 +8161,7 @@ impl RateLineCollection {
                     0x20941 => { let v = r.string()?; r.set(&mut e6, v, 2369); }
                     0x20b2f => { let v = r.value::<Time>()?; r.set(&mut e7, v, 2863); }
                     0x20c00 => { let v = r.value::<bool>()?; r.set(&mut e8, v, 3072); }
-                    0x20c01 => { let v = r.value::<f32>()?; r.set(&mut e9, v, 3073); }
+                    0x20c01 => { let v = r.value::<f64>()?; r.set(&mut e9, v, 3073); }
                     0x20c02 => { let v = r.value::<Decimal>()?; r.set(&mut e10, v, 3074); }
                     0x20b1f => { let v = r.value::<bool>()?; r.set(&mut e11, v, 2847); }
                     0x20ae7 => { let v = Some(RateLine::read(r)?); e12.extend(v); }
@@ -8270,7 +8270,7 @@ impl RateLineCollection {
                 1270 => if r.first(&mut seen[7])? { f7 = r.string()?; },
                 1886 => if r.first(&mut seen[8])? { f8 = r.text::<Time>()?; },
                 2235 => if r.first(&mut seen[9])? { f9 = r.boolean()?; },
-                2236 => if r.first(&mut seen[10])? { f10 = r.number::<f32>()?; },
+                2236 => if r.first(&mut seen[10])? { f10 = r.number::<f64>()?; },
                 2237 => if r.first(&mut seen[11])? { f11 = r.number::<Decimal>()?; },
                 1847 => if r.first(&mut seen[12])? { f12 = r.boolean()?; },
                 1791 => if r.first(&mut seen[13])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = RateLine::read_json(r)? { f13.push(v); } } },
@@ -8316,11 +8316,11 @@ impl RateLineCollection {
         }
         if let Some(v) = &self.min_value_collection {
             w.key(1324)?;
-            w.digits("minValueCollection", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.max_value_collection {
             w.key(1272)?;
-            w.digits("maxValueCollection", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.valid_start {
             w.key(2537)?;
@@ -8348,11 +8348,11 @@ impl RateLineCollection {
         }
         if let Some(v) = &self.tax_rate {
             w.key(2236)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.tax_value {
             w.key(2237)?;
-            w.digits("taxValue", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.relative_times {
             w.key(1847)?;
@@ -8409,7 +8409,7 @@ impl RateLineTax {
             loop {
                 match key {
                     0x20c02 => { let v = r.value::<Decimal>()?; r.set(&mut e0, v, 3074); }
-                    0x20c01 => { let v = r.value::<f32>()?; r.set(&mut e1, v, 3073); }
+                    0x20c01 => { let v = r.value::<f64>()?; r.set(&mut e1, v, 3073); }
                     0x20c00 => { let v = r.value::<bool>()?; r.set(&mut e2, v, 3072); }
                     0x20c57 => { let v = r.multilingual()?; r.set(&mut e3, v, 3159); }
                     0x208e8 => { let v = r.multilingual()?; r.set(&mut e4, v, 2280); }
@@ -8482,7 +8482,7 @@ impl RateLineTax {
             };
             match key {
                 2237 => if r.first(&mut seen[0])? { f0 = r.number::<Decimal>()?; },
-                2236 => if r.first(&mut seen[1])? { f1 = r.number::<f32>()?; },
+                2236 => if r.first(&mut seen[1])? { f1 = r.number::<f64>()?; },
                 2235 => if r.first(&mut seen[2])? { f2 = r.boolean()?; },
                 2384 => if r.first(&mut seen[3])? { f3 = r.multilingual()?; },
                 1027 => if r.first(&mut seen[4])? { f4 = r.multilingual()?; },
@@ -8508,11 +8508,11 @@ impl RateLineTax {
         }
         if let Some(v) = &self.tax_value {
             w.key(2237)?;
-            w.digits("taxValue", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.tax_rate {
             w.key(2236)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         match &self.tax_included {
             Some(v) => {
@@ -10389,7 +10389,7 @@ impl RelativeTimeRates {
                     0x20941 => { let v = r.string()?; r.set(&mut e6, v, 2369); }
                     0x20b2f => { let v = r.value::<Time>()?; r.set(&mut e7, v, 2863); }
                     0x20c00 => { let v = r.value::<bool>()?; r.set(&mut e8, v, 3072); }
-                    0x20c01 => { let v = r.value::<f32>()?; r.set(&mut e9, v, 3073); }
+                    0x20c01 => { let v = r.value::<f64>()?; r.set(&mut e9, v, 3073); }
                     0x20c02 => { let v = r.value::<Decimal>()?; r.set(&mut e10, v, 3074); }
                     0x20b1f => { let v = r.value::<bool>()?; r.set(&mut e11, v, 2847); }
                     0x20ae7 => { let v = Some(RateLine::read(r)?); e12.extend(v); }
@@ -10510,7 +10510,7 @@ impl RelativeTimeRates {
                 1270 => if r.first(&mut seen[7])? { f7 = r.string()?; },
                 1886 => if r.first(&mut seen[8])? { f8 = r.text::<Time>()?; },
                 2235 => if r.first(&mut seen[9])? { f9 = r.boolean()?; },
-                2236 => if r.first(&mut seen[10])? { f10 = r.number::<f32>()?; },
+                2236 => if r.first(&mut seen[10])? { f10 = r.number::<f64>()?; },
                 2237 => if r.first(&mut seen[11])? { f11 = r.number::<Decimal>()?; },
                 1847 => if r.first(&mut seen[12])? { f12 = r.boolean()?; },
                 1791 => if r.first(&mut seen[13])? { let mut l = r.list()?; while r.item(&mut l)? { if let Some(v) = RateLine::read_json(r)? { f13.push(v); } } },
@@ -10562,11 +10562,11 @@ impl RelativeTimeRates {
         }
         if let Some(v) = &self.min_value_collection {
             w.key(1324)?;
-            w.digits("minValueCollection", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.max_value_collection {
             w.key(1272)?;
-            w.digits("maxValueCollection", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.valid_start {
             w.key(2537)?;
@@ -10594,11 +10594,11 @@ impl RelativeTimeRates {
         }
         if let Some(v) = &self.tax_rate {
             w.key(2236)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.tax_value {
             w.key(2237)?;
-            w.digits("taxValue", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.relative_times {
             w.key(1847)?;
@@ -12311,7 +12311,7 @@ impl Surcharge {
                 match key {
                     0x20bf8 => { let v = r.enumeration::<SurchargeTypeEnum>()?; r.set(&mut e0, v, 3064); }
                     0x20c8c => { let v = r.value::<Decimal>()?; r.set(&mut e1, v, 3212); }
-                    0x20ae4 => { let v = r.value::<f32>()?; r.set(&mut e2, v, 2788); }
+                    0x20ae4 => { let v = r.value::<f64>()?; r.set(&mut e2, v, 2788); }
                     0x20c57 => { let v = r.multilingual()?; r.set(&mut e3, v, 3159); }
                     0x20b11 => { let v = r.enumeration::<RefundTypeEnum>()?; r.set(&mut e4, v, 2833); }
                     0x208e8 => { let v = r.multilingual()?; r.set(&mut e5, v, 2280); }
@@ -12388,7 +12388,7 @@ impl Surcharge {
             match key {
                 2227 => if r.first(&mut seen[0])? { f0 = r.enumeration::<SurchargeTypeEnum>()?; },
                 2545 => if r.first(&mut seen[1])? { f1 = r.number::<Decimal>()?; },
-                1788 => if r.first(&mut seen[2])? { f2 = r.number::<f32>()?; },
+                1788 => if r.first(&mut seen[2])? { f2 = r.number::<f64>()?; },
                 2384 => if r.first(&mut seen[3])? { f3 = r.multilingual()?; },
                 1833 => if r.first(&mut seen[4])? { f4 = r.enumeration::<RefundTypeEnum>()?; },
                 1027 => if r.first(&mut seen[5])? { f5 = r.multilingual()?; },
@@ -12422,11 +12422,11 @@ impl Surcharge {
         }
         if let Some(v) = &self.value {
             w.key(2545)?;
-            w.digits("value", "AmountOfMoney", v, 8, 2)?; w.decimal(v)?;
+            w.decimal(v)?;
         }
         if let Some(v) = &self.rate {
             w.key(1788)?;
-            w.float32(*v)?;
+            w.float64(*v)?;
         }
         if let Some(v) = &self.trigger {
             w.key(2384)?;
@@ -13465,6 +13465,18 @@ pub enum AnyAnOrganisation {
     ReferenceableOrganisation(Box<ReferenceableOrganisation>),
 }
 
+impl From<AnOrganisation> for AnyAnOrganisation {
+    fn from(v: AnOrganisation) -> Self {
+        Self::AnOrganisation(Box::new(v))
+    }
+}
+
+impl From<ReferenceableOrganisation> for AnyAnOrganisation {
+    fn from(v: ReferenceableOrganisation) -> Self {
+        Self::ReferenceableOrganisation(Box::new(v))
+    }
+}
+
 impl AnyAnOrganisation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -13480,6 +13492,14 @@ impl AnyAnOrganisation {
                 Self::AnOrganisation(Box::new(AnOrganisation::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::AnOrganisation(_) => "afac:AnOrganisation",
+            Self::ReferenceableOrganisation(_) => "afac:ReferenceableOrganisation",
+        }
     }
 
     /// XML element `afac:generalTimeValidity`, which every kind has.
@@ -13677,7 +13697,12 @@ impl AnyAnOrganisation {
             match key {
                 112 => if r.first(&mut seen)? { value = AnOrganisation::read_json(r)?.map(|v| Self::AnOrganisation(Box::new(v))); },
                 176 => if r.first(&mut seen)? { value = ReferenceableOrganisation::read_json(r)?.map(|v| Self::ReferenceableOrganisation(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[112, 176]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -13721,6 +13746,18 @@ pub enum AssignedRightTimeRelative {
     TimesOfDay(Box<TimesOfDay>),
 }
 
+impl From<RelativeOffsets> for AssignedRightTimeRelative {
+    fn from(v: RelativeOffsets) -> Self {
+        Self::RelativeOffsets(Box::new(v))
+    }
+}
+
+impl From<TimesOfDay> for AssignedRightTimeRelative {
+    fn from(v: TimesOfDay) -> Self {
+        Self::TimesOfDay(Box::new(v))
+    }
+}
+
 impl AssignedRightTimeRelative {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -13735,6 +13772,14 @@ impl AssignedRightTimeRelative {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::RelativeOffsets(_) => "afac:RelativeOffsets",
+            Self::TimesOfDay(_) => "afac:TimesOfDay",
+        }
     }
 
     /// XML element `afac:_assignedRightTimeRelativeExtension`, which every kind has.
@@ -13774,7 +13819,12 @@ impl AssignedRightTimeRelative {
             match key {
                 178 => if r.first(&mut seen)? { value = RelativeOffsets::read_json(r)?.map(|v| Self::RelativeOffsets(Box::new(v))); },
                 190 => if r.first(&mut seen)? { value = TimesOfDay::read_json(r)?.map(|v| Self::TimesOfDay(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[178, 190]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -13818,6 +13868,18 @@ pub enum AnyAssociatedFacility {
     AssociatedParking(Box<aegi::AssociatedParking>),
 }
 
+impl From<AssociatedFacility> for AnyAssociatedFacility {
+    fn from(v: AssociatedFacility) -> Self {
+        Self::AssociatedFacility(Box::new(v))
+    }
+}
+
+impl From<aegi::AssociatedParking> for AnyAssociatedFacility {
+    fn from(v: aegi::AssociatedParking) -> Self {
+        Self::AssociatedParking(Box::new(v))
+    }
+}
+
 impl AnyAssociatedFacility {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -13833,6 +13895,14 @@ impl AnyAssociatedFacility {
                 Self::AssociatedFacility(Box::new(AssociatedFacility::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::AssociatedFacility(_) => "afac:AssociatedFacility",
+            Self::AssociatedParking(_) => "aegi:AssociatedParking",
+        }
     }
 
     /// XML element `afac:type`, which every kind has.
@@ -13902,7 +13972,12 @@ impl AnyAssociatedFacility {
             match key {
                 115 => if r.first(&mut seen)? { value = AssociatedFacility::read_json(r)?.map(|v| Self::AssociatedFacility(Box::new(v))); },
                 71 => if r.first(&mut seen)? { value = aegi::AssociatedParking::read_json(r)?.map(|v| Self::AssociatedParking(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[115, 71]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -13946,6 +14021,18 @@ pub enum AnyContactInformation {
     ContactPerson(Box<ContactPerson>),
 }
 
+impl From<ContactInformation> for AnyContactInformation {
+    fn from(v: ContactInformation) -> Self {
+        Self::ContactInformation(Box::new(v))
+    }
+}
+
+impl From<ContactPerson> for AnyContactInformation {
+    fn from(v: ContactPerson) -> Self {
+        Self::ContactPerson(Box::new(v))
+    }
+}
+
 impl AnyContactInformation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -13961,6 +14048,14 @@ impl AnyContactInformation {
                 Self::ContactInformation(Box::new(ContactInformation::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::ContactInformation(_) => "afac:ContactInformation",
+            Self::ContactPerson(_) => "afac:ContactPerson",
+        }
     }
 
     /// XML element `afac:language`, which every kind has.
@@ -14038,7 +14133,12 @@ impl AnyContactInformation {
             match key {
                 118 => if r.first(&mut seen)? { value = ContactInformation::read_json(r)?.map(|v| Self::ContactInformation(Box::new(v))); },
                 120 => if r.first(&mut seen)? { value = ContactPerson::read_json(r)?.map(|v| Self::ContactPerson(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[118, 120]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -14082,6 +14182,18 @@ pub enum AnyCredential {
     CredentialAssigned(Box<CredentialAssigned>),
 }
 
+impl From<Credential> for AnyCredential {
+    fn from(v: Credential) -> Self {
+        Self::Credential(Box::new(v))
+    }
+}
+
+impl From<CredentialAssigned> for AnyCredential {
+    fn from(v: CredentialAssigned) -> Self {
+        Self::CredentialAssigned(Box::new(v))
+    }
+}
+
 impl AnyCredential {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -14097,6 +14209,14 @@ impl AnyCredential {
                 Self::Credential(Box::new(Credential::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::Credential(_) => "afac:Credential",
+            Self::CredentialAssigned(_) => "afac:CredentialAssigned",
+        }
     }
 
     /// XML element `afac:type`, which every kind has.
@@ -14158,7 +14278,12 @@ impl AnyCredential {
             match key {
                 122 => if r.first(&mut seen)? { value = Credential::read_json(r)?.map(|v| Self::Credential(Box::new(v))); },
                 123 => if r.first(&mut seen)? { value = CredentialAssigned::read_json(r)?.map(|v| Self::CredentialAssigned(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[122, 123]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -14208,6 +14333,36 @@ pub enum OperatingHours {
     UnknownOperatingHours(Box<UnknownOperatingHours>),
 }
 
+impl From<OpenAllHours> for OperatingHours {
+    fn from(v: OpenAllHours) -> Self {
+        Self::OpenAllHours(Box::new(v))
+    }
+}
+
+impl From<OperatingHoursByReference> for OperatingHours {
+    fn from(v: OperatingHoursByReference) -> Self {
+        Self::OperatingHoursByReference(Box::new(v))
+    }
+}
+
+impl From<OperatingHoursSpecification> for OperatingHours {
+    fn from(v: OperatingHoursSpecification) -> Self {
+        Self::OperatingHoursSpecification(Box::new(v))
+    }
+}
+
+impl From<UndefinedOperatingHours> for OperatingHours {
+    fn from(v: UndefinedOperatingHours) -> Self {
+        Self::UndefinedOperatingHours(Box::new(v))
+    }
+}
+
+impl From<UnknownOperatingHours> for OperatingHours {
+    fn from(v: UnknownOperatingHours) -> Self {
+        Self::UnknownOperatingHours(Box::new(v))
+    }
+}
+
 impl OperatingHours {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -14225,6 +14380,17 @@ impl OperatingHours {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::OpenAllHours(_) => "afac:OpenAllHours",
+            Self::OperatingHoursByReference(_) => "afac:OperatingHoursByReference",
+            Self::OperatingHoursSpecification(_) => "afac:OperatingHoursSpecification",
+            Self::UndefinedOperatingHours(_) => "afac:UndefinedOperatingHours",
+            Self::UnknownOperatingHours(_) => "afac:UnknownOperatingHours",
+        }
     }
 
     /// XML element `afac:closureInformation`, which every kind has.
@@ -14284,7 +14450,12 @@ impl OperatingHours {
                 148 => if r.first(&mut seen)? { value = OperatingHoursSpecification::read_json(r)?.map(|v| Self::OperatingHoursSpecification(Box::new(v))); },
                 192 => if r.first(&mut seen)? { value = UndefinedOperatingHours::read_json(r)?.map(|v| Self::UndefinedOperatingHours(Box::new(v))); },
                 196 => if r.first(&mut seen)? { value = UnknownOperatingHours::read_json(r)?.map(|v| Self::UnknownOperatingHours(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[141, 143, 148, 192, 196]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -14364,6 +14535,36 @@ pub enum Organisation {
     UnknownOrganisation(Box<UnknownOrganisation>),
 }
 
+impl From<AnOrganisation> for Organisation {
+    fn from(v: AnOrganisation) -> Self {
+        Self::AnOrganisation(Box::new(v))
+    }
+}
+
+impl From<ReferenceableOrganisation> for Organisation {
+    fn from(v: ReferenceableOrganisation) -> Self {
+        Self::ReferenceableOrganisation(Box::new(v))
+    }
+}
+
+impl From<OrganisationByReference> for Organisation {
+    fn from(v: OrganisationByReference) -> Self {
+        Self::OrganisationByReference(Box::new(v))
+    }
+}
+
+impl From<UndefinedOrganisation> for Organisation {
+    fn from(v: UndefinedOrganisation) -> Self {
+        Self::UndefinedOrganisation(Box::new(v))
+    }
+}
+
+impl From<UnknownOrganisation> for Organisation {
+    fn from(v: UnknownOrganisation) -> Self {
+        Self::UnknownOrganisation(Box::new(v))
+    }
+}
+
 impl Organisation {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -14381,6 +14582,17 @@ impl Organisation {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::AnOrganisation(_) => "afac:AnOrganisation",
+            Self::ReferenceableOrganisation(_) => "afac:ReferenceableOrganisation",
+            Self::OrganisationByReference(_) => "afac:OrganisationByReference",
+            Self::UndefinedOrganisation(_) => "afac:UndefinedOrganisation",
+            Self::UnknownOrganisation(_) => "afac:UnknownOrganisation",
+        }
     }
 
     /// XML element `afac:generalTimeValidity`, which every kind has.
@@ -14440,7 +14652,12 @@ impl Organisation {
                 151 => if r.first(&mut seen)? { value = OrganisationByReference::read_json(r)?.map(|v| Self::OrganisationByReference(Box::new(v))); },
                 194 => if r.first(&mut seen)? { value = UndefinedOrganisation::read_json(r)?.map(|v| Self::UndefinedOrganisation(Box::new(v))); },
                 198 => if r.first(&mut seen)? { value = UnknownOrganisation::read_json(r)?.map(|v| Self::UnknownOrganisation(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[112, 176, 151, 194, 198]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -14514,6 +14731,18 @@ pub enum AnyRateLineCollection {
     RelativeTimeRates(Box<RelativeTimeRates>),
 }
 
+impl From<RateLineCollection> for AnyRateLineCollection {
+    fn from(v: RateLineCollection) -> Self {
+        Self::RateLineCollection(Box::new(v))
+    }
+}
+
+impl From<RelativeTimeRates> for AnyRateLineCollection {
+    fn from(v: RelativeTimeRates) -> Self {
+        Self::RelativeTimeRates(Box::new(v))
+    }
+}
+
 impl AnyRateLineCollection {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -14529,6 +14758,14 @@ impl AnyRateLineCollection {
                 Self::RateLineCollection(Box::new(RateLineCollection::read(r)?))
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::RateLineCollection(_) => "afac:RateLineCollection",
+            Self::RelativeTimeRates(_) => "afac:RelativeTimeRates",
+        }
     }
 
     /// XML attribute `collectionSequence`, which every kind has.
@@ -14686,7 +14923,12 @@ impl AnyRateLineCollection {
             match key {
                 161 => if r.first(&mut seen)? { value = RateLineCollection::read_json(r)?.map(|v| Self::RateLineCollection(Box::new(v))); },
                 180 => if r.first(&mut seen)? { value = RelativeTimeRates::read_json(r)?.map(|v| Self::RelativeTimeRates(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[161, 180]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -14742,6 +14984,54 @@ pub enum Rates {
     UnspecifiedRates(Box<UnspecifiedRates>),
 }
 
+impl From<FreeOfCharge> for Rates {
+    fn from(v: FreeOfCharge) -> Self {
+        Self::FreeOfCharge(Box::new(v))
+    }
+}
+
+impl From<GeneralRateInformation> for Rates {
+    fn from(v: GeneralRateInformation) -> Self {
+        Self::GeneralRateInformation(Box::new(v))
+    }
+}
+
+impl From<RateMatrix> for Rates {
+    fn from(v: RateMatrix) -> Self {
+        Self::RateMatrix(Box::new(v))
+    }
+}
+
+impl From<RateMatrixByReference> for Rates {
+    fn from(v: RateMatrixByReference) -> Self {
+        Self::RateMatrixByReference(Box::new(v))
+    }
+}
+
+impl From<RateTable> for Rates {
+    fn from(v: RateTable) -> Self {
+        Self::RateTable(Box::new(v))
+    }
+}
+
+impl From<RateTableByReference> for Rates {
+    fn from(v: RateTableByReference) -> Self {
+        Self::RateTableByReference(Box::new(v))
+    }
+}
+
+impl From<UnknownRates> for Rates {
+    fn from(v: UnknownRates) -> Self {
+        Self::UnknownRates(Box::new(v))
+    }
+}
+
+impl From<UnspecifiedRates> for Rates {
+    fn from(v: UnspecifiedRates) -> Self {
+        Self::UnspecifiedRates(Box::new(v))
+    }
+}
+
 impl Rates {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -14762,6 +15052,20 @@ impl Rates {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::FreeOfCharge(_) => "afac:FreeOfCharge",
+            Self::GeneralRateInformation(_) => "afac:GeneralRateInformation",
+            Self::RateMatrix(_) => "afac:RateMatrix",
+            Self::RateMatrixByReference(_) => "afac:RateMatrixByReference",
+            Self::RateTable(_) => "afac:RateTable",
+            Self::RateTableByReference(_) => "afac:RateTableByReference",
+            Self::UnknownRates(_) => "afac:UnknownRates",
+            Self::UnspecifiedRates(_) => "afac:UnspecifiedRates",
+        }
     }
 
     /// XML element `afac:applicableCurrency`, which every kind has.
@@ -14861,7 +15165,12 @@ impl Rates {
                 170 => if r.first(&mut seen)? { value = RateTableByReference::read_json(r)?.map(|v| Self::RateTableByReference(Box::new(v))); },
                 200 => if r.first(&mut seen)? { value = UnknownRates::read_json(r)?.map(|v| Self::UnknownRates(Box::new(v))); },
                 202 => if r.first(&mut seen)? { value = UnspecifiedRates::read_json(r)?.map(|v| Self::UnspecifiedRates(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[134, 136, 165, 166, 169, 170, 200, 202]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {
@@ -14967,6 +15276,24 @@ pub enum SupplementalFacility {
     SupplementalServiceFacility(Box<SupplementalServiceFacility>),
 }
 
+impl From<aegi::ElectricChargingEquipment> for SupplementalFacility {
+    fn from(v: aegi::ElectricChargingEquipment) -> Self {
+        Self::ElectricChargingEquipment(Box::new(v))
+    }
+}
+
+impl From<SupplementalEquipment> for SupplementalFacility {
+    fn from(v: SupplementalEquipment) -> Self {
+        Self::SupplementalEquipment(Box::new(v))
+    }
+}
+
+impl From<SupplementalServiceFacility> for SupplementalFacility {
+    fn from(v: SupplementalServiceFacility) -> Self {
+        Self::SupplementalServiceFacility(Box::new(v))
+    }
+}
+
 impl SupplementalFacility {
     pub(crate) fn read(r: &mut Xml<'_>) -> Result<Option<Self>, Error> {
         Self::read_as(r, r.xsi_type())
@@ -14982,6 +15309,15 @@ impl SupplementalFacility {
                 return Ok(None);
             }
         }))
+    }
+
+    /// The schema's name of this kind with its usual prefix, such as `sit:SituationPublication`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::ElectricChargingEquipment(_) => "aegi:ElectricChargingEquipment",
+            Self::SupplementalEquipment(_) => "afac:SupplementalEquipment",
+            Self::SupplementalServiceFacility(_) => "afac:SupplementalServiceFacility",
+        }
     }
 
     /// XML attribute `id`, which every kind has.
@@ -15276,7 +15612,12 @@ impl SupplementalFacility {
                 77 => if r.first(&mut seen)? { value = aegi::ElectricChargingEquipment::read_json(r)?.map(|v| Self::ElectricChargingEquipment(Box::new(v))); },
                 183 => if r.first(&mut seen)? { value = SupplementalEquipment::read_json(r)?.map(|v| Self::SupplementalEquipment(Box::new(v))); },
                 187 => if r.first(&mut seen)? { value = SupplementalServiceFacility::read_json(r)?.map(|v| Self::SupplementalServiceFacility(Box::new(v))); },
-                _ => r.skip_unknown()?,
+                _ => {
+                    pending = r.unprefixed(&[77, 183, 187]);
+                    if pending.is_none() {
+                        r.skip_unknown()?;
+                    }
+                }
             }
         }
         if !seen {

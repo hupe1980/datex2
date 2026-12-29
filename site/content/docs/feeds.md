@@ -1,14 +1,11 @@
 +++
 title = "Tested feeds and limits"
-description = "The national DATEX II v3 feeds datex2 was tested on (Netherlands, Finland, Spain, France, Belgium, and AFIR charging data from Germany's Mobilithek), what was not verified, and the known limits of this release."
+description = "The national DATEX II v3 feeds datex2 is tested on, from the Netherlands, Finland, Spain, France, Belgium and Germany's Mobilithek, and its known limits."
 weight = 100
 
 [extra]
 seo_title = "Tested national DATEX II feeds and known limits"
 +++
-
-A DATEX II library is only as good as its agreement with what is actually published. This page
-says what the crate was tested on, on which date, and where it stops.
 
 ## Tested on
 
@@ -29,9 +26,16 @@ Twelve AFIR recharging feeds from the [Mobilithek](https://mobilithek.info/), Ge
 Access Point, static and dynamic, in the AFIR Recharging profile's JSON. All read without error.
 Files cut off at 2 MB report the cut as a syntax error.
 
-What the reader reports on them: a member only the profile has (`refillPointByReference`, 123
-times in one feed), two location kinds in one wrapper where the model holds one (333 times in
-one feed), and one feed's own schema faults.
+The warnings on them name a member only the profile has (`refillPointByReference`), two locations
+where one is allowed, which are joined, and time zones on times of day.
+
+### Finland's national charging feed
+
+[Digitraffic's AFIR interface](https://afir.digitraffic.fi/), fetched on 2026-12-29: locations (136 MB
+of JSON), statuses and tariffs in the 3.7 encoding. All read without error. Each of the 5,644 sites
+puts its coordinates in a point and its address in an area beside it; the reader joins the two,
+with a warning, so all sites have both. Half of the energy prices have more than two decimals,
+which the JSON schemas accept and the writer writes.
 
 ## Written back
 
@@ -49,18 +53,16 @@ faults the XML writer refuses, JSON refuses language codes that are not two lowe
 (5) and extension content read from XML (6), which [stays in its
 encoding](@/docs/json.md#extension-content-stays-in-its-encoding).
 
-Of the twelve Mobilithek feeds, nine are written back for the profile; the profile's schemas
-accept each, and each reads back as an equal value. Three are refused: two give a time zone as
-a name (`Europe/Berlin`) where the profile describes an offset, one has a price with ten decimal
-places.
+Of the twelve Mobilithek feeds, ten are written back for the profile; the profile's schemas
+accept each, and each reads back as an equal value. The other two are refused: they
+give the name of a time zone, such as `Europe/Amsterdam`, where the profile requires an offset.
 
 ## Not verified
 
 - Feeds that need a login or a contract: Norway, Sweden, the United Kingdom, Switzerland,
   Austria (live), most German offers.
 - Countries for which no open version 3 feed was found.
-- Sample files that national access points publish for Austria and Slovenia read, but were not
-  part of the criteria above.
+- Austria and Slovenia: only the sample files their access points publish were read.
 
 If a feed you use fails or loses data, please
 [open an issue](https://github.com/hupe1980/datex2/issues) with a small sample.
@@ -77,11 +79,9 @@ If a feed you use fails or loses data, please
   reports each as an unknown element and reads the rest. The Dutch truck-parking status feed is
   one such case: it reads without error and yields no parking records. The Dutch emission-zone
   feed loses its zones for the same reason.
-- **A whole read holds the document in memory**, about 1.7 times the XML size. Use
+- **A whole read holds the document in memory**, about 1.7 times the size of the XML. Use
   [streaming](@/docs/streaming.md) for large files.
 - **A stream delivers records, not the publication header.**
-- **Message containers are written only as JSON.** The exchange information of a container is
-  read from XML and JSON; the XML writer writes single publications.
 - **No field descriptions in the API reference.** Names are the standard's, so the official
   [data dictionary](https://docs.datex2.eu/) applies; each item names the XML element it stands
   for.

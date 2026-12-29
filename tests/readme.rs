@@ -105,7 +105,7 @@ fn mobilithek_example_writes_what_the_profile_schemas_accept() {
     ] {
         let text = std::fs::read_to_string(dir.join(file)).unwrap();
         assert_json_valid(&text, schema);
-        let doc = datex2::v3::json::read(text.as_bytes()).unwrap();
+        let doc = datex2::v3::read(text.as_bytes()).unwrap();
         assert_eq!(doc.warnings, [], "{file}");
     }
     let _ = std::fs::remove_dir_all(&dir);

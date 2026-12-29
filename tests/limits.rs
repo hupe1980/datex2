@@ -257,3 +257,64 @@ fn sr002_many_namespace_declarations_and_attributes_stay_linear() {
         started.elapsed()
     );
 }
+
+/// Yields the same bytes for ever and counts how much was taken.
+struct Endless<'a> {
+    head: &'a [u8],
+    taken: &'a std::cell::Cell<u64>,
+    end: u64,
+}
+
+impl std::io::Read for Endless<'_> {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        if !self.head.is_empty() {
+            return self.head.read(out);
+        }
+        if self.taken.get() >= self.end {
+            return Err(std::io::Error::other("read far beyond the limit"));
+        }
+        // Many small elements or values, so that no single token is long.
+        const FILL: &[u8] = b" 1,";
+        for (i, slot) in out.iter_mut().enumerate() {
+            *slot = FILL[(self.taken.get() as usize + i) % FILL.len()];
+        }
+        self.taken.set(self.taken.get() + out.len() as u64);
+        Ok(out.len())
+    }
+}
+
+/// one-reader/SR-001: extension content is kept as one text, so the text limit holds for it.
+#[test]
+fn sr001_json_extension_content_is_bounded_by_the_text_limit() {
+    let head =
+        r#"{"payload":{"sitSituationPublication":{"situation":[{"sitSituationExtensionG":{"x":["#;
+    let taken = std::cell::Cell::new(0);
+    let input = Endless {
+        head: head.as_bytes(),
+        taken: &taken,
+        end: 64 << 20,
+    };
+    let e = v3::read(std::io::BufReader::new(input)).unwrap_err();
+    assert_eq!(e.kind, ErrorKind::LimitExceeded, "{e}");
+    assert!(e.expected.contains("max_text_len"), "{e}");
+    let limit = Limits::default().max_text_len as u64;
+    assert!(taken.get() < limit + (1 << 20), "{} bytes", taken.get());
+}
+
+/// one-reader/SR-001: a payload without a type is recognised by its content, which is looked for
+/// only within the text limit.
+#[test]
+fn sr001_looking_ahead_for_the_payload_type_is_bounded() {
+    let mut limits = Limits::default();
+    limits.max_text_len = 1 << 16;
+    let filler = "<com:unknown>text</com:unknown>".repeat(1 << 14);
+    let near = document(&accident("")).replace(" xsi:type=\"sit:SituationPublication\"", "");
+    assert!(v3::read_with(near.as_bytes(), &limits).is_ok());
+    let far = near.replacen(
+        "<com:publicationTime>",
+        &format!("{filler}<com:publicationTime>"),
+        1,
+    );
+    let e = v3::read_with(far.as_bytes(), &limits).unwrap_err();
+    assert_eq!(e.kind, ErrorKind::UnknownPublication, "{e}");
+}

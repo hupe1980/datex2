@@ -7,6 +7,52 @@ the API; each break is named here with its migration.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
+### Added
+
+- `v3::read` and `v3::stream` take XML **and JSON** and detect which it is; `Document::encoding` and
+  `Stream::encoding()` say so. Streaming JSON takes constant memory.
+- `v3::check_status(&table, &status)`: references of a charging status that its table does not
+  contain, and charging points without a status.
+- More deviations are read with a warning: two locations in one JSON wrapper, a time of day without
+  seconds, a JSON name without its prefix when only one can be meant, a root element named
+  `PayloadPublication`. New warning kinds `Repaired`, `Joined` and `TimeZoneDropped`.
+- `From` for every kind into the enum that holds it (`accident.into()`), and `type_name()` on those
+  enums.
+- Constructors: `Reference::new`, `VersionedReference::new`, `PointCoordinates::new`, `Date::new`,
+  `Time::new`, `DateTime::from_unix_timestamp`, `From<SystemTime> for DateTime`; `is_valid()` on
+  dates and times.
+- `examples/parking.rs`: a car park, its tariff and its free spaces.
+- A CycloneDX bill of materials with each GitHub release.
+
+### Changed
+
+- **Breaking:** `v3::json::read` and `v3::json::read_with` are removed. Migration: `v3::read` and
+  `v3::read_with`, same arguments.
+- **Breaking:** single precision fields (coordinates, speeds, power) are `f64` instead of `f32`, which
+  moved coordinates by up to 0.21 m. Migration: drop conversions to `f32`; a test that expects
+  `50.7796` gets the document's `50.779599`.
+- **Breaking:** the Mobilithek writer refuses a status publication outside a message container, and
+  a table inside one. Migration: wrap a status with `mobilithek::snapshot` or `mobilithek::delta`;
+  pass a table as it is.
+- **Breaking:** dates and times that do not exist (31 February, 24:30, an offset of 15 hours) are not
+  written, and read as `None` with a warning. Migration: check values you build with `is_valid()`.
+- **Breaking:** content after the document, such as a second root element, fails the read. Migration:
+  split concatenated documents before reading.
+- The JSON writers accept prices with more than two decimals, as the JSON schemas do.
+- The writers buffer their output; a `BufWriter` is not needed.
+- `ErrorKind::Syntax` prints "malformed document" instead of "malformed XML".
+- `quick-xml` 0.43.
+
+### Fixed
+
+- `Limits::max_text_len` also bounds JSON extension content and the search for the type of an
+  untyped payload.
+- `exchangeInformation` before the payload in a JSON container no longer hides the payload.
+- A time zone dropped from a date or a time of day is reported.
+- A version 2 document inside a SOAP envelope is named as such, at its start.
+
 ## [0.3.0] - 2026-11-20
 
 ### Added

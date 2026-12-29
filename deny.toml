@@ -1,0 +1,23 @@
+# cargo-deny: known vulnerabilities, licences and sources of everything the workspace builds with.
+# The same file is used for the fuzz crate: `cargo deny --manifest-path fuzz/Cargo.toml check`.
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+# NCSA: libfuzzer-sys, fuzz crate only.
+allow = ["MIT", "Apache-2.0", "Unicode-3.0", "NCSA"]
+unused-allowed-license = "allow"
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

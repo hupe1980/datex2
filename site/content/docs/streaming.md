@@ -28,8 +28,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-Streaming the 189 MB Dutch roadworks feed this way takes 8 MB of memory and the same time as a
-whole read, which takes 320 MB.
+Streaming the 189 MB Dutch roadworks feed this way takes 6 MB of memory and the same time as a
+whole read, which takes 312 MB. JSON streams with the same call.
 
 ## You name the record type
 
@@ -66,7 +66,9 @@ Records are equal to the ones a whole read returns; the test suite compares them
 
 Content of the publication outside the records is passed over: the publication time, header
 information, the identifier of a table. If you need those, read the document whole, or stream
-`Publication` from a message container.
+`Publication` from a message container. The exchange information of a container, which says
+whether a delivery is a snapshot or a delta, is available from `exchange_information()` once the
+stream has passed it.
 
 ## Warnings
 

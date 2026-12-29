@@ -3,20 +3,20 @@ members = [".", "xtask"]
 
 [package]
 name = "datex2"
-version = "0.3.0"
+version = "0.4.0"
 authors = ["hupe1980"]
 edition = "2024"
 rust-version = "1.86"
-description = "Unofficial DATEX II implementation in Rust: read, stream and write road traffic and travel information (v3 XML and JSON, including the Mobilithek AFIR profile) as typed data."
+description = "Read, stream and write DATEX II v3 road traffic data, XML and JSON, as typed Rust data, including AFIR charging data for the Mobilithek. Unofficial."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/hupe1980/datex2"
 documentation = "https://docs.rs/datex2"
 homepage = "https://hupe1980.github.io/datex2/"
 readme = "README.md"
-keywords = ["datex2", "datex", "traffic", "transport", "mobility"]
+keywords = ["datex2", "traffic", "afir", "ev-charging", "parking"]
 categories = ["encoding", "data-structures", "parser-implementations"]
 include = ["/src", "/examples", "/README.md", "/CHANGELOG.md", "/THREAT_MODEL.md", "/SECURITY.md", "/LICENSE-APACHE", "/LICENSE-MIT"]
 
 [dependencies]
-quick-xml = "0.42"
+quick-xml = "0.43"
 

@@ -25,9 +25,10 @@ pub struct Error {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ErrorKind {
-    /// The input is not well-formed XML, or it ended early.
+    /// The input is not well-formed XML or JSON, it ended early, or something follows the document.
     Syntax,
-    /// The document is XML but not DATEX II of the expected major version.
+    /// The document is well-formed but not DATEX II of the expected major version, or it is in the
+    /// other encoding (JSON given to the XML reader, or the reverse).
     NotDatex2,
     /// The payload names a publication type that is not known, or names none and none can be inferred.
     UnknownPublication,
@@ -37,8 +38,8 @@ pub enum ErrorKind {
     MissingRequired,
     /// Writing: a list has fewer or more entries than the schema allows.
     InvalidCount,
-    /// Writing: a value breaks a length, range, digit or pattern rule of the schema, or holds a
-    /// character XML cannot carry.
+    /// Writing: a value breaks a length, range, digit or pattern rule of the schema, is a date that
+    /// does not exist, or holds a character XML cannot carry.
     InvalidValue,
     /// Writing: extension content is not well-formed, or holds a document type declaration or a
     /// custom entity.
@@ -49,14 +50,14 @@ pub enum ErrorKind {
     DoctypeNotAllowed,
     /// The document declares an encoding other than UTF-8.
     UnsupportedEncoding,
-    /// The underlying reader failed.
+    /// The underlying reader or writer failed.
     Io,
 }
 
 impl ErrorKind {
     fn text(self) -> &'static str {
         match self {
-            Self::Syntax => "malformed XML",
+            Self::Syntax => "malformed document",
             Self::NotDatex2 => "not a DATEX II document of this version",
             Self::UnknownPublication => "unknown publication type",
             Self::UnexpectedPublication => "publication without such records",
@@ -69,7 +70,7 @@ impl ErrorKind {
                 "document type declarations and custom entities are not allowed"
             }
             Self::UnsupportedEncoding => "unsupported encoding",
-            Self::Io => "read error",
+            Self::Io => "input or output error",
         }
     }
 }
@@ -133,6 +134,14 @@ pub enum WarningKind {
     EmptyValue,
     /// A timestamp had no time zone; it was kept as written.
     NoTimeZone,
+    /// A bare date or a time of day carried a time zone, which the model has no place for; the
+    /// date or time was kept as written and the zone is in the detail.
+    TimeZoneDropped,
+    /// Something written in a wrong form that has only one meaning was read as that: a time of day
+    /// without seconds, a JSON member without its prefix, a root element named after its type.
+    Repaired,
+    /// Several locations stood where the model holds one; they were joined into the first.
+    Joined,
     /// An element the schema requires was absent; the field is empty.
     MissingElement,
     /// An attribute the schema requires was absent; the field is empty.
@@ -158,6 +167,9 @@ impl WarningKind {
             Self::TypeMismatch => "value of another JSON type accepted",
             Self::EmptyValue => "empty value treated as absent",
             Self::NoTimeZone => "timestamp without time zone",
+            Self::TimeZoneDropped => "time zone on a date or time of day dropped",
+            Self::Repaired => "wrong form accepted",
+            Self::Joined => "several locations joined into one",
             Self::MissingElement => "missing element",
             Self::MissingAttribute => "missing attribute",
             Self::UnexpectedPublication => "publication without such records skipped",
@@ -234,7 +246,7 @@ mod tests {
         };
         assert_eq!(
             e.to_string(),
-            "malformed XML: expected well-formed XML, found \"abc\" at payload/situation (byte 42)"
+            "malformed document: expected well-formed XML, found \"abc\" at payload/situation (byte 42)"
         );
     }
 }
